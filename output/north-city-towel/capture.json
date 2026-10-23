@@ -1,0 +1,31 @@
+{
+  "details": {
+    "spec": {
+      "width": 0.31,
+      "frontDrop": 0.44,
+      "backDrop": 0.36,
+      "thickness": 0.006,
+      "fabric": "white terry cotton"
+    },
+    "vertices": 16770,
+    "triangles": 33536,
+    "finite": true,
+    "bounds": {
+      "isBox3": true,
+      "min": {
+        "x": 1.1090936660766602,
+        "y": 1.0950918197631836,
+        "z": -1.8680000305175781
+      },
+      "max": {
+        "x": 1.2151405811309814,
+        "y": 1.5605000257492065,
+        "z": -1.5520000457763672
+      }
+    },
+    "color": "ffffff",
+    "roughness": 1,
+    "ready": true
+  },
+  "errors": []
+}

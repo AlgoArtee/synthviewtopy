@@ -1,0 +1,283 @@
+{
+  "errors": [],
+  "details": {
+    "park": {
+      "name": "Circuit Garden",
+      "bounds": {
+        "minX": 16,
+        "maxX": 104,
+        "minZ": 60,
+        "maxZ": 118
+      },
+      "groundY": -14,
+      "treeCount": 17,
+      "pondCount": 2,
+      "bridgeCount": 3,
+      "benchCount": 6,
+      "stoneGardenCount": 6,
+      "ponds": [
+        {
+          "x": 44,
+          "z": 81,
+          "radiusX": 12,
+          "radiusZ": 8.8,
+          "waterY": -13.86
+        },
+        {
+          "x": 73,
+          "z": 98,
+          "radiusX": 13,
+          "radiusZ": 9.2,
+          "waterY": -13.86
+        }
+      ],
+      "drawCalls": 29,
+      "addedLights": 1,
+      "reflectionPasses": 1,
+      "weather": "rain",
+      "timeOfDay": "day",
+      "season": "summer",
+      "wetness": 1,
+      "animationTime": 12.316199999999984,
+      "disposed": false,
+      "trees": {
+        "willowCount": 16,
+        "willows": [
+          {
+            "x": -33,
+            "z": -20,
+            "height": 10.636500197313726,
+            "type": "twisted luminous willow",
+            "color": "#20c9ff",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -17,
+            "z": -21,
+            "height": 10.609086628016085,
+            "type": "chrome mixed-fiber willow",
+            "color": "cyan / pink / violet",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 1,
+            "z": -20,
+            "height": 10.433322630301118,
+            "type": "twisted luminous willow",
+            "color": "#9551f5",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 18,
+            "z": -20,
+            "height": 9.588664904553443,
+            "type": "twisted luminous willow",
+            "color": "#20c9ff",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 35,
+            "z": -9,
+            "height": 10.283237952776254,
+            "type": "twisted luminous willow",
+            "color": "#f530bd",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -35,
+            "z": -2,
+            "height": 10.930473659317942,
+            "type": "chrome mixed-fiber willow",
+            "color": "cyan / pink / violet",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -34,
+            "z": 13,
+            "height": 11.253416868150234,
+            "type": "twisted luminous willow",
+            "color": "#20c9ff",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -27,
+            "z": 25,
+            "height": 9.690772655550392,
+            "type": "twisted luminous willow",
+            "color": "#f530bd",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -9,
+            "z": 25,
+            "height": 9.808231141082944,
+            "type": "twisted luminous willow",
+            "color": "#9551f5",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 10,
+            "z": 26,
+            "height": 9.889771146085113,
+            "type": "chrome mixed-fiber willow",
+            "color": "cyan / pink / violet",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 29,
+            "z": 25,
+            "height": 10.873931789621711,
+            "type": "twisted luminous willow",
+            "color": "#f530bd",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 38,
+            "z": 10,
+            "height": 9.26430960552767,
+            "type": "twisted luminous willow",
+            "color": "#9551f5",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -9,
+            "z": 10,
+            "height": 11.22463465038687,
+            "type": "twisted luminous willow",
+            "color": "#20c9ff",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 22,
+            "z": -7,
+            "height": 10.609646687041968,
+            "type": "twisted luminous willow",
+            "color": "#9551f5",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": 38,
+            "z": 25,
+            "height": 10.95909573867917,
+            "type": "twisted luminous willow",
+            "color": "#20c9ff",
+            "crowns": 5,
+            "strands": 210
+          },
+          {
+            "x": -36,
+            "z": 26,
+            "height": 9.497997888121754,
+            "type": "twisted luminous willow",
+            "color": "#f530bd",
+            "crowns": 5,
+            "strands": 210
+          }
+        ],
+        "strandCount": 3360,
+        "center": {
+          "x": 5,
+          "z": -6,
+          "height": 25,
+          "radius": 15.5,
+          "rootRadius": 4.5,
+          "type": "large pink and cyan blossom tree",
+          "blossomCount": 28800
+        },
+        "palette": [
+          "#20c9ff",
+          "#f530bd",
+          "#9551f5"
+        ],
+        "driftingPetals": 120,
+        "streams": {
+          "paths": 907,
+          "trees": 17,
+          "parts": {
+            "root": 119,
+            "trunk": 68,
+            "branch": 112,
+            "hanging strand": 560,
+            "canopy": 48
+          },
+          "particles": 6150,
+          "drawCalls": 1,
+          "animationTime": 12.316199999999984,
+          "direction": "roots inward, trunks upward, branches outward, willow strands downward"
+        },
+        "crownSparkles": {
+          "points": 2576,
+          "trees": 17,
+          "color": "#ffffff",
+          "animationTime": 12.316199999999984,
+          "drawCalls": 1
+        },
+        "animationTime": 12.316199999999984
+      },
+      "circuits": {
+        "routeCount": 166,
+        "palette": [
+          "#168aff",
+          "#48b3ff",
+          "#ff389f",
+          "#ff79c7"
+        ]
+      },
+      "stream": {
+        "start": [
+          53,
+          83.66666666666667
+        ],
+        "end": [
+          63,
+          95.33333333333333
+        ],
+        "width": 3.1,
+        "openCoping": true
+      },
+      "plazaConnection": {
+        "x": 44,
+        "minZ": 52,
+        "maxZ": 63,
+        "width": 6
+      },
+      "features": [
+        "Luminous cyan, pink and violet weeping trees",
+        "Large central pink and cyan blossom tree",
+        "Connected reflecting ponds",
+        "Three arched footbridges",
+        "Moss islands and stone cairns",
+        "Raked stone gardens",
+        "Data Plaza blue and pink circuit paths",
+        "Illuminated benches and bollards"
+      ]
+    },
+    "meshes": 27,
+    "triangles": 760380,
+    "invalid": 0,
+    "lights": 1,
+    "frameMedianMs": 33.299999999995634,
+    "render": {
+      "frame": 12443,
+      "calls": 1127,
+      "triangles": 4351968,
+      "points": 15788,
+      "lines": 9404
+    },
+    "ready": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "New sessions start at one fifth speed"
+    },
+    {
+      "pass": false,
+      "name": "Park slider exposes the requested speed range"
+    }
+  ],
+  "errors": [],
+  "rates": [],
+  "failure": "AssertionError [ERR_ASSERTION]: Park slider exposes the requested speed range\n    at check (file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-park-speed-check.mjs:10:10)\n    at file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-park-speed-check.mjs:67:3\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:459:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)"
+}

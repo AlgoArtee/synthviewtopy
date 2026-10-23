@@ -52,6 +52,7 @@ export class AcademicAudioController {
   private transientSources = new Map<TransientSource, AudioNode[]>();
   private muted = true;
   private weather = 'clear';
+  private rainAmount = 0;
   private quietMode = false;
   private eventSeed = 0xc3e8_1512;
   private nextPageTurnAt = Number.POSITIVE_INFINITY;
@@ -178,7 +179,7 @@ export class AcademicAudioController {
     const foggy = this.weather.includes('fog');
     const now = this.context.currentTime;
     this.wind.gain.setTargetAtTime(foggy ? 0.18 : rainy ? 0.32 : 0.24, now, 0.45);
-    this.rain.gain.setTargetAtTime(rainy ? 0.34 : this.weather === 'academic-autumn' ? 0.07 : 0, now, 0.45);
+    this.rain.gain.setTargetAtTime(this.rainAmount, now, 0.45);
     this.applyLibraryMix();
   }
 
@@ -198,9 +199,9 @@ export class AcademicAudioController {
     const { inside, roomId, windowProximity } = this.libraryState;
     const underground = /archive|occultum|rare|basement/i.test(roomId ?? '');
     const rainy = this.weather.includes('rain') || this.weather === 'storm';
-    const lightRain = this.weather === 'academic-autumn';
+
     const quietScale = this.quietMode ? 0.34 : 1;
-    const windowRain = rainy ? 0.22 : lightRain ? 0.14 : 0.035;
+    const windowRain = this.rainAmount * .65;
     const quantizedWindowProximity = Math.round(windowProximity * 20) / 20;
     const mixSignature = [inside, underground, quantizedWindowProximity, this.quietMode, this.weather].join(':');
     if (!immediate && mixSignature === this.lastLibraryMixSignature) return;
@@ -298,7 +299,8 @@ export class AcademicAudioController {
     return this.muted;
   }
 
-  setWeather(weather: string) {
+  setWeather(weather: string, rainAmount = weather.includes('rain') || weather === 'storm' ? .34 : 0) {
+    this.rainAmount = rainAmount;
     this.weather = weather;
     this.applyWeather();
   }

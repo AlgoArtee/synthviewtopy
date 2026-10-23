@@ -1,0 +1,37 @@
+{
+  "errors": [],
+  "state": {
+    "level": 0.4769,
+    "percent": 48,
+    "flow": "idle",
+    "outlet": "hand",
+    "color": "#b2e0e8",
+    "waterVisible": true,
+    "waterHeight": 0.34384568181818126,
+    "waterRadius": [
+      0.9036760606671553,
+      0.3786833016129032
+    ],
+    "rimHeight": 0.63,
+    "streamVisible": false,
+    "shower": {
+      "outlet": null,
+      "running": false,
+      "dropletsVisible": false,
+      "dropletCount": 0,
+      "rainHead": [
+        0.48,
+        2.245,
+        0
+      ],
+      "handHead": [
+        0.37,
+        1.48,
+        -0.43
+      ]
+    },
+    "reducedMotion": false,
+    "disposed": false,
+    "panelOpen": false
+  }
+}

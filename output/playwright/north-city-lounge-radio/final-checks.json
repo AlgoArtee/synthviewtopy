@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "navigation": {
+    "tableStop": [
+      -2.7398958333333328,
+      1.65,
+      2.98
+    ],
+    "formerLocation": [
+      1.91,
+      1.65,
+      5.879166666666665
+    ],
+    "shelf": {
+      "topics": [
+        "liminality",
+        "systems"
+      ],
+      "titles": [
+        "LIMINALITY",
+        "THRESHOLDS",
+        "BETWEEN SPACES",
+        "SYSTEMS THINKING",
+        "CYBERNETICS",
+        "EMERGENCE",
+        "FEEDBACK LOOPS",
+        "THE OBSERVER"
+      ],
+      "mountedAbove": "Apartment door leaf",
+      "bottom": 2.548
+    }
+  },
+  "errors": []
+}

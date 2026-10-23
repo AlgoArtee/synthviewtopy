@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+const output=process.env.CITY_OUTPUT??'output/north-city-soma-clinic/final';await mkdir(output,{recursive:true});
+const report={checks:[],errors:[]},check=(pass,name,evidence)=>{report.checks.push({pass:!!pass,name,evidence});assert.ok(pass,name);console.log('PASS '+name);};
+const browser=await chromium.launch({headless:true,channel:'msedge',args:['--enable-gpu','--ignore-gpu-blocklist']});
+const page=await browser.newPage({viewport:{width:1440,height:1100},reducedMotion:'no-preference'});page.setDefaultTimeout(90000);
+page.on('pageerror',e=>report.errors.push(e.message));page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());});
+try{
+ await page.route('**/src/apartments/room.ts*',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('await room.ready;','await room.ready;window.__qaRoom=room;').replace('loading.hidden = true;','window.__qaCamera=camera;window.__qaView=(p,t)=>goTo(new THREE.Vector3(...p),new THREE.Vector3(...t),"photo","SOMA:WERK");loading.hidden = true;')});});
+ await page.goto('http://127.0.0.1:5178/room.html?id=os-city-apartment',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(window.render_game_to_text()).ready,null,{timeout:240000});
+ const state=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text())),settle=()=>page.waitForFunction(()=>!JSON.parse(window.render_game_to_text()).performance.environmentPending,null,{timeout:120000});await settle();
+ const time=async value=>{await page.evaluate(value=>window.__qaRoom.environment.setTimeOfDay(value),value);await settle();};
+ const view=async(p,t,name)=>{await page.evaluate(({p,t})=>window.__qaView(p,t),{p,t});if(!(await state()).controlsCollapsed)await page.locator('#city-controls-toggle').click();await page.waitForTimeout(700);await page.screenshot({path:`${output}/${name}.png`});};
+ await page.evaluate(()=>{window.__qaRoom.environment.setWeather('clear');window.__qaRoom.environment.setSeason('summer');});await settle();await time('day');
+ let s=await state();report.snapshot=s.balconyExterior.somaClinic;
+ check(s.balconyExterior.somaClinic?.name==='SOMA:WERK'&&s.balconyExterior.plaza.leftBuildings[0].name==='SOMA:WERK','Clinic identity and city metadata use SOMA:WERK',report.snapshot);
+ await view([40.5,-25,-15],[40.5,-26.5,-47],'clinic-front-day');
+ await view([62,-20,-28],[40.5,-26,-50],'clinic-oblique-day');
+ await view([4.775,1.65,-5],[40.5,-26,-49],'clinic-balcony-day');
+ const geometry=await page.evaluate(async()=>{
+  const THREE=await import('/node_modules/three/build/three.module.js'),scene=window.__qaRoom.scene,clinic=scene.getObjectByName('SOMA:WERK · record-shell ripperdoc clinic'),arm=clinic.getObjectByName('SOMA:WERK · building-mounted robotic precision arm'),layout=clinic.userData.layout;scene.updateMatrixWorld(true);
+  const body=clinic.children.filter(o=>o.isMesh),all=[];clinic.traverse(o=>{if(o.isMesh)all.push(o);});const shell=body.find(m=>m.material.name==='SOMA:WERK · brushed black record shell'),ray=new THREE.Raycaster();
+  const cast=(p,d,objects,far=60)=>{ray.set(clinic.localToWorld(new THREE.Vector3(...p)),new THREE.Vector3(...d));ray.far=far;return ray.intersectObjects(objects,false).map(h=>({point:clinic.worldToLocal(h.point).toArray(),name:h.object.name,distance:h.distance}));};
+  const fronts=[];for(const x of [-8,-4,0,4,8])for(const y of [7,11,15])if(x*x+(y-11)**2<11.4**2)fronts.push(cast([x,y,10],[0,0,-1],[shell])[0]);
+  const entrance=[];for(const x of [-1.8,0,1.8])for(const y of [1,2.4,4.6])entrance.push(cast([x,y,10],[0,0,-1],[shell],20)[0]??null);
+  const floors=[];for(const x of [-2,0,2])for(const z of [1.0,3.4,5.5,6.8])floors.push(cast([x,.6,z],[0,-1,0],body.filter(m=>m.material.name==='SOMA:WERK · threshold and treatment floor'),2)[0]);
+  const steps=[8.65,7.95,7.35,6.8].map(z=>cast([0,.8,z],[0,-1,0],body,2)[0]);
+  const anchor=cast([8,23,1.7],[0,-1,0],[shell],10)[0],links=layout.roboticArm.structuralLinks.map(([a,b])=>({length:Math.hypot(...a.map((n,i)=>n-b[i])),hits:cast(a.map((n,i)=>(n+b[i])/2+([0,0,3][i])),[0,0,-1],arm.children,8).length}));
+  const visibleStock=[];for(const x of [-1.98,1.98])for(let level=0;level<4;level++)visibleStock.push(cast([x,.79+level*.49,5.4],[0,0,-1],body,6)[0]);
+  const market=scene.getObjectByName('Circuit Market · ten independent street vendors'),marketMeshes=market.children.filter(o=>o.isMesh),entryObstructions=[];
+  for(const x of [-2.2,-1.1,0,1.1,2.2])for(const y of [.55,1.4,2.2])entryObstructions.push(...cast([x,y,7.2],[0,0,1],marketMeshes,11));
+  const bounds=new THREE.Box3().setFromObject(clinic);bounds.min.sub(clinic.getWorldPosition(new THREE.Vector3()));bounds.max.sub(clinic.getWorldPosition(new THREE.Vector3()));
+  let triangles=0,invalid=0;for(const mesh of all){const p=mesh.geometry.attributes.position;triangles+=(mesh.geometry.index?.count??p.count)/3;if(!Array.from(p.array).every(Number.isFinite))invalid++;}
+  return {fronts,entrance,floors,steps,anchor,links,visibleStock,entryObstructions,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()},triangles,drawCalls:all.length,invalid,worldPosition:clinic.getWorldPosition(new THREE.Vector3()).toArray(),base:layout.roboticArm.base};
+ });report.geometry=geometry;
+ check(geometry.fronts.length===15&&geometry.fronts.every(h=>h&&Math.abs(h.point[2]-6.34)<.08),'Actual circular body has a continuous front and 12.6 m of depth',geometry.fronts);
+ check(geometry.entrance.every(h=>!h),'Real arched entry cuts through the record shell instead of painting a door onto it',geometry.entrance);
+ check(geometry.floors.every(h=>h&&Math.abs(h.point[1]-.24)<.02),'Treatment bay and door approach have continuous supported flooring',geometry.floors);
+ check(geometry.steps.every(h=>h)&&geometry.steps.every((h,i,a)=>!i||h.point[1]>=a[i-1].point[1]-.002)&&geometry.steps[0].point[1]>.04,'Entrance steps rise continuously from the base to the treatment floor',geometry.steps);
+ check(geometry.visibleStock.length===8&&geometry.visibleStock.every(h=>h&&h.name.includes('aged champagne alloy')&&Math.abs(h.point[2]-3.5)<.03),'Clinic components are visible inside open shelves without opaque cabinet faces hiding them',geometry.visibleStock);
+ check(geometry.entryObstructions.length===0,'The full 4.4 m clinic entrance and its 11 m approach remain free of market structures',geometry.entryObstructions);
+ check(geometry.anchor&&Math.abs(geometry.anchor.point[1]-geometry.base[1])<.5&&geometry.links.every(l=>l.hits>0),'Robotic precision arm is physically seated on the shell with connected structural links',{anchor:geometry.anchor,base:geometry.base,links:geometry.links});
+ const f=report.snapshot.footprint,b=geometry.bounds;check(b.min[0]>=f.minX&&b.max[0]<=f.maxX&&b.min[2]>=f.minZ&&b.max[2]<=f.maxZ,'Record, entrance and complete robotic arm fit inside the pedestrian reservation',{footprint:f,bounds:b});
+ check(geometry.invalid===0&&geometry.drawCalls<35&&geometry.triangles<400000,'Merged clinic geometry stays finite and within its rendering budget',geometry);
+ const integration=await page.evaluate(()=>{const s=JSON.parse(window.render_game_to_text()),c=s.balconyExterior.somaClinic,obstacles=s.balconyExterior.life.pedestrianObstacles;return {reservation:obstacles.find(o=>Math.abs(o.x-c.center[0])<.01&&Math.abs(o.z-(c.center[2]+1.45))<.01),traffic:s.balconyExterior.life.clubTraffic,rail:s.balconyExterior.transitGuideway};});report.integration=integration;
+ check(integration.reservation?.halfWidth>=12.25&&integration.reservation?.halfDepth>=8.19,'Plaza routes reserve the full clinic and projecting equipment footprint',integration.reservation);
+ check(integration.traffic.plazaPopulation===133&&integration.traffic.targetCount===33,'Existing plaza population and quarter-club attendance remain intact');
+ report.market=s.balconyExterior.market;report.outerMarket=s.balconyExterior.outerMarket;
+ const backStalls=report.market.stalls.filter(s=>['noodles','fish'].includes(s.type)),clearances=[];
+ for(const stand of backStalls){const fp=report.market.footprints[report.market.stalls.indexOf(stand)];for(const c of report.outerMarket.clusters)clearances.push(Math.max(Math.abs(fp.x-c.x)-fp.halfWidth-c.halfWidth,Math.abs(fp.z-c.z)-fp.halfDepth-c.halfDepth));}
+ check(backStalls.every(stand=>stand.z< s.balconyExterior.plaza.bounds.minZ)&&Math.min(...clearances)>1.4,'Relocated food/fish stands sit beyond the left plaza edge with clearance from existing back-market clusters',{backStalls,minClusterClearance:Math.min(...clearances)});
+ await view([4.775,1.65,-5],[89,-35,-115.5],'market-back-left-day');await view([74,-32,-107],[89,-36,-115.5],'market-relocated-day');await view([51,-34,-31],[48.4,-36,-40.5],'market-robot-parts-day');
+ const railClearance=Math.min(...integration.rail.routePoints.map(p=>Math.hypot(Math.max(0,Math.abs(p[0]-report.snapshot.center[0])-12.25),Math.max(0,Math.abs(p[2]-report.snapshot.center[2])-9.65))));check(railClearance>integration.rail.deckWidth/2+4,'Complete clinic and arm remain clear of the elevated rail route',{railClearance});
+ check(s.viewpoints.some(v=>v.id==='balcony-soma-clinic'&&v.label.includes('SOMA:WERK')),'Room guide includes the new SOMA:WERK balcony viewpoint');
+ const day=report.snapshot.lightIntensities;await time('night');s=await state();const night=s.balconyExterior.somaClinic.lightIntensities;
+ check(night.every((n,i)=>n>day[i]&&n>0),'Clinic bay and precision-arm lamps follow the shared day/night lighting profile',{day,night});
+ await view([40.5,-25,-15],[40.5,-26.5,-47],'clinic-front-night');
+ await view([61,-21,-27],[40.5,-26,-50],'clinic-oblique-night');
+ await view([40.5,-34.5,-44.0],[40.5,-35.3,-50.2],'clinic-entry-night');
+ await view([50,-14,-30],[46,-19,-47],'clinic-arm-night');
+ await view([54,-13.3,-48],[48.5,-18.4,-51.6],'clinic-arm-mount-night');
+ await view([4.775,1.65,-5],[40.5,-26,-49],'clinic-balcony-night');
+ await page.locator('#city-controls-toggle').click();await page.locator('#room-menu-toggle').click();await page.locator('[data-viewpoint="balcony-soma-clinic"]').click();await page.waitForTimeout(300);s=await state();check(s.view==='balcony-soma-clinic','Room guide shortcut actually selects the clinic view',{view:s.view});await page.screenshot({path:`${output}/clinic-guide-view.png`});
+ await page.evaluate(()=>window.__qaRoom.environment.setWeather('rain'));await settle();await view([40.5,-25,-15],[40.5,-26.5,-47],'clinic-front-rain');
+ check((await state()).balconyExterior.somaClinic.lightIntensities.every(n=>Number.isFinite(n)&&n>0),'Clinic lighting remains valid in shared rainy weather');
+ const dispose=await page.evaluate(async()=>{const {createOsCitySomaClinic}=await import('/src/apartments/osCitySomaClinic.ts'),{createCityNeonAtmosphere}=await import('/src/apartments/osCityNeonAtmosphere.ts');const clinic=createOsCitySomaClinic(createCityNeonAtmosphere('Clinic disposal test')),resources=new Set();clinic.group.traverse(o=>{if(o.isMesh){resources.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){resources.add(m);for(const v of Object.values(m))if(v?.isTexture)resources.add(v);}}});const events=new Map();for(const r of resources)r.addEventListener('dispose',()=>events.set(r,(events.get(r)??0)+1));clinic.dispose();clinic.dispose();return {resources:resources.size,disposed:events.size,counts:[...events.values()],snapshot:clinic.snapshot().disposed};});
+ check(dispose.snapshot&&dispose.resources===dispose.disposed&&dispose.counts.every(n=>n===1),'Clinic geometry, materials and textures dispose exactly once',dispose);
+ check(report.errors.length===0,'No browser or WebGL errors',report.errors);
+}catch(error){report.failure=error.stack;await page.screenshot({path:`${output}/failure.png`}).catch(()=>{});}
+finally{await writeFile(`${output}/results.json`,JSON.stringify(report,null,2));await browser.close();}
+assert.equal(report.failure,undefined,report.failure);console.log(JSON.stringify({checks:report.checks.length,output}));

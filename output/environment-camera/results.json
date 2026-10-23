@@ -1,0 +1,163 @@
+{
+  "checks": [
+    "Ten weather choices, including explicit Snow and Overcast",
+    "Academic labels do not imply season or time",
+    "All 160 runtime combinations preserve the three selections",
+    "Seasonal daylight strength and noon elevation differ",
+    "Clear keeps winter/noon",
+    "Overcast keeps winter/noon",
+    "Rain keeps winter/noon",
+    "Fog keeps winter/noon",
+    "Storm keeps winter/noon",
+    "Snow keeps winter/noon",
+    "After rain keeps winter/noon",
+    "Soft overcast keeps winter/noon",
+    "Drizzle keeps winter/noon",
+    "Dense fog keeps winter/noon",
+    "Winter rain is visible rain",
+    "Summer snow is visible snow",
+    "Batched colors change for winter and restore exactly to summer",
+    "Undo restores independent snow selection",
+    "Checkpoint restores the exact environment combination",
+    "Reload preserves independent selections",
+    "Island Walk uses the natural 45-degree lens",
+    "Walking keeps the projection fixed",
+    "Island turning keeps the projection fixed",
+    "Island lens stays bounded at 2100x900",
+    "Island lens stays bounded at 390x844",
+    "Island lens stays bounded at 1440x900",
+    "Legacy standard Walk lens migrates to 45 degrees",
+    "Synthetic Shore uses the shared lens",
+    "Apartment uses the natural 45-degree lens",
+    "Apartment free look preserves centered projection without roll",
+    "Apartment movement preserves requested lens",
+    "Zoom out is bounded",
+    "Apartment resize preserves zoom at 2100x900",
+    "Apartment resize preserves zoom at 390x844",
+    "Apartment resize preserves zoom at 1600x900",
+    "Zoom in remains available",
+    "No browser exceptions"
+  ],
+  "errors": [],
+  "screenshots": [
+    "island-spring-noon",
+    "island-summer-noon",
+    "island-autumn-noon",
+    "island-winter-noon",
+    "island-summer-snow-menu",
+    "island-summer-dense-fog-night",
+    "island-walk-natural",
+    "shore-natural",
+    "apartment-natural",
+    "apartment-natural-turned",
+    "apartment-portrait"
+  ],
+  "spring": {
+    "season": "spring",
+    "timeOfDay": "noon",
+    "weather": "clear",
+    "precipitation": "none",
+    "precipitationAmount": 0,
+    "precipitationVisible": false,
+    "rainAudio": 0,
+    "targets": {
+      "sun": 4.9399999999999995,
+      "ambient": 2.4225,
+      "sky": [
+        "#36495a",
+        "#6ca8c0",
+        "#a9ccdc"
+      ],
+      "fog": "#9bbcc1",
+      "fogDensity": 0.0003,
+      "noonElevation": 35
+    },
+    "actual": {
+      "sun": 4.857004350411308,
+      "ambient": 2.3928875002914456,
+      "fog": "#9abac0",
+      "fogDensity": 0.000387608029169497
+    }
+  },
+  "summer": {
+    "season": "summer",
+    "timeOfDay": "noon",
+    "weather": "clear",
+    "precipitation": "none",
+    "precipitationAmount": 0,
+    "precipitationVisible": false,
+    "rainAudio": 0,
+    "targets": {
+      "sun": 5.9799999999999995,
+      "ambient": 2.805,
+      "sky": [
+        "#2b455e",
+        "#66a5c0",
+        "#a5cadc"
+      ],
+      "fog": "#97b9c1",
+      "fogDensity": 0.0003,
+      "noonElevation": 58
+    },
+    "actual": {
+      "sun": 5.962091490080936,
+      "ambient": 2.7984200413012834,
+      "fog": "#97b9c1",
+      "fogDensity": 0.0003006322898611617
+    }
+  },
+  "autumn": {
+    "season": "autumn",
+    "timeOfDay": "noon",
+    "weather": "clear",
+    "precipitation": "none",
+    "precipitationAmount": 0,
+    "precipitationVisible": false,
+    "rainAudio": 0,
+    "targets": {
+      "sun": 4.16,
+      "ambient": 2.1675,
+      "sky": [
+        "#3d4453",
+        "#6da2b9",
+        "#a7c6d5"
+      ],
+      "fog": "#99b5ba",
+      "fogDensity": 0.0003,
+      "noonElevation": 35
+    },
+    "actual": {
+      "sun": 4.192255656659581,
+      "ambient": 2.1787962476768845,
+      "fog": "#99b5ba",
+      "fogDensity": 0.0003000043110777481
+    }
+  },
+  "winter": {
+    "season": "winter",
+    "timeOfDay": "noon",
+    "weather": "clear",
+    "precipitation": "none",
+    "precipitationAmount": 0,
+    "precipitationVisible": false,
+    "rainAudio": 0,
+    "targets": {
+      "sun": 2.8600000000000003,
+      "ambient": 1.7849999999999997,
+      "sky": [
+        "#3c4f65",
+        "#6ba4be",
+        "#a4c6d8"
+      ],
+      "fog": "#97b7bf",
+      "fogDensity": 0.0003,
+      "noonElevation": 12
+    },
+    "actual": {
+      "sun": 2.881165938831494,
+      "ambient": 1.7912394994259329,
+      "fog": "#97b7bf",
+      "fogDensity": 0.00030000002824236654
+    }
+  }
+}

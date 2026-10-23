@@ -1,0 +1,316 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "Environment selectors start inside a closed dialog"
+    },
+    {
+      "passed": true,
+      "name": "Normal menu contains a Weather station button"
+    },
+    {
+      "passed": true,
+      "name": "Station shows restored live city conditions",
+      "evidence": {
+        "season": "summer",
+        "timeOfDay": "day",
+        "weather": "rain",
+        "seasonLabel": "Summer",
+        "timeLabel": "Day",
+        "weatherLabel": "Rain",
+        "academic": false,
+        "panelOpen": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Dragging to look near the station does not open its dialog"
+    },
+    {
+      "passed": true,
+      "name": "Clicking the physical station opens controls while normal UI is hidden"
+    },
+    {
+      "passed": true,
+      "name": "Dialog changes actual season, lighting and weather"
+    },
+    {
+      "passed": true,
+      "name": "Outdoor display and indoor projection update together",
+      "evidence": {
+        "season": "winter",
+        "timeOfDay": "evening",
+        "weather": "snow",
+        "seasonLabel": "Winter",
+        "timeLabel": "Evening",
+        "weatherLabel": "Snow",
+        "academic": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Dialog keyboard input cannot move the player"
+    },
+    {
+      "passed": true,
+      "name": "Escape closes dialog and returns focus to the room"
+    },
+    {
+      "passed": true,
+      "name": "Menu button opens the same station settings"
+    },
+    {
+      "passed": true,
+      "name": "spring / morning / clear stays synchronized"
+    },
+    {
+      "passed": true,
+      "name": "summer / day / cloudy stays synchronized"
+    },
+    {
+      "passed": true,
+      "name": "autumn / night / academic-foggy-night stays synchronized"
+    },
+    {
+      "passed": true,
+      "name": "winter / evening / snow stays synchronized"
+    },
+    {
+      "passed": true,
+      "name": "All ten weather options, including Dark Academia, update both displays"
+    },
+    {
+      "passed": true,
+      "name": "New controls retain existing environment persistence",
+      "evidence": {
+        "season": "winter",
+        "timeOfDay": "evening",
+        "weather": "snow"
+      }
+    },
+    {
+      "passed": true,
+      "name": "All nine wall projections fit the workstation guide viewport",
+      "evidence": [
+        {
+          "name": "Hologram · wall computer panel 0",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 1",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 2",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 4",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 5",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 3",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 6",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 7",
+          "visible": true
+        },
+        {
+          "name": "Hologram · live city conditions",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "All nine projections also fit an ultrawide viewport",
+      "evidence": [
+        {
+          "name": "Hologram · wall computer panel 0",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 1",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 2",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 4",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 5",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 3",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 6",
+          "visible": true
+        },
+        {
+          "name": "Hologram · wall computer panel 7",
+          "visible": true
+        },
+        {
+          "name": "Hologram · live city conditions",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Conditions strip fits above all screens with the same wall clearance",
+      "evidence": {
+        "y": 3,
+        "height": 0.4233,
+        "wallZ": 6.15,
+        "clearance": 0.038,
+        "panelZ": 6.112,
+        "screenTop": 2.64
+      }
+    },
+    {
+      "passed": true,
+      "name": "Actual pixels animate on all eight computer screens",
+      "evidence": [
+        {
+          "name": "Hologram · wall computer panel 0",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 1",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 2",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 4",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 5",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 3",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 6",
+          "changed": true
+        },
+        {
+          "name": "Hologram · wall computer panel 7",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Animation reuses GPU textures"
+    },
+    {
+      "passed": true,
+      "name": "Reduced motion freezes screen content without removing displays",
+      "evidence": {
+        "stable": true,
+        "animation": {
+          "fps": 8,
+          "timeSeconds": 0,
+          "reducedMotion": true
+        }
+      }
+    },
+    {
+      "passed": true,
+      "name": "Screen animation resumes when reduced motion is turned off"
+    },
+    {
+      "passed": true,
+      "name": "Weather dialog fits a phone viewport",
+      "evidence": {
+        "x": 17,
+        "y": 153.84375,
+        "right": 373,
+        "bottom": 690.140625,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "passed": true,
+      "name": "Touching the physical station opens the dialog on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Reload restores the station, city and wall projection together"
+    },
+    {
+      "passed": true,
+      "name": "No JavaScript, console or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "output/north-city-weather-station/01-initial-menu.png",
+    "output/north-city-weather-station/02-balcony-station.png",
+    "output/north-city-weather-station/03-weather-dialog.png",
+    "output/north-city-weather-station/04-station-winter-snow.png",
+    "output/north-city-weather-station/05-workstation-evening.png",
+    "output/north-city-weather-station/09-ultrawide-workstation.png",
+    "output/north-city-weather-station/06-workstation-animation.png",
+    "output/north-city-weather-station/07-phone-dialog.png",
+    "output/north-city-weather-station/08-final-workstation.png"
+  ],
+  "final": {
+    "weatherStation": {
+      "season": "winter",
+      "timeOfDay": "evening",
+      "weather": "snow",
+      "seasonLabel": "Winter",
+      "timeLabel": "Evening",
+      "weatherLabel": "Snow",
+      "academic": false,
+      "panelOpen": false
+    },
+    "workstation": {
+      "count": 8,
+      "conditionsProjection": true,
+      "wallZ": 6.15,
+      "panelZ": 6.112,
+      "wallClearance": 0.038,
+      "conditions": {
+        "season": "winter",
+        "timeOfDay": "evening",
+        "weather": "snow",
+        "seasonLabel": "Winter",
+        "timeLabel": "Evening",
+        "weatherLabel": "Snow",
+        "academic": false
+      },
+      "animation": {
+        "fps": 8,
+        "timeSeconds": 0,
+        "reducedMotion": false
+      }
+    }
+  }
+}

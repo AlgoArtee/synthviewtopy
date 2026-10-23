@@ -6,13 +6,32 @@ export interface CityMallVisitorLane {
   count:number; seed:number;
 }
 
-/** Constant-speed gallery walks, confined between shop glazing and terrace rails. */
+/** Independent shopping strolls, confined between shop glazing and terrace rails. */
 export function createOsCityMallVisitors(lanes:CityMallVisitorLane[],clothes:THREE.Material,skin:THREE.Material,dark:THREE.Material){
   const group=new THREE.Group();group.name='Data Mall · walking gallery visitors';
-  const visitors=lanes.flatMap(lane=>Array.from({length:lane.count},(_,i)=>({lane,
-    phase:i/lane.count+(lane.seed*.137)%1,height:1.45+((lane.seed+i)%3)*.08,
-    position:new THREE.Vector3(),heading:0,
-  })));
+  const visitors=lanes.flatMap(lane=>Array.from({length:lane.count},(_,i)=>{
+    let seed=(lane.seed+1)*7919+(i+1)*104729;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    // Separate browsing areas leave personal space even when shoppers turn back.
+    const span=lane.halfLength*2/lane.count;
+    const minX=lane.x-lane.halfLength+i*span+.42,maxX=minX+span-.84;
+    const point=()=>new THREE.Vector3(THREE.MathUtils.lerp(minX,maxX,random()),lane.y,lane.z+(random()-.5)*lane.radius*1.44);
+    const start=point(),baseSpeed=.42+random()*.48;
+    return {lane,random,point,minX,maxX,baseSpeed,height:1.45+random()*.20,
+      position:start.clone(),heading:0,route:new THREE.QuadraticBezierCurve3(start,start.clone(),start.clone()),
+      routeLength:0,duration:0,pause:0,legTime:0,completedDistance:0,distance:0,speed:0,routeCount:0,
+    };
+  }));
+  function nextWalk(v:typeof visitors[number]){
+    const start=v.route.v2.clone();let end=v.point();
+    for(let attempt=0;attempt<8&&start.distanceTo(end)<1.25;attempt++)end=v.point();
+    if(start.distanceTo(end)<1.25)end.x=start.x<(v.minX+v.maxX)/2?v.maxX:v.minX;
+    const bend=v.point();bend.x=(start.x+end.x)/2;
+    v.route=new THREE.QuadraticBezierCurve3(start,bend,end);v.route.arcLengthDivisions=32;
+    v.routeLength=v.route.getLength();v.duration=v.routeLength/(v.baseSpeed*(.8+v.random()*.35));
+    v.pause=.7+v.random()*3.2;v.routeCount++;
+  }
+  visitors.forEach(v=>{nextWalk(v);v.legTime=v.random()*v.duration;});
   const count=visitors.length,meshes:THREE.InstancedMesh[]=[];
   function instances(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,n:number){
     const mesh=new THREE.InstancedMesh(geometry,material,n);mesh.name='Data Mall · '+name;
@@ -34,6 +53,7 @@ export function createOsCityMallVisitors(lanes:CityMallVisitorLane[],clothes:THR
   });
   // This clock deliberately stays at 1x: the circuit-speed control is unrelated to shoppers.
   const clock=createCityStreamClock(),root=new THREE.Quaternion(),localRotation=new THREE.Quaternion();
+  let lastTime=0;
   const position=new THREE.Vector3(),scale=new THREE.Vector3(),matrix=new THREE.Matrix4();
   const up=new THREE.Vector3(0,1,0),a=new THREE.Vector3(),b=new THREE.Vector3(),direction=new THREE.Vector3();
   function place(mesh:THREE.InstancedMesh,index:number,v:typeof visitors[number],x:number,y:number,z:number,sx=1,sy=1,sz=1){
@@ -48,24 +68,27 @@ export function createOsCityMallVisitors(lanes:CityMallVisitorLane[],clothes:THR
     scale.set(radius,length,radius);matrix.compose(position,localRotation,scale);limbs.setMatrixAt(index,matrix);
   }
   function update(elapsed:number,reducedMotion=false){
-    const t=clock.step(elapsed,reducedMotion);
+    const t=clock.step(elapsed,reducedMotion),delta=t-lastTime;lastTime=t;
     visitors.forEach((v,i)=>{
-      const lane=v.lane,L=lane.halfLength,r=lane.radius,straight=2*L,arc=Math.PI*r,length=2*(straight+arc);
-      const speed=.68+(lane.seed%4)*.07,travelDirection=lane.seed%2?1:-1;
-      let distance=((v.phase*length+t*speed*travelDirection)%length+length)%length;
-      let x:number,z:number,dx:number,dz:number;
-      if(distance<straight){x=-L+distance;z=r;dx=1;dz=0;}
-      else if((distance-=straight)<arc){const angle=Math.PI/2-distance/r;x=L+r*Math.cos(angle);z=r*Math.sin(angle);dx=Math.sin(angle);dz=-Math.cos(angle);}
-      else if((distance-=arc)<straight){x=L-distance;z=-r;dx=-1;dz=0;}
-      else{distance-=straight;const angle=-Math.PI/2-distance/r;x=-L+r*Math.cos(angle);z=r*Math.sin(angle);dx=Math.sin(angle);dz=-Math.cos(angle);}
-      v.position.set(lane.x+x,lane.y,lane.z+z);v.heading=Math.atan2(dx*travelDirection,dz*travelDirection);
+      v.legTime+=delta;
+      while(v.legTime>=v.duration+v.pause){
+        v.legTime-=v.duration+v.pause;v.completedDistance+=v.routeLength;nextWalk(v);
+      }
+      // Ease into each destination, pause to browse, then choose a fresh walk.
+      const phase=Math.min(1,v.legTime/v.duration),progress=(1-Math.cos(Math.PI*phase))/2;
+      v.route.getPointAt(progress,v.position);v.route.getTangentAt(progress,direction);
+      const heading=Math.atan2(direction.x,direction.z);
+      const turn=THREE.MathUtils.euclideanModulo(heading-v.heading+Math.PI,Math.PI*2)-Math.PI;
+      v.heading=t===0?heading:v.heading+turn*(1-Math.exp(-delta*7));
+      v.distance=v.completedDistance+progress*v.routeLength;
+      v.speed=phase===1?0:v.routeLength/v.duration*Math.PI/2*Math.sin(Math.PI*phase);
       root.setFromAxisAngle(up,v.heading);
-      const h=v.height,gait=t*speed*8.8+i*1.73,bob=.012*(1-Math.cos(gait*2));
+      const h=v.height,gait=v.distance*8.8+i*1.73,weight=Math.min(1,v.speed/.45),bob=.012*(1-Math.cos(gait*2))*weight;
       place(torsos,i,v,0,h*.61+bob,0,1,h*.38/.72,.78);
       place(heads,i*3,v,0,h-.135+bob,.015,.125,.135,.12);
       place(hair,i,v,0,h-.13+bob,.015);
       for(let side=0;side<2;side++){
-        const sign=side?1:-1,swing=Math.sin(gait+side*Math.PI),lift=Math.max(0,Math.cos(gait+side*Math.PI))*.085;
+        const sign=side?1:-1,swing=Math.sin(gait+side*Math.PI)*weight,lift=Math.max(0,Math.cos(gait+side*Math.PI))*.085*weight;
         const hip=[sign*.095,h*.43+bob,0],knee=[sign*.10,h*.23+lift*.45,swing*.12+.035],ankle=[sign*.10,.09+lift,swing*.23];
         bone(i*8+side*4,v,hip,knee,.066);bone(i*8+side*4+1,v,knee,ankle,.055);
         const shoulder=[sign*.19,h*.75+bob,0],elbow=[sign*.225,h*.59+bob,-swing*.12],hand=[sign*.23,h*.45+bob,.035-swing*.19];
@@ -78,6 +101,7 @@ export function createOsCityMallVisitors(lanes:CityMallVisitorLane[],clothes:THR
   }
   update(0);
   return {group,count,update,snapshot:()=>({count,animated:true,elapsedSeconds:clock.snapshot().elapsedSeconds,
-    lanes:lanes.map(lane=>({...lane})),positions:visitors.map(v=>v.position.toArray()),drawCalls:meshes.length}),
+    lanes:lanes.map(lane=>({...lane})),positions:visitors.map(v=>v.position.toArray()),drawCalls:meshes.length,
+    walkers:visitors.map(v=>({baseSpeed:v.baseSpeed,speed:v.speed,paused:v.legTime>=v.duration,distance:v.distance,routeCount:v.routeCount,destination:v.route.v2.toArray(),heading:v.heading}))}),
     dispose:()=>meshes.forEach(mesh=>mesh.dispose())};
 }

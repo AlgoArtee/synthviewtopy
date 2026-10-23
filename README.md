@@ -75,6 +75,14 @@ transforms files; a separate application backend is not required for the current
 features. Save data stays in the browser's storage for that URL, so use the same
 `http://127.0.0.1:5178` address to keep accessing the same saved layouts.
 
+The island menu separates automatic working saves from an explicit checkpoint:
+
+- **Save checkpoint** replaces your protected checkpoint with the current layout and environment.
+- **Restore checkpoint** restores that exact checkpoint after confirmation, even when newer autosaves exist. The restored layout also becomes the working save used on browser reload.
+- **Reset to app defaults** clears working autosaves and recovery history after confirmation, then reloads the scene shipped with the app. Your checkpoint and imported files remain available.
+
+Edits autosave automatically; the menu shows pending, saving, saved, or error status and the checkpoint date separately. Applying inspector edits, importing/exporting backups, and resetting a district do not replace the checkpoint. A checkpoint never automatically becomes the app's default scene. These saves are local to this browser and URL; export a project backup to keep a portable copy.
+
 ### Development terminal (Windows, macOS, Linux)
 
 ```bash
@@ -150,6 +158,14 @@ foot or the touch **Climb bed** control to climb up. The weather panel controls
 clear, cloudy, rain, storm, snow and fog; **H** or the chevron beside the North City
 back link collapses the panels. Room dimensions, evidence and realism reviews
 are recorded in [the North City room contract](docs/north-city/room-layout.json).
+
+The bathroom has a wall-hung smart toilet and an interactive soaking tub. Click
+the tub or its water to **Fill tub**, **Stop**, **Drain tub**, or choose one of five
+water colors or a custom color. The **Soaking tub · water & color** button opens
+the same controls. The tap stops at full; your color is remembered, while reload
+starts with an empty tub. The Room guide includes dedicated tub and toilet views.
+The Halloween projection sits beside the lounge bookshelf.
+[Bathroom changes and validation](docs/north-city/bathroom-water-2026-10-16.md).
 
 ### Island menu and Lux Umbrarum Student Spaces
 
@@ -330,7 +346,7 @@ Additional controls:
 - Press `Space` for a 0.55 m hop or hold it for a 1.6 m traversal jump. Airborne collision uses the character's actual feet height, so a sufficiently high jump can clear low walls and props while full-height architecture remains solid.
 - Special object and entrance interactions are temporarily disabled; `E` does not open an interaction menu.
 - Press `Escape` to release pointer lock and return the mouse to the interface.
-- WALK is calibrated to a 1.7 m adult: the camera eye level is 0.162 world units (1.62 m), the configured km/h speed is converted exactly to world motion, and the dedicated 55° vertical field of view is restored to the overview lens when WALK ends.
+- WALK is calibrated to a 1.7 m adult: the camera eye level is 0.162 world units (1.62 m), the configured km/h speed is converted exactly to world motion, and the dedicated 45° vertical field of view is restored to the overview lens when WALK ends. Navigable views cap horizontal FOV at 80° on wide screens.
 - Terrain, roads, district plots, bridge approaches, and city ramps expose semantic walkable surfaces. Buildings, biome structures, and imported meshes participate in collision/obstacle checks, while ramps keep traversal grounded across elevation changes. Collision now uses each obstacle's transformed local footprint after a cheap world-bounds broad phase, so rotated plots and structural masses cannot project invisible AABB corners across adjacent ring or radial roads.
 - The five concentric delimiter roads and six radial spokes remain continuously open through all 35 district cells. At the integrated core, the Dark Center podium is split into two visible wings around a ground-level covered civic passage instead of relying on a non-visual collision exemption.
 - Local streets now form one island-wide hierarchy: building approaches feed district collectors or authored spines, graded obstacle-aware links reach the adjacent ring roads without steps or curb lines, and those rings connect directly to all six spokes. The same schematic remains visible in Plan and distant HLOD views.
@@ -554,7 +570,7 @@ Select **Academic District — Libraries & Theoretical Labs** in the Atlas, then
 - The processional avenue connects the gate to four broad worn-stone Great Hall steps, an open Gothic arch, and a continuous walkable interior. Its fountain-safe crescent, tree rows, and deliberate canopy gaps retain the clock-tower sightline while keeping the gate, steps, entrances, and monument clear. Thirty-two human-scale vintage benches with aged-oak slats and cast-iron scroll ends are distributed through parks, courts, the canal edge, and the open avenue.
 - The former **Gaslight Reading Courts** plaza now contains **The Well of Infinite Knowledge**: a 14 × 11.6 m asymmetrical polygonal basin and 10.8 m vertical composition of black stone, cantilevered planes, radial measurement channels, floating ceremonial platforms, an original standing Seshat, a structural infinity loop with restrained amber inlay, and a broken astrolabe-like ring. Dark mirror water, thin controlled sheets, drainage, scientific engravings, patina, mineral traces, moss, and rain-darkened materials keep its contemporary geometry tied to the historic campus.
 - The Well's archival controls and inspection cameras remain authored but are hidden and inactive while special interactions are disabled.
-- Save/Refresh preserves the Well's scene, water, light, engraving, material, restoration, cutaway, grid, ring, exact camera projection, and quality choices. Three fountain quality tiers share instanced channels, markers, platforms, engraved details, and water elements with close-detail culling and three statue LODs; generated resources and quality-specific shadow targets are disposed or reallocated before a static scene rebuild.
+- Save checkpoint / Restore checkpoint preserves the Well's scene, water, light, engraving, material, restoration, cutaway, grid, ring, exact camera projection, and quality choices. Three fountain quality tiers share instanced channels, markers, platforms, engraved details, and water elements with close-detail culling and three statue LODs; generated resources and quality-specific shadow targets are disposed or reallocated before a static scene rebuild.
 - A tall, visually permeable Collegiate Gothic boundary follows the complete Academic sector: the inner ring-road arc, both biodome avenues, and the coastal railway edge. Its 708 instanced bays use crested carved-stone piers, blackened iron bars, pointed arches, quatrefoils, and botanical motifs. The existing Blackwood gate remains the main inward entrance; ivy-clad brass-signed garden openings and their earth paths now overlap the Tundra and Desert radial arterial surfaces exactly, and an always-open monumental gate continues the canal bridge path to the rear railway.
 - The 79-tree historic arboretum uses all 15 requested species in setting-specific groups: ancient English oaks and horse chestnuts occupy quadrangles; lindens and London planes line the ceremonial avenue; copper beeches frame libraries and administration; English yews, Irish yews, holly, and hawthorn shelter the chapel and graveyard; cedars of Lebanon stand inside the professors' garden; Scots pines surround Halley Observatory; willows and alders follow the canal and damp ground; European beeches form boundary groves and secluded walks; and rowans soften the Marlowe residential courts.
 - Every logical tree retains editable procedural controls for structural variant, age, canopy density, leaf retention, moss, restrained ivy, deadwood, lean, and wind exposure. Veteran specimens can combine thick irregular trunks, exposed roots, pruning scars, hollow sections, dead secondary limbs, asymmetric crowns, and layered bark without forcing younger or historically introduced species into implausibly ancient forms.
@@ -702,3 +718,5 @@ O’s City Apartment has full rounded wall pillows supported on fitted sheet, wi
 
 
 O’s City Apartment now has seven smaller puffy cat cushions in front of and between the four large pillows opposite the TV. Original blue/magenta abstract cat prints echo the city lights; plain cotton backs and compressed bases retain depth. The duvet ends in front of the added row. [Focused revision16 review and checks](docs/north-city/revision-16-reviews.md): independent8.8/10 accepted against8; no whole-room9 claim.
+
+The island and North City apartment offer independent **Season**, **Time of Day**, and **Weather** choices: all 160 combinations remain available, including winter rain and summer snow. In the apartment, Season is above Time of day in the right-hand controls; press **H** if those controls are hidden. The apartment remembers all three selections. Seasonal lighting follows a shared speculative temperate northern-coast baseline for year 1,000,000 AD. Apartments and Synthetic Shore share the natural walking lens. [Behavior, research and validation](docs/environment-camera-2026-10-15.md).

@@ -1,0 +1,277 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "Normal menu contains one Plaza button with all three panels inside its dialog"
+    },
+    {
+      "passed": true,
+      "name": "Plaza opens on Holograms with distinct Data streams and Mall signs tabs"
+    },
+    {
+      "passed": true,
+      "name": "Plaza dialog blocks room movement"
+    },
+    {
+      "passed": true,
+      "name": "Arrow keys navigate the Plaza tabs"
+    },
+    {
+      "passed": true,
+      "name": "End selects the final Plaza tab"
+    },
+    {
+      "passed": true,
+      "name": "Escape closes Plaza and restores canvas focus"
+    },
+    {
+      "passed": true,
+      "name": "Dragging on a hologram only changes the view"
+    },
+    {
+      "passed": true,
+      "name": "Transparent artwork margins do not open Plaza",
+      "evidence": {
+        "x": 439.1612279595312,
+        "y": 224.2819880739525,
+        "uv": [
+          0.035,
+          0.965
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Opaque scenery blocks hologram selection"
+    },
+    {
+      "passed": true,
+      "name": "Clicking translucent jellyfish light opens the shared Plaza dialog",
+      "evidence": {
+        "x": 719.1766497281429,
+        "y": 444.8121806821875,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "All fourteen projection artworks load in the room"
+    },
+    {
+      "passed": true,
+      "name": "Light, filaments and chip-anchored hover advance together",
+      "evidence": {
+        "before": [
+          0.1254,
+          -0.1347,
+          -0.0969
+        ],
+        "after": [
+          0.0861,
+          -0.32,
+          -0.1439
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Animation toggle freezes scan phase and hovering position"
+    },
+    {
+      "passed": true,
+      "name": "Reduced motion freezes the added hover and scan effects"
+    },
+    {
+      "passed": true,
+      "name": "Existing brightness and projection-size controls remain connected"
+    },
+    {
+      "passed": true,
+      "name": "Phoenix light opens the same Plaza menu",
+      "evidence": {
+        "x": 720.8359385851722,
+        "y": 444.19347497746145,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Bremen Town Musicians light opens the same Plaza menu",
+      "evidence": {
+        "x": 720.4403721232304,
+        "y": 443.3309149434047,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Lorelei light opens the same Plaza menu",
+      "evidence": {
+        "x": 719.8537860538812,
+        "y": 440.79296730356987,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Cold · −4°C light opens the same Plaza menu",
+      "evidence": {
+        "x": 719.5995307264507,
+        "y": 441.4501162039831,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Noon light opens the same Plaza menu",
+      "evidence": {
+        "x": 719.7431942487956,
+        "y": 444.4843267750702,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "All off hides the complete everyday projection volume"
+    },
+    {
+      "passed": true,
+      "name": "Both data-stream controls retain independent speed settings"
+    },
+    {
+      "passed": true,
+      "name": "Zero Plaza stream speed actually freezes the mall data packets"
+    },
+    {
+      "passed": true,
+      "name": "Resuming the Plaza stream advances the mall packets"
+    },
+    {
+      "passed": true,
+      "name": "Both Data Mall signs update the selected floor"
+    },
+    {
+      "passed": true,
+      "name": "Changing floors preserves independent sign labels"
+    },
+    {
+      "passed": true,
+      "name": "Restoring one floor preserves edited signs on other floors"
+    },
+    {
+      "passed": true,
+      "name": "Clicking the seasonal robot pumpkin also opens Plaza"
+    },
+    {
+      "passed": true,
+      "name": "Plaza animation pause also freezes the seasonal projection"
+    },
+    {
+      "passed": true,
+      "name": "Stream speeds, mall signs and hologram settings survive reload"
+    },
+    {
+      "passed": true,
+      "name": "Hologram controls fit a phone viewport and scroll within the dialog",
+      "evidence": {
+        "x": 17,
+        "y": 14,
+        "width": 356,
+        "height": 816
+      }
+    },
+    {
+      "passed": true,
+      "name": "Both stream controls are accessible on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Mall sign editor fits a phone viewport",
+      "evidence": {
+        "x": 17,
+        "y": 73.5625,
+        "width": 356,
+        "height": 696.875
+      }
+    },
+    {
+      "passed": true,
+      "name": "Touching a hologram opens Plaza on a phone",
+      "evidence": {
+        "x": 194.59263550340518,
+        "y": 373.3159702177285,
+        "uv": [
+          0.5,
+          0.6
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Window still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Weather station still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Bed TV remote still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Lounge radio still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Bathtub still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Neon Loop Club still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "menu-button",
+    "desktop-holograms",
+    "day-jellyfish",
+    "day-jellyfish-motion",
+    "night-jellyfish",
+    "night-phoenix",
+    "night-bremen",
+    "night-lorelei",
+    "night-cold",
+    "night-noon",
+    "desktop-streams",
+    "desktop-mall-signs",
+    "halloween-pumpkin",
+    "phone-holograms",
+    "phone-streams",
+    "phone-mall-signs",
+    "final-plaza"
+  ]
+}

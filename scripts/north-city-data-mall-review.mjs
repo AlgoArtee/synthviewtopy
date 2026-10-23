@@ -24,7 +24,7 @@ try{
  check(mall.retailLevels===10&&mall.editableLabels===20,'Ten floors with twenty independent signs');
  check(mall.labels.every((l,i)=>l.level===i+1&&l.left===`LEVEL ${String(i+1).padStart(2,'0')}`&&l.right===l.left),'Both wings count from LEVEL 01 at ground to LEVEL 10 at top');
  check(mall.labelPositions.every(p=>Math.abs(p.y-(p.level*3.3-.09))<1e-7),'Labels occupy monotonically ascending physical floors',mall.labelPositions);
- check(mall.atriumDepth>6&&mall.visitorCount>=100,'Recessed atrium and occupied three-dimensional galleries');
+ check(mall.atriumDepth>6&&mall.visitorCount===42,'Recessed atrium and a lighter crowd across the three-dimensional galleries');
  check(mall.height===33.6&&mall.center[2]===mall.plazaChipCenter[2],'Existing mall height and plaza alignment retained');
  check(report.initial.balconyExterior.transitGuideway.closed===false&&report.initial.balconyExterior.neonClub.groundFloorEnclosed,'Previous through railway and enclosed club retained');
  report.geometry=await page.evaluate(()=>{const d=window.__qaDistrict,m=d.getObjectByName('Data Mall · ten-level circuit atrium');let triangles=0;const materials=[];m.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);materials.push({name:o.material.name,color:o.material.color?.getHexString()});}});return{triangles,materials,groupPosition:m.position.toArray(),rotationY:m.rotation.y};});

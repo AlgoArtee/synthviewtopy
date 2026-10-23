@@ -1,11 +1,11 @@
 import * as THREE from 'three';
+import { applyPerspectiveLens, requestedFieldOfView, perspectiveLensSnapshot } from '../config/camera';
+import { resolveIslandEnvironment, ISLAND_SEASONS, ISLAND_TIMES, ISLAND_WEATHER_OPTIONS, type IslandSeason, type IslandTimeOfDay, type WeatherMode } from './islandEnvironment';
+export type { WeatherMode, IslandSeason, IslandTimeOfDay } from './islandEnvironment';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -13,6 +13,7 @@ import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { readLocalStorage, writeLocalStorage, removeLocalStorage } from '../persistence/browserStorage';
 import { biomes, districts, type BiomeDefinition, type DistrictDefinition } from '../data/districts';
 import {
   LEGACY_PROJECT_BACKUP_KEY,
@@ -276,15 +277,6 @@ function preparePackageAnimationProfile(root: THREE.Group, maximumCpuLandmarks =
     secondaryTransformNodes: secondary,
   };
 }
-export type WeatherMode =
-  | 'clear'
-  | 'rain'
-  | 'fog'
-  | 'storm'
-  | 'academic-autumn'
-  | 'academic-overcast'
-  | 'academic-rainy-dusk'
-  | 'academic-foggy-night';
 
 export interface EditorAssetDefinition {
   id: string;
@@ -715,7 +707,7 @@ export interface IslandWorldCallbacks {
     state: 'choosing' | 'chosen' | 'cancelled' | 'cleared',
     position?: readonly [number, number, number],
   ) => void;
-  onUndoStackChange?: (canUndo: boolean) => void;
+  onUndoStackChange?: (canUndo: boolean, canRedo: boolean) => void;
   onPersistenceChange?: (snapshot: ProjectPersistenceSnapshot) => void;
 }
 
@@ -833,6 +825,16 @@ class PrecipitationSystem {
   private readonly velocities: number[] = [];
   private readonly drifts: number[] = [];
   private type: 'rain' | 'snow' = 'rain';
+  private amount = 1;
+
+  configure(type: 'none' | 'rain' | 'snow', amount: number, quality: GraphicsQuality) {
+    if (type !== 'none' && type !== this.type) this.setType(type);
+    this.amount = type === 'none' ? 0 : amount;
+    this.points.geometry.setDrawRange(0, Math.round(this.particleCount * this.amount));
+    const material = this.points.material as THREE.PointsMaterial;
+    material.size = (this.type === 'snow' ? .08 : .05) * (quality === 'low' ? .7 : 1);
+    material.color.set(this.type === 'snow' ? '#ffffff' : '#cbe4f9');
+  }
 
   constructor() {
     const geometry = new THREE.BufferGeometry();
@@ -968,6 +970,7 @@ export class IslandWorld {
   public readonly objectGroups = new Map<string, THREE.Group>();
   private readonly definitions = new Map<string, SceneDefinition>();
   private readonly undoStack: string[] = [];
+  private readonly redoStack: string[] = [];
   private readonly persistence = new ProjectPersistenceStore();
   private readonly objectVisibilityIntent = new Map<string, 'visible' | 'hidden'>();
   private readonly deletedObjectIds = new Set<string>();
@@ -990,6 +993,7 @@ export class IslandWorld {
   };
   private persistenceHydrating = true;
   private autosaveTimer: number | null = null;
+  private activeProjectSaves = 0;
   private readonly initialTransforms = new Map<
     string,
     { position: THREE.Vector3; quaternion: THREE.Quaternion; scale: THREE.Vector3; visible: boolean; accent: string }
@@ -1051,9 +1055,10 @@ export class IslandWorld {
   private generatedAssetSequence = 0;
   private dayTarget = 0;
   private dayMix = 0;
-  private activeTimeOfDay: 'sunrise' | 'noon' | 'sunset' | 'night' = 'noon';
+  private activeTimeOfDay: IslandTimeOfDay = 'noon';
   private activeWeather: WeatherMode = 'clear';
-  private activeSeason: 'summer' | 'spring' | 'autumn' | 'winter' = 'summer';
+  private activeSeason: IslandSeason = 'summer';
+  private environment = resolveIslandEnvironment({ season: 'summer', timeOfDay: 'noon', weather: 'clear' });
   private corporateCorePlazaLightStrength = 1;
   private graphicsQuality: GraphicsQuality = 'medium';
   private effectivePixelRatio = 1;
@@ -1153,15 +1158,6 @@ export class IslandWorld {
   private readonly targetHemisphereSky = new THREE.Color('#9ecbd4');
   private readonly targetHemisphereGround = new THREE.Color('#17241f');
   private readonly targetFogColor = new THREE.Color('#102632');
-  private readonly weatherColorWhite = new THREE.Color('#cad5d6');
-  private readonly weatherColorRainFog = new THREE.Color('#4c5b63');
-  private readonly weatherColorRainSkyTop = new THREE.Color('#101a24');
-  private readonly weatherColorRainSkyHorizon = new THREE.Color('#384c56');
-  private readonly weatherColorRainSkyBottom = new THREE.Color('#4c5d68');
-  private readonly weatherColorStormFog = new THREE.Color('#222830');
-  private readonly weatherColorStormSkyTop = new THREE.Color('#080d14');
-  private readonly weatherColorStormSkyHorizon = new THREE.Color('#1c232d');
-  private readonly weatherColorStormSkyBottom = new THREE.Color('#242c38');
   private cameraTween: CameraTween | null = null;
   private draggingGizmo = false;
   private disposed = false;
@@ -1385,6 +1381,7 @@ export class IslandWorld {
     this.scene.add(this.modelRoot, this.presentationRoot);
 
     this.precipitation = new PrecipitationSystem();
+    this.syncEnvironment();
     this.ocean = createOcean();
     this.sky = createSkyDome();
     this.presentationRoot.add(this.ocean, this.sky, this.importPlacementMarker, this.precipitation.points);
@@ -3028,10 +3025,7 @@ export class IslandWorld {
     });
     this.editDistrictIsolation.clear();
     this.editIsolatedPackageId = null;
-    this.precipitation.points.visible = this.activeWeather === 'rain'
-      || this.activeWeather === 'storm'
-      || this.activeWeather === 'academic-rainy-dusk'
-      || this.activeWeather === 'academic-autumn';
+    this.precipitation.points.visible = this.environment.precipitation !== 'none';
     return true;
   }
 
@@ -3512,135 +3506,20 @@ export class IslandWorld {
     this.ocean.material.uniforms.uTime.value = this.elapsed;
     this.islandCygnus.group.visible = this.sky.visible && this.mode !== 'plan' && !this.activeInteriorBuildingId;
     if (this.islandCygnus.group.visible) this.islandCygnus.update(this.camera, this.elapsed, this.isDaylight() ? 1 : 0.22, this.activeWeather === 'storm' ? 0.6 : 0.96);
-    let targetDayMix = 0;
-    const targetSkyTop = this.targetSkyTop.set('#071827');
-    const targetSkyHorizon = this.targetSkyHorizon.set('#9b5f6c');
-    const targetSkyBottom = this.targetSkyBottom.set('#1a3036');
-    let targetSunIntensity = 3.6;
-    const targetSunColor = this.targetSunColor.set('#ffd9be');
-    const targetSunPos = this.targetSunPosition.set(-180, 310, 170).multiplyScalar(MASTERPLAN_RESCALE);
-    let targetHemiIntensity = 1.55;
-    const targetHemiSky = this.targetHemisphereSky.set('#9ecbd4');
-    const targetHemiGround = this.targetHemisphereGround.set('#17241f');
-    const targetFogColor = this.targetFogColor.set('#102632');
-    let targetFogDensity = 0.00115 / MASTERPLAN_RESCALE;
-    let targetExposure = 1.08;
-
-    if (this.activeTimeOfDay === 'noon') {
-      targetDayMix = 1;
-      targetSkyTop.set('#162a45');
-      targetSkyHorizon.set('#64a3be');
-      targetSkyBottom.set('#a8cbdc');
-      targetSunIntensity = 5.2;
-      targetSunColor.set('#ffffff');
-      targetSunPos.set(-50, 350, 50).multiplyScalar(MASTERPLAN_RESCALE);
-      targetHemiIntensity = 2.55;
-      targetHemiSky.set('#bee4eb');
-      targetHemiGround.set('#2f3e3a');
-      targetFogColor.set('#99b9bf');
-      targetFogDensity = 0.0006 / MASTERPLAN_RESCALE;
-      targetExposure = 1.22;
-    } else if (this.activeTimeOfDay === 'sunrise') {
-      targetDayMix = 0;
-      targetSkyTop.set('#1a2639');
-      targetSkyHorizon.set('#ffa67e');
-      targetSkyBottom.set('#ffe6a3');
-      targetSunIntensity = 3.8;
-      targetSunColor.set('#ffc8a0');
-      targetSunPos.set(-240, 80, 100).multiplyScalar(MASTERPLAN_RESCALE);
-      targetHemiIntensity = 2.4;
-      targetHemiSky.set('#ffd8c0');
-      targetHemiGround.set('#1b2025');
-      targetFogColor.set('#fcd2b8');
-      targetFogDensity = 0.0018 / MASTERPLAN_RESCALE;
-      targetExposure = 1.15;
-    } else if (this.activeTimeOfDay === 'sunset') {
-      targetDayMix = 0;
-      targetSkyTop.set('#0b0e24');
-      targetSkyHorizon.set('#ff5e62');
-      targetSkyBottom.set('#ff9966');
-      targetSunIntensity = 3.2;
-      targetSunColor.set('#ff5c20');
-      targetSunPos.set(240, 60, -120).multiplyScalar(MASTERPLAN_RESCALE);
-      targetHemiIntensity = 2.2;
-      targetHemiSky.set('#ff9670');
-      targetHemiGround.set('#181822');
-      targetFogColor.set('#e2725b');
-      targetFogDensity = 0.0011 / MASTERPLAN_RESCALE;
-      targetExposure = 1.1;
-    } else { // night
-      targetDayMix = 0;
-      targetSkyTop.set('#02040a');
-      targetSkyHorizon.set('#061021');
-      targetSkyBottom.set('#03070f');
-      targetSunIntensity = 0.85;
-      targetSunColor.set('#8ab0ff');
-      targetSunPos.set(-150, 220, 150).multiplyScalar(MASTERPLAN_RESCALE);
-      targetHemiIntensity = 0.9;
-      targetHemiSky.set('#0c1630');
-      targetHemiGround.set('#04070a');
-      targetFogColor.set('#050912');
-      targetFogDensity = 0.0008 / MASTERPLAN_RESCALE;
-      targetExposure = 1.05;
-    }
-
-    if (this.activeWeather === 'academic-autumn') {
-      targetFogColor.set('#667074');
-      targetFogDensity = this.mode === 'walk' ? 0.0075 : 0.0024;
-      targetSunIntensity *= 0.32;
-      targetHemiIntensity *= 1.08;
-      targetSkyTop.set('#202832');
-      targetSkyHorizon.set('#68737a');
-      targetSkyBottom.set('#899195');
-      targetSunColor.set('#c7d0d7');
-      targetExposure = 1.02;
-    } else if (this.activeWeather === 'academic-overcast') {
-      targetFogColor.set('#7a8588');
-      targetFogDensity = this.mode === 'walk' ? 0.0045 : 0.00155;
-      targetSunIntensity *= 0.45;
-      targetHemiIntensity *= 1.18;
-      targetSkyTop.set('#35414a');
-      targetSkyHorizon.set('#7a898d');
-      targetSkyBottom.set('#a5acad');
-      targetExposure = 1.1;
-    } else if (this.activeWeather === 'academic-rainy-dusk') {
-      targetFogColor.set('#39464e');
-      targetFogDensity = this.mode === 'walk' ? 0.008 : 0.0027;
-      targetSunIntensity *= 0.28;
-      targetHemiIntensity *= 0.86;
-      targetSkyTop.set('#111a25');
-      targetSkyHorizon.set('#3c4b56');
-      targetSkyBottom.set('#59646a');
-      targetExposure = 1.02;
-    } else if (this.activeWeather === 'academic-foggy-night') {
-      targetFogColor.set('#18232a');
-      targetFogDensity = this.mode === 'walk' ? 0.019 : 0.0065;
-      targetSunIntensity *= 0.1;
-      targetHemiIntensity *= 0.72;
-      targetSkyTop.set('#03070c');
-      targetSkyHorizon.set('#101b23');
-      targetSkyBottom.set('#172229');
-      targetExposure = 0.98;
-    } else if (this.activeWeather === 'fog') {
-      targetFogColor.lerp(this.weatherColorWhite, 0.8);
-      targetFogDensity = this.mode === 'walk' ? 0.024 : 0.008;
-      targetSunIntensity *= 0.15;
-      targetHemiIntensity *= 1.25;
-    } else if (this.activeWeather === 'rain') {
-      targetFogColor.lerp(this.weatherColorRainFog, 0.75);
-      targetFogDensity = this.mode === 'walk' ? 0.006 : 0.0022;
-      targetSunIntensity *= 0.6;
-      targetSkyTop.lerp(this.weatherColorRainSkyTop, 0.85);
-      targetSkyHorizon.lerp(this.weatherColorRainSkyHorizon, 0.85);
-      targetSkyBottom.lerp(this.weatherColorRainSkyBottom, 0.85);
-    } else if (this.activeWeather === 'storm') {
-      targetFogColor.lerp(this.weatherColorStormFog, 0.9);
-      targetFogDensity = this.mode === 'walk' ? 0.009 : 0.003;
-      targetSunIntensity *= 0.25;
-      targetSkyTop.lerp(this.weatherColorStormSkyTop, 0.9);
-      targetSkyHorizon.lerp(this.weatherColorStormSkyHorizon, 0.9);
-      targetSkyBottom.lerp(this.weatherColorStormSkyBottom, 0.9);
-    }
+    const environment = this.environment;
+    const targetDayMix = environment.dayMix;
+    const targetSkyTop = this.targetSkyTop.copy(environment.sky[0]);
+    const targetSkyHorizon = this.targetSkyHorizon.copy(environment.sky[1]);
+    const targetSkyBottom = this.targetSkyBottom.copy(environment.sky[2]);
+    let targetSunIntensity = environment.sunIntensity;
+    const targetSunColor = this.targetSunColor.copy(environment.sunColor);
+    const targetSunPos = this.targetSunPosition.fromArray(environment.sunPosition);
+    let targetHemiIntensity = environment.hemisphereIntensity;
+    const targetHemiSky = this.targetHemisphereSky.copy(environment.hemisphereSky);
+    const targetHemiGround = this.targetHemisphereGround.copy(environment.hemisphereGround);
+    const targetFogColor = this.targetFogColor.copy(environment.fogColor);
+    let targetFogDensity = environment.fogDensity;
+    let targetExposure = environment.exposure;
 
     if (insideCerebrum || this.cerebrumLibraryInspectionActive) {
       targetSunIntensity *= 0.12;
@@ -3650,32 +3529,33 @@ export class IslandWorld {
     }
 
     const rate = 3.6;
+    const blend = 1 - Math.exp(-delta * rate);
     this.dayMix = THREE.MathUtils.damp(this.dayMix, targetDayMix, rate, delta);
     this.sky.material.uniforms.uDayMix.value = this.dayMix;
-    this.sky.material.uniforms.uTop.value.lerp(targetSkyTop, delta * rate);
-    this.sky.material.uniforms.uHorizon.value.lerp(targetSkyHorizon, delta * rate);
-    this.sky.material.uniforms.uBottom.value.lerp(targetSkyBottom, delta * rate);
+    this.sky.material.uniforms.uTop.value.lerp(targetSkyTop, blend);
+    this.sky.material.uniforms.uHorizon.value.lerp(targetSkyHorizon, blend);
+    this.sky.material.uniforms.uBottom.value.lerp(targetSkyBottom, blend);
     this.sky.material.uniforms.uSunDir.value.copy(this.sun.position).normalize();
     this.sky.material.uniforms.uIsNight.value = (this.activeTimeOfDay === 'night') ? 1.0 : 0.0;
 
     this.ocean.material.uniforms.uNight.value = 1 - this.dayMix;
 
     this.hemisphere.intensity = THREE.MathUtils.damp(this.hemisphere.intensity, targetHemiIntensity, rate, delta);
-    this.hemisphere.color.lerp(targetHemiSky, delta * rate);
-    this.hemisphere.groundColor.lerp(targetHemiGround, delta * rate);
+    this.hemisphere.color.lerp(targetHemiSky, blend);
+    this.hemisphere.groundColor.lerp(targetHemiGround, blend);
 
     this.sun.intensity = THREE.MathUtils.damp(this.sun.intensity, targetSunIntensity, rate, delta);
-    this.sun.color.lerp(targetSunColor, delta * rate);
-    this.sun.position.lerp(targetSunPos, delta * rate);
+    this.sun.color.lerp(targetSunColor, blend);
+    this.sun.position.lerp(targetSunPos, blend);
 
     let exposure = THREE.MathUtils.damp(this.renderer.toneMappingExposure, targetExposure, rate, delta);
 
     const fog = this.scene.fog as THREE.FogExp2;
-    fog.color.lerp(targetFogColor, delta * rate);
+    fog.color.lerp(targetFogColor, blend);
     fog.density = THREE.MathUtils.damp(fog.density, targetFogDensity, rate, delta);
     this.scene.background = fog.color;
 
-    if (this.activeWeather === 'storm') {
+    if (environment.lightning) {
       if (this.lightningFlashTime > 0) {
         this.lightningFlashTime -= delta;
         if (this.lightningFlashTime <= 0) {
@@ -3691,12 +3571,8 @@ export class IslandWorld {
     }
     this.renderer.toneMappingExposure = exposure;
 
-    const precipitationWeather = this.activeWeather === 'rain'
-      || this.activeWeather === 'storm'
-      || this.activeWeather === 'academic-rainy-dusk'
-      || this.activeWeather === 'academic-autumn';
-    this.precipitation.points.visible = precipitationWeather
-      && !insideCerebrum
+    this.precipitation.points.visible = environment.precipitation !== 'none'
+      && !insideCerebrum && !this.activeInteriorBuildingId && !this.activeGeneratedWalkInteriorBuildingId
       && !this.editIsolatedPackageId;
     const playerPos = this.mode === 'walk' ? this.camera.position : this.controls.target;
     this.precipitation.update(delta, playerPos, this.elapsed);
@@ -4937,7 +4813,7 @@ export class IslandWorld {
     this.labelRenderer.setSize(width, height);
     this.labelRenderDirty = true;
     this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+    applyPerspectiveLens(this.camera);
     this.syntheticShore?.resize(width, height);
   }
 
@@ -5286,10 +5162,11 @@ export class IslandWorld {
       this.controls.target.copy(this.camera.position).addScaledVector(forward, 12);
       this.camera.fov = mode === 'plan' ? 34 : 42;
       this.camera.near = 0.65;
-      this.camera.updateProjectionMatrix();
+      applyPerspectiveLens(this.camera, this.camera.fov);
       this.renderer.domElement.style.cursor = 'grab';
     }
     this.mode = mode;
+    this.syncEnvironment();
     this.setGroundRoadDepthMode(mode === 'walk');
     this.controls.enabled = mode !== 'walk';
     this.controls.enableRotate = mode !== 'plan' && mode !== 'walk';
@@ -5347,7 +5224,7 @@ export class IslandWorld {
       this.clearSelection('system');
       this.camera.fov = WALK_VERTICAL_FOV;
       this.camera.near = 0.015;
-      this.camera.updateProjectionMatrix();
+      applyPerspectiveLens(this.camera, this.camera.fov);
       if (interiorWalkTarget && interiorWalkBuildingId && interiorWalkSpawn) {
         this.camera.position.copy(interiorWalkSpawn);
         interiorWalkTarget.visible = true;
@@ -5362,7 +5239,7 @@ export class IslandWorld {
       this.renderer.domElement.style.cursor = 'crosshair';
     } else if (mode === 'plan') {
       this.camera.fov = 34;
-      this.camera.updateProjectionMatrix();
+      applyPerspectiveLens(this.camera, this.camera.fov);
       this.animateCamera(
         new THREE.Vector3(0, 940 * MASTERPLAN_RESCALE, 0.1),
         new THREE.Vector3(0, 0, 0),
@@ -5406,7 +5283,7 @@ export class IslandWorld {
           this.controls.minDistance = suspendedWalkReturnState.minDistance;
           this.controls.maxDistance = suspendedWalkReturnState.maxDistance;
           this.controls.maxPolarAngle = suspendedWalkReturnState.maxPolarAngle;
-          this.camera.updateProjectionMatrix();
+          applyPerspectiveLens(this.camera, this.camera.fov);
           this.controls.update();
         } else {
           // A player may have entered the room directly from exterior WALK,
@@ -5746,7 +5623,7 @@ export class IslandWorld {
       this.interiorReturnState = {
         cameraPosition: this.camera.position.clone(),
         cameraTarget: this.controls.target.clone(),
-        cameraFov: this.camera.fov,
+        cameraFov: requestedFieldOfView(this.camera),
         cameraNear: this.camera.near,
         minDistance: this.controls.minDistance,
         maxDistance: this.controls.maxDistance,
@@ -5780,9 +5657,9 @@ export class IslandWorld {
     this.syncAuthoredRuntimeInteriorVisibility();
     this.clearSelection('system');
     this.cameraTween = null;
-    this.camera.fov = 52;
+    this.camera.fov = 45;
     this.camera.near = 0.02;
-    this.camera.updateProjectionMatrix();
+    applyPerspectiveLens(this.camera, this.camera.fov);
     this.controls.minDistance = 0.28;
     this.controls.maxDistance = 24;
     this.controls.maxPolarAngle = Math.PI * 0.495;
@@ -5828,7 +5705,7 @@ export class IslandWorld {
       });
       this.camera.fov = saved.cameraFov;
       this.camera.near = saved.cameraNear;
-      this.camera.updateProjectionMatrix();
+      applyPerspectiveLens(this.camera, this.camera.fov);
       this.controls.minDistance = saved.minDistance;
       this.controls.maxDistance = saved.maxDistance;
       this.controls.maxPolarAngle = saved.maxPolarAngle;
@@ -5985,7 +5862,7 @@ export class IslandWorld {
     this.cameraTween = null;
     this.camera.fov = plan ? 34 : 42;
     this.camera.near = 0.65;
-    this.camera.updateProjectionMatrix();
+    applyPerspectiveLens(this.camera, this.camera.fov);
     this.animateCamera(
       plan
         ? new THREE.Vector3(0, 940 * MASTERPLAN_RESCALE, 0.1)
@@ -6038,6 +5915,7 @@ export class IslandWorld {
     if (!this.applyingAcademicFountainEnvironment) this.academicFountainEnvironmentOwned = false;
     this.dayTarget = daylight ? 1 : 0;
     this.activeTimeOfDay = daylight ? 'noon' : 'night';
+    this.syncEnvironment();
     this.syncAcademicGateForTime();
     this.scheduleAutosave();
   }
@@ -6046,10 +5924,12 @@ export class IslandWorld {
     return this.activeTimeOfDay === 'noon' || this.activeTimeOfDay === 'sunrise';
   }
 
-  setTimeOfDay(time: 'sunrise' | 'noon' | 'sunset' | 'night') {
+  setTimeOfDay(time: IslandTimeOfDay) {
+    if (!ISLAND_TIMES.includes(time)) return;
     if (!this.applyingAcademicFountainEnvironment) this.academicFountainEnvironmentOwned = false;
     this.activeTimeOfDay = time;
     this.dayTarget = time === 'noon' ? 1 : 0;
+    this.syncEnvironment();
     this.syncAcademicGateForTime();
     this.scheduleAutosave();
   }
@@ -6077,34 +5957,30 @@ export class IslandWorld {
     return this.activeTimeOfDay;
   }
 
+  private syncEnvironment() {
+    this.environment = resolveIslandEnvironment({ season: this.activeSeason, timeOfDay: this.activeTimeOfDay, weather: this.activeWeather }, this.mode === 'walk');
+    this.precipitation.configure(this.environment.precipitation, this.environment.precipitationAmount, this.graphicsQuality);
+    this.academicAudio.setWeather(this.activeWeather, this.environment.rainAudio);
+  }
+
+  getEnvironmentSnapshot() {
+    const profile = this.environment;
+    const fog = this.scene.fog as THREE.FogExp2;
+    return {
+      season: this.activeSeason, timeOfDay: this.activeTimeOfDay, weather: this.activeWeather,
+      precipitation: profile.precipitation, precipitationAmount: profile.precipitationAmount,
+      precipitationVisible: this.precipitation.points.visible, rainAudio: profile.rainAudio,
+      targets: { sun: profile.sunIntensity, ambient: profile.hemisphereIntensity, sky: profile.sky.map(color => '#' + color.getHexString()), fog: '#' + profile.fogColor.getHexString(), fogDensity: profile.fogDensity, noonElevation: profile.noonElevation },
+      actual: { sun: this.sun.intensity, ambient: this.hemisphere.intensity, fog: '#' + fog.color.getHexString(), fogDensity: fog.density },
+    };
+  }
+
   setWeather(weather: WeatherMode) {
+    if (!ISLAND_WEATHER_OPTIONS.some(option => option.id === weather)) return;
     if (!this.applyingAcademicFountainEnvironment) this.academicFountainEnvironmentOwned = false;
     this.activeWeather = weather;
-    if (weather === 'academic-autumn') {
-      this.activeTimeOfDay = 'sunset';
-      this.dayTarget = 0;
-      this.activeSeason = 'autumn';
-      this.applySeasonColors('autumn');
-    } else if (weather === 'academic-overcast') {
-      this.activeTimeOfDay = 'noon';
-      this.dayTarget = 1;
-    } else if (weather === 'academic-rainy-dusk') {
-      this.activeTimeOfDay = 'sunset';
-      this.dayTarget = 0;
-      this.activeSeason = 'autumn';
-      this.applySeasonColors('autumn');
-    } else if (weather === 'academic-foggy-night') {
-      this.activeTimeOfDay = 'night';
-      this.dayTarget = 0;
-    }
-    if (weather === 'rain' || weather === 'storm' || weather === 'academic-rainy-dusk' || weather === 'academic-autumn') {
-      this.precipitation.points.visible = !this.editIsolatedPackageId;
-      this.precipitation.setType(this.activeSeason === 'winter' ? 'snow' : 'rain');
-    } else {
-      this.precipitation.points.visible = false;
-    }
-    this.academicAudio.setWeather(weather);
-    this.syncAcademicGateForTime();
+    this.lightningFlashTime = 0;
+    this.syncEnvironment();
     this.scheduleAutosave();
   }
 
@@ -6339,6 +6215,7 @@ export class IslandWorld {
       target: this.controls.target.toArray(),
       up: this.camera.up.toArray(),
       fieldOfView: this.camera.fov,
+      requestedFieldOfView: requestedFieldOfView(this.camera),
       near: this.camera.near,
     };
   }
@@ -6501,7 +6378,7 @@ export class IslandWorld {
     this.camera.up.copy(pose.up);
     this.camera.fov = pose.fieldOfView;
     this.camera.near = 0.02;
-    this.camera.updateProjectionMatrix();
+    applyPerspectiveLens(this.camera, this.camera.fov);
     this.animateCamera(pose.position, pose.target, 820);
     return true;
   }
@@ -6544,7 +6421,7 @@ export class IslandWorld {
     this.camera.up.set(0, 1, 0);
     this.camera.fov = preset.fov;
     this.camera.near = 0.015;
-    this.camera.updateProjectionMatrix();
+    applyPerspectiveLens(this.camera, this.camera.fov);
     this.animateCamera(
       new THREE.Vector3().fromArray(preset.position),
       new THREE.Vector3().fromArray(preset.target),
@@ -7359,8 +7236,7 @@ export class IslandWorld {
     this.composer.setPixelRatio(quality === 'high' ? Math.min(window.devicePixelRatio, 0.75) : 0.5);
     this.renderer.shadowMap.enabled = quality !== 'low';
     this.sun.castShadow = quality === 'high';
-    const precipitationMaterial = this.precipitation.points.material as THREE.PointsMaterial;
-    precipitationMaterial.size = quality === 'low' ? 0.035 : 0.05;
+    this.precipitation.configure(this.environment.precipitation, this.environment.precipitationAmount, quality);
     this.saoPass.enabled = quality === 'high';
     this.saoPass.params.saoIntensity = 0.095;
     this.saoPass.params.saoKernelRadius = 14;
@@ -7625,6 +7501,7 @@ export class IslandWorld {
       }
       if (object.userData.streamingProxy) object.visible = false;
     });
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
     const exporter = new GLTFExporter();
     const result = await exporter.parseAsync(clone, {
       binary: true,
@@ -7775,11 +7652,10 @@ export class IslandWorld {
     return this.debugMode;
   }
 
-  setSeason(season: 'spring' | 'summer' | 'autumn' | 'winter') {
+  setSeason(season: IslandSeason) {
+    if (!ISLAND_SEASONS.includes(season)) return;
     this.activeSeason = season;
-    if (this.activeWeather === 'rain' || this.activeWeather === 'storm') {
-      this.precipitation.setType(season === 'winter' ? 'snow' : 'rain');
-    }
+    this.syncEnvironment();
     this.applySeasonColors(season);
     this.scheduleAutosave();
   }
@@ -7788,14 +7664,15 @@ export class IslandWorld {
     return this.activeSeason;
   }
 
-  applySeasonColors(season: 'spring' | 'summer' | 'autumn' | 'winter') {
+  applySeasonColors(season: IslandSeason) {
     const isFoliage = (material: any, name: string) => {
       if (material?.userData?.excludeSeasonFoliage === true) return false;
       const n = name.toUpperCase();
       if (n.includes('FOLIAGE') || n.includes('LEAF_LITTER') || n.includes('FALLEN_LEAF') || n.includes('VEGETATION') || n.includes('PLANT') || n.includes('TREE')) return true;
       if (material && material.name && material.name.toUpperCase().includes('FOLIAGE')) return true;
       if (material && material.color) {
-        const c = material.color;
+        // Classify against the authored color, not last season's pink/snow.
+        const c = material.userData.originalColor ?? material.color;
         if (c.g > c.r * 1.08 && c.g > c.b * 1.08 && c.r < 0.6) return true;
       }
       return false;
@@ -7834,8 +7711,13 @@ export class IslandWorld {
       return variant;
     };
 
+    const recoloredFoliage = new Set<THREE.Material>();
+    const recoloredLandscape = new Set<THREE.Material>();
+    const restorePackages = this.worldStreaming.mountAllAuthoritySources();
+    const restoreGlobal = this.globalEnvironmentBatching?.mountSources();
+    try {
     this.scene.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
+      if (child instanceof THREE.Mesh && child.userData.gpuRuntimeBatch !== true) {
         const materials = Array.isArray(child.material) ? child.material : [child.material];
         materials.forEach((mat) => {
           if (mat instanceof THREE.MeshStandardMaterial) {
@@ -7843,7 +7725,8 @@ export class IslandWorld {
               mat.userData.originalColor = mat.color.clone();
             }
 
-            if (isFoliage(mat, child.name)) {
+            if (!recoloredFoliage.has(mat) && isFoliage(mat, child.name)) {
+              recoloredFoliage.add(mat);
               if (season === 'spring') {
                 const idx = stableSeasonVariant(child, mat);
                 if (idx === 0) mat.color.set('#ffb7c5');
@@ -7861,12 +7744,15 @@ export class IslandWorld {
               }
             }
 
+            if (recoloredLandscape.has(mat)) return;
             if (season === 'winter') {
               if (isLandscape(child) && (child.name.includes('basalt') || child.name.includes('shelf') || child.name.includes('surface') || child.name.includes('plateau') || child.name.includes('rock') || child.name.includes('foundation') || child.name.includes('SHELL'))) {
+                recoloredLandscape.add(mat);
                 mat.color.set('#f5f6fa');
               }
             } else {
               if (isLandscape(child) && (child.name.includes('basalt') || child.name.includes('shelf') || child.name.includes('surface') || child.name.includes('plateau') || child.name.includes('rock') || child.name.includes('foundation') || child.name.includes('SHELL'))) {
+                recoloredLandscape.add(mat);
                 if (mat.userData.originalColor) mat.color.copy(mat.userData.originalColor);
               }
             }
@@ -7875,6 +7761,13 @@ export class IslandWorld {
       }
     });
     applyAcademicTreeSeason(this.scene, season);
+    } finally {
+      restoreGlobal?.();
+      restorePackages();
+    }
+    const recolored = new Set([...recoloredFoliage, ...recoloredLandscape]);
+    this.globalEnvironmentBatching?.refreshColors(recolored);
+    this.worldStreaming.refreshSeasonalColors(recolored);
   }
 
   getDefinition(id: string) {
@@ -8257,32 +8150,80 @@ export class IslandWorld {
 
   private scheduleAutosave() {
     if (this.persistenceHydrating || this.disposed) return;
+    const wasPending = this.autosaveTimer !== null;
     if (this.autosaveTimer !== null) window.clearTimeout(this.autosaveTimer);
     this.autosaveTimer = window.setTimeout(() => {
       this.autosaveTimer = null;
       void this.saveProjectToLocalStorage(false).catch((error) => {
-        this.callbacks.onError?.('Autosave failed; the previous recovery revision is still available.', error);
+        const reason = error instanceof Error ? error.message : String(error);
+        this.callbacks.onError?.(`Autosave failed: ${reason} Earlier saved revisions have not been replaced.`, error);
       });
     }, 750);
+    if (!wasPending) this.notifyPersistenceChange();
   }
 
-  async saveProjectToLocalStorage(manual = true) {
+  private notifyPersistenceChange() {
+    this.callbacks.onPersistenceChange?.(this.getPersistenceSnapshot());
+  }
+
+  async saveProjectToLocalStorage(manual = false) {
     if (this.autosaveTimer !== null) {
       window.clearTimeout(this.autosaveTimer);
       this.autosaveTimer = null;
     }
-    const payload = this.buildProjectPayload();
-    // IndexedDB is the authoritative commit. Update the compatibility mirror
-    // only after its document and all referenced assets validate successfully.
-    await this.persistence.saveProject(payload, { manual });
-    localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(payload));
-    this.persistenceSnapshot = await this.persistence.getSnapshot();
-    this.callbacks.onPersistenceChange?.(this.persistenceSnapshot);
-    return this.persistenceSnapshot;
+    this.activeProjectSaves++;
+    this.notifyPersistenceChange();
+    try {
+      const payload = this.buildProjectPayload();
+      // IndexedDB is the authoritative commit. Update the compatibility mirror
+      // only after its document and all referenced assets validate successfully.
+      await this.persistence.saveProject(payload, { manual });
+      const mirrored = writeLocalStorage(PROJECT_STORAGE_KEY, JSON.stringify(payload));
+      this.persistenceSnapshot = {
+        ...await this.persistence.getSnapshot(),
+        compatibilityWarning: mirrored ? null : 'Saved in project storage. The optional local-storage backup is unavailable.',
+      };
+      return this.persistenceSnapshot;
+    } catch (error) {
+      this.persistenceSnapshot.lastError = error instanceof Error ? error.message : String(error);
+      throw error;
+    } finally {
+      this.activeProjectSaves--;
+      this.notifyPersistenceChange();
+    }
+  }
+
+  async restoreSavedCheckpoint() {
+    // Never fall back to a newer autosave: this action explicitly means the
+    // protected checkpoint. Validate it before changing the live scene.
+    const checkpoint = await this.persistence.loadManualProject();
+    if (!checkpoint) {
+      const snapshot = await this.persistence.getSnapshot();
+      throw new Error(snapshot.lastError ?? 'No checkpoint is available. Use Save checkpoint first.');
+    }
+    if (checkpoint.missingAssetIds.length) {
+      throw new Error('The checkpoint has missing or damaged imported files. Relink them before restoring. Your current layout has not changed.');
+    }
+    if (this.autosaveTimer !== null) {
+      window.clearTimeout(this.autosaveTimer);
+      this.autosaveTimer = null;
+    }
+    this.persistenceHydrating = true;
+    try {
+      this.saveUndoState();
+      if (!this.loadProject(checkpoint.payload)) throw new Error('The checkpoint could not be restored.');
+      await this.restoreImportedAssets(checkpoint.payload);
+      // Queue after any in-flight autosave, so a browser reload opens the
+      // restored layout. The protected checkpoint itself remains unchanged.
+      await this.saveProjectToLocalStorage(false);
+      return this.getPersistenceSnapshot();
+    } finally {
+      this.persistenceHydrating = false;
+    }
   }
 
   loadProjectFromLocalStorage(): boolean {
-    const raw = localStorage.getItem(PROJECT_STORAGE_KEY);
+    const raw = readLocalStorage(PROJECT_STORAGE_KEY);
     if (!raw) return false;
     try {
       const payload = JSON.parse(raw);
@@ -8297,14 +8238,14 @@ export class IslandWorld {
     }
   }
 
-  async loadProjectFromPersistentStorage(includeManualFallback = false) {
+  async loadProjectFromPersistentStorage(includeManualFallback = false, reuseAuthoredDefaults = false) {
     this.persistenceHydrating = true;
     try {
       const stored = await this.persistence.loadProject();
       const manual = !stored && includeManualFallback
         ? await this.persistence.loadManualProject()
         : null;
-      const localRaw = localStorage.getItem(PROJECT_STORAGE_KEY);
+      const localRaw = stored || manual ? null : readLocalStorage(PROJECT_STORAGE_KEY);
       let localPayload: any = null;
       try {
         localPayload = localRaw ? JSON.parse(localRaw) : null;
@@ -8323,13 +8264,13 @@ export class IslandWorld {
         Number(payload.masterplan?.entryLogisticsLayoutRevision) || 0
       ) < ENTRY_LOGISTICS_LAYOUT_REVISION;
       if (legacy) await this.persistence.backupLegacyPayload(payload);
-      if (!this.loadProject(payload)) return false;
+      if (!this.loadProject(payload, reuseAuthoredDefaults)) return false;
       await this.restoreImportedAssets(payload);
       if (legacy || !stored || migrateSpecializedDistricts || migrateEntryLogistics) {
         await this.saveProjectToLocalStorage(false);
       }
       this.persistenceSnapshot = await this.persistence.getSnapshot();
-      this.callbacks.onPersistenceChange?.(this.persistenceSnapshot);
+      this.notifyPersistenceChange();
       return true;
     } finally {
       this.persistenceHydrating = false;
@@ -8339,14 +8280,16 @@ export class IslandWorld {
   private async initializePersistentProject() {
     try {
       await this.persistence.requestPersistentStorage();
-      await this.loadProjectFromPersistentStorage();
+      // The constructor just built the authored defaults. Hydrate that copy
+      // instead of disposing and rebuilding every district before first use.
+      await this.loadProjectFromPersistentStorage(false, true);
     } catch (error) {
       console.error('Error loading saved project on init', error);
       this.callbacks.onError?.('The saved project could not be loaded; authored defaults remain active.', error);
     } finally {
       this.persistenceHydrating = false;
       this.persistenceSnapshot = await this.persistence.getSnapshot();
-      this.callbacks.onPersistenceChange?.(this.persistenceSnapshot);
+      this.notifyPersistenceChange();
       this.callbacks.onReady?.();
     }
   }
@@ -8399,7 +8342,7 @@ export class IslandWorld {
     }
   }
 
-  loadProject(payload: any): boolean {
+  loadProject(payload: any, reuseAuthoredDefaults = false): boolean {
     const isLegacyV1 = payload?.schema === 'youtopy.lab-island/1.0';
     const isV2 = payload?.schema === PROJECT_SCHEMA_V2;
     if (!payload || (!isLegacyV1 && !isV2) || !Array.isArray(payload.objects)) return false;
@@ -8431,7 +8374,7 @@ export class IslandWorld {
         if (typeof id === 'string') this.deletedAuthoredInteriorComponentIds.add(id);
       });
     }
-    this.rebuildStaticDistrictsAndBiomes();
+    if (!reuseAuthoredDefaults) this.rebuildStaticDistrictsAndBiomes();
 
     // Deletions are explicit tombstones in v2. Legacy saves never had a safe
     // way to distinguish an editor deletion from a temporary runtime hide.
@@ -8814,9 +8757,7 @@ export class IslandWorld {
       if (payload.editor.corporateCorePlazaLightStrength !== undefined) {
         this.setCorporateCorePlazaLightStrength(Number(payload.editor.corporateCorePlazaLightStrength));
       }
-      // Academic weather presets can imply a time of day. Restore the user's
-      // explicit time selection last so independent weather/time combinations
-      // round-trip exactly and the gate follows that final light phase.
+      // Each saved selector is independent; legacy daylight remains a time fallback.
       if (payload.editor.timeOfDay !== undefined) {
         this.setTimeOfDay(payload.editor.timeOfDay);
       } else if (payload.editor.daylight !== undefined) {
@@ -8854,16 +8795,20 @@ export class IslandWorld {
           }
         }
         if (Array.isArray(cam.up) && cam.up.length >= 3) this.camera.up.fromArray(cam.up);
-        if (Number.isFinite(Number(cam.fieldOfView))) this.camera.fov = Number(cam.fieldOfView);
+        const requested = Number(cam.requestedFieldOfView ?? cam.fieldOfView);
+        if (Number.isFinite(requested)) {
+          this.camera.fov = this.mode === 'walk' && cam.requestedFieldOfView === undefined && requested === 55
+            ? WALK_VERTICAL_FOV : requested;
+        }
         if (Number.isFinite(Number(cam.near))) this.camera.near = Math.max(0.001, Number(cam.near));
-        this.camera.updateProjectionMatrix();
+        applyPerspectiveLens(this.camera, this.camera.fov);
         this.controls.update();
       }
       this.restoreAcademicFountainState(payload.editor.academicFountain);
       // Legacy editor.cerebrumLibrary state is intentionally accepted and ignored.
     }
 
-    this.applySeasonColors(this.activeSeason);
+    if (payload.editor?.season === undefined) this.applySeasonColors(this.activeSeason);
     this.walkController.refreshNavigation();
     this.clearSelection('ui');
     this.persistenceHydrating = previousHydrating;
@@ -8875,31 +8820,43 @@ export class IslandWorld {
   }
 
   saveUndoState() {
+    this.redoStack.length = 0;
     const payloadStr = JSON.stringify(this.takeSnapshotPayload());
     if (this.undoStack.length === 0 || this.undoStack[this.undoStack.length - 1] !== payloadStr) {
       this.undoStack.push(payloadStr);
       if (this.undoStack.length > 50) {
         this.undoStack.shift();
       }
-      this.callbacks.onUndoStackChange?.(true);
     }
+    this.callbacks.onUndoStackChange?.(this.undoStack.length > 0, false);
   }
 
   undo() {
-    if (this.undoStack.length === 0) return false;
-    const prevStr = this.undoStack.pop()!;
+    return this.restoreHistory(this.undoStack, this.redoStack);
+  }
+
+  redo() {
+    return this.restoreHistory(this.redoStack, this.undoStack);
+  }
+
+  private restoreHistory(from: string[], to: string[]) {
+    if (from.length === 0) return false;
     try {
-      const payload = JSON.parse(prevStr);
-      this.loadProject(payload);
+      const payload = JSON.parse(from.at(-1)!);
+      const current = JSON.stringify(this.takeSnapshotPayload());
+      if (!this.loadProject(payload)) return false;
+      from.pop();
+      to.push(current);
+      if (to.length > 50) to.shift();
       void this.restoreImportedAssets(payload)
         .then(() => this.scheduleAutosave())
         .catch((error) => {
-          this.callbacks.onError?.('Undo restored the document but one or more imported assets could not be reloaded.', error);
+          this.callbacks.onError?.('History restored the document but one or more imported assets could not be reloaded.', error);
         });
-      this.callbacks.onUndoStackChange?.(this.undoStack.length > 0);
+      this.callbacks.onUndoStackChange?.(this.undoStack.length > 0, this.redoStack.length > 0);
       return true;
     } catch (e) {
-      console.error('Failed to undo', e);
+      console.error('Failed to restore history', e);
       return false;
     }
   }
@@ -9006,9 +8963,6 @@ export class IslandWorld {
     const objectUrls = new Map<string, string>();
     files.forEach((file) => objectUrls.set(file.name.toLowerCase(), URL.createObjectURL(file)));
     const persistedAssets = new Map<string, PersistedAssetReference>();
-    for (const file of files) {
-      persistedAssets.set(file.name.toLowerCase(), await this.persistence.putAsset(file, file.name));
-    }
     const manager = new THREE.LoadingManager();
     manager.setURLModifier((url) => {
       const filename = decodeURIComponent(url).split('/').pop()?.toLowerCase() ?? '';
@@ -9016,6 +8970,9 @@ export class IslandWorld {
     });
     const imported: ImportedDefinition[] = [];
     try {
+      for (const file of files) {
+        persistedAssets.set(file.name.toLowerCase(), await this.persistence.putAsset(file, file.name));
+      }
       for (const file of files) {
         const extension = getFileExtension(file);
         if (!['glb', 'gltf', 'obj', 'stl'].includes(extension)) continue;
@@ -9026,9 +8983,11 @@ export class IslandWorld {
           object = result.scene;
           object.animations = result.animations;
         } else if (extension === 'obj') {
+          const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
           const loader = new OBJLoader(manager);
           object = loader.parse(await file.text());
         } else {
+          const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
           const loader = new STLLoader(manager);
           const geometry = loader.parse(await file.arrayBuffer());
           geometry.computeVertexNormals();
@@ -9108,8 +9067,10 @@ export class IslandWorld {
           object = result.scene;
           object.animations = result.animations;
         } else if (primary.extension === 'obj') {
+          const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
           object = new OBJLoader(manager).parse(await primary.blob.text());
         } else if (primary.extension === 'stl') {
+          const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
           const geometry = new STLLoader(manager).parse(await primary.blob.arrayBuffer());
           geometry.computeVertexNormals();
           object = new THREE.Mesh(
@@ -9544,6 +9505,7 @@ export class IslandWorld {
       }
     });
     clone.updateMatrixWorld(true);
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
     const exporter = new GLTFExporter();
     const result = await exporter.parseAsync(clone, {
       binary: true,
@@ -9753,6 +9715,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
     this.productionExportActive = true;
     this.applyFullIslandMaterialPolicy();
     try {
+      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
       const exporter = new GLTFExporter();
       const restoreAuthorities = this.worldStreaming.mountAllAuthoritySources();
       const restoreGlobalAuthority = this.globalEnvironmentBatching?.mountSources() ?? null;
@@ -9861,7 +9824,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
     } finally {
       this.persistenceHydrating = false;
     }
-    await this.saveProjectToLocalStorage(true);
+    await this.saveProjectToLocalStorage(false);
     return this.getCanonicalIntegrity();
   }
 
@@ -9884,7 +9847,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
     } finally {
       this.persistenceHydrating = false;
     }
-    await this.saveProjectToLocalStorage(true);
+    await this.saveProjectToLocalStorage(false);
     return this.getCanonicalIntegrity();
   }
 
@@ -9896,9 +9859,11 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
     this.persistenceHydrating = true;
     try {
       await this.persistence.clearProjectDocuments();
-      localStorage.removeItem(PROJECT_STORAGE_KEY);
+      if (!removeLocalStorage(PROJECT_STORAGE_KEY)) {
+        throw new Error('Working revisions were cleared, but the legacy copy could not be removed. Enable browser storage before reloading.');
+      }
       this.persistenceSnapshot = await this.persistence.getSnapshot();
-      this.callbacks.onPersistenceChange?.(this.persistenceSnapshot);
+      this.notifyPersistenceChange();
       return this.persistenceSnapshot;
     } finally {
       this.persistenceHydrating = false;
@@ -9908,13 +9873,17 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   getPersistenceSnapshot() {
     return {
       ...this.persistenceSnapshot,
+      saveState: (this.activeProjectSaves > 0 ? 'saving'
+        : this.autosaveTimer !== null ? 'pending'
+        : this.persistenceSnapshot.lastError ? 'error'
+        : this.persistenceSnapshot.savedAt ? 'saved' : 'idle') as ProjectPersistenceSnapshot['saveState'],
       missingAssetIds: [
         ...new Set([
           ...this.persistenceSnapshot.missingAssetIds,
           ...this.missingImportedAssetIds,
         ]),
       ],
-      legacyBackupAvailable: localStorage.getItem(LEGACY_PROJECT_BACKUP_KEY) !== null,
+      legacyBackupAvailable: readLocalStorage(LEGACY_PROJECT_BACKUP_KEY) !== null,
       missingLegacyImportCount: this.legacyMissingImports.length,
     };
   }
@@ -10168,7 +10137,9 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
         packageId: selectedPackageId,
         state: this.getObjectState(selected.id),
       } : null,
+      environmentProfile: this.getEnvironmentSnapshot(),
       camera: {
+        ...perspectiveLensSnapshot(this.camera),
         position: this.camera.position.toArray().map((value) => Number(value.toFixed(2))),
         target: this.controls.target.toArray().map((value) => Number(value.toFixed(2))),
       },
@@ -10582,7 +10553,9 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
           }
         : null,
       visibleLabels: visibleLabels.map((label) => sceneLabel(label.definition)),
+      environmentProfile: this.getEnvironmentSnapshot(),
       camera: {
+        ...perspectiveLensSnapshot(this.camera),
         position: this.camera.position.toArray().map((value) => Number(value.toFixed(2))),
         target: this.controls.target.toArray().map((value) => Number(value.toFixed(2))),
       },

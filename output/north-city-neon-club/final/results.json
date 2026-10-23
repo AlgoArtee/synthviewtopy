@@ -1,0 +1,239 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Club is moderately enlarged in all three dimensions",
+      "evidence": {
+        "name": "Neon Loop Club",
+        "center": [
+          66.5,
+          -14,
+          -46.800000000000004
+        ],
+        "width": 18.4,
+        "depth": 14.4,
+        "height": 15.4,
+        "rotation": 0,
+        "sideWallThickness": 0.32,
+        "rearWallThickness": 0.32,
+        "groundFloorEnclosed": true,
+        "style": "Minimalist 3D comic noir",
+        "previousSize": {
+          "width": 15,
+          "depth": 12,
+          "height": 12.2
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Daytime disables club controls without starting audio"
+    },
+    {
+      "pass": true,
+      "name": "Sign and doorway cycle color in native night animation",
+      "evidence": {
+        "before": "#f30097",
+        "after": "#f37100"
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking the actual 3D sign opens the club panel without autoplay",
+      "evidence": {
+        "x": 714.1862793561324,
+        "y": 385.3807155180005
+      }
+    },
+    {
+      "pass": true,
+      "name": "Projection toggle and slider drive real plaza lights",
+      "evidence": {
+        "enabled": true,
+        "timeOfDay": "night",
+        "projection": true,
+        "amount": 78,
+        "projectionActive": true,
+        "color": "#f3da00",
+        "phase": 7.049899999999982,
+        "projectorIntensities": [
+          390,
+          390,
+          390
+        ],
+        "audio": {
+          "selected": "noir",
+          "volume": 40,
+          "playing": false,
+          "loading": false,
+          "error": null,
+          "localTime": 0,
+          "context": "uninitialized",
+          "level": 0
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Zero intensity fully extinguishes the projection"
+    },
+    {
+      "pass": true,
+      "name": "Disabling projection leaves the neon sign available"
+    },
+    {
+      "pass": true,
+      "name": "Selected club music produces actual audio output"
+    },
+    {
+      "pass": true,
+      "name": "Volume zero silences generated music"
+    },
+    {
+      "pass": true,
+      "name": "Closing the panel keeps the chosen track playing"
+    },
+    {
+      "pass": true,
+      "name": "Returning to day stops playback, cycling and every club projector",
+      "evidence": {
+        "enabled": false,
+        "timeOfDay": "day",
+        "projection": false,
+        "amount": 45,
+        "projectionActive": false,
+        "color": "#b2f300",
+        "phase": 10.91609999999984,
+        "projectorIntensities": [
+          0,
+          0,
+          0
+        ],
+        "audio": {
+          "selected": "noir",
+          "volume": 37,
+          "playing": false,
+          "loading": false,
+          "error": null,
+          "localTime": 0,
+          "context": "running",
+          "level": 0
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Daytime freezes the club color clock"
+    },
+    {
+      "pass": true,
+      "name": "Evening enables controls without resuming music automatically"
+    },
+    {
+      "pass": true,
+      "name": "Mobile panel fits without horizontal overflow"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes color cycling and disco sweeps"
+    },
+    {
+      "pass": true,
+      "name": "Club is selectable from the actual apartment balcony",
+      "evidence": {
+        "x": 816.7623691391997,
+        "y": 538.2122172216342
+      }
+    },
+    {
+      "pass": true,
+      "name": "Dragging to look around does not select the club"
+    },
+    {
+      "pass": true,
+      "name": "Projected light on the plaza does not become a club click target"
+    },
+    {
+      "pass": true,
+      "name": "Personal audio file plays locally through the club controls"
+    },
+    {
+      "pass": true,
+      "name": "Switching away from the tab stops club music"
+    },
+    {
+      "pass": true,
+      "name": "Light, track and volume choices persist without autoplay",
+      "evidence": {
+        "enabled": true,
+        "timeOfDay": "night",
+        "projection": true,
+        "amount": 64,
+        "projectionActive": true,
+        "color": "#f300b7",
+        "phase": 0.08329999999999933,
+        "projectorIntensities": [
+          320,
+          320,
+          320
+        ],
+        "audio": {
+          "selected": "noir",
+          "volume": 37,
+          "playing": false,
+          "loading": false,
+          "error": null,
+          "localTime": 0,
+          "context": "uninitialized",
+          "level": 0
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Morning also gates the club controls"
+    },
+    {
+      "pass": true,
+      "name": "Existing radio remains selectable after the shared picking change"
+    },
+    {
+      "pass": true,
+      "name": "Existing bathtub remains selectable after the shared picking change"
+    },
+    {
+      "pass": true,
+      "name": "Apartment walls block club selection from inside"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "shell": {
+    "name": "Neon Loop Club",
+    "center": [
+      66.5,
+      -14,
+      -46.800000000000004
+    ],
+    "width": 18.4,
+    "depth": 14.4,
+    "height": 15.4,
+    "rotation": 0,
+    "sideWallThickness": 0.32,
+    "rearWallThickness": 0.32,
+    "groundFloorEnclosed": true,
+    "style": "Minimalist 3D comic noir",
+    "previousSize": {
+      "width": 15,
+      "depth": 12,
+      "height": 12.2
+    }
+  }
+}

@@ -135,13 +135,16 @@ const previous=resume?JSON.parse(await readFile(manifestPath,'utf8')):null;
 if(previous)assert.deepEqual(previous.sourceHashes,sourceHashes,'Do not mix different scene revisions');
 const errors=[],browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-gpu','--ignore-gpu-blocklist']});
 const hook=`
- window.__apartmentPhotography=spec=>{
+ window.__apartmentPhotography=async spec=>{
   renderer.setAnimationLoop(null);keys.clear();
+  // Photography exports use the requested native resolution, independently of
+  // the interactive room's display pixel budget.
+  renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);rendering.resize(innerWidth,innerHeight);
   const weatherChanged=room.environment&&room.environment.getSnapshot().mode!==spec.weather;
   if(weatherChanged)room.environment.setWeather(spec.weather);
   goTo(new THREE.Vector3(...spec.position),new THREE.Vector3(...spec.target),'photograph',spec.title);
   camera.fov=spec.fov;camera.updateProjectionMatrix();elapsed=spec.time;room.update(elapsed);
-  if(weatherChanged)rendering.refreshEnvironment();
+  if(weatherChanged)await rendering.refreshEnvironment();
   renderer.shadowMap.needsUpdate=true;rendering.render();rendering.render();
   return {position:camera.position.toArray(),target:spec.target,fov:camera.fov,aspect:camera.aspect,weather:room.environment?.getSnapshot(),canvas:[canvas.width,canvas.height],time:elapsed};
  };

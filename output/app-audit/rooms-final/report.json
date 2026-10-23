@@ -1,0 +1,1465 @@
+[
+  {
+    "name": "north-city-directory",
+    "path": "/north-city.html",
+    "elapsedMs": 143.61250000000007,
+    "modules": [
+      "northCityDirectory",
+      "roomCatalog"
+    ],
+    "state": null,
+    "errors": []
+  },
+  {
+    "name": "apartments-directory",
+    "path": "/apartments.html",
+    "elapsedMs": 293.6990999999998,
+    "modules": [
+      "directory",
+      "roomCatalog"
+    ],
+    "state": null,
+    "errors": []
+  },
+  {
+    "name": "styled",
+    "path": "/room.html?id=room-001",
+    "elapsedMs": 12131.7396,
+    "modules": [
+      "room",
+      "osCityCamera",
+      "osCityAmbience",
+      "osCitySoundControls",
+      "osCityMallControls",
+      "osCityHologramControls",
+      "osCityTVControls",
+      "osCityHolidayControls",
+      "osCityRadioControls",
+      "roomCatalog",
+      "apartmentSky",
+      "roomRendering",
+      "osCityMall",
+      "osCityPlazaHolograms",
+      "osCityLayout",
+      "osCitySoundLibrary",
+      "osCitySoundUploads",
+      "osCityWeather",
+      "osCityHolidays",
+      "osCityRadioAudio",
+      "osCityTVProgramming",
+      "osCityStreamClock",
+      "osCityMallVisitors",
+      "osCityRobotPumpkin",
+      "styledRoom",
+      "roomMaterials",
+      "roomArchitecture",
+      "academicOutlook",
+      "realisticFurniture",
+      "diverseFurniture",
+      "advancedWorkstation",
+      "roomDesign",
+      "designSurfaces",
+      "sceneAudit",
+      "styleInstallation"
+    ],
+    "state": {
+      "page": "Room 001",
+      "scene": "styled-apartment",
+      "ready": true,
+      "roomId": "room-001",
+      "category": "Lux Umbrarum Student Spaces",
+      "style": "Frutiger Aero × Dark Academia",
+      "layout": 0,
+      "roomSignature": "e30e65e2",
+      "exteriorSignature": "53fc477c",
+      "geometryAudit": {
+        "interior": {
+          "geometry": "e30e65e2",
+          "appearance": "8e667b16",
+          "meshes": 121,
+          "vertices": 741994,
+          "instances": 1492
+        },
+        "exterior": {
+          "geometry": "53fc477c",
+          "appearance": "1feefd46",
+          "meshes": 55,
+          "vertices": 4554,
+          "instances": 13336
+        }
+      },
+      "design": {
+        "furniture": "space",
+        "wallTreatment": "lacquer",
+        "floorTreatment": "terrazzo",
+        "rugPattern": "orbital",
+        "ceilingTreatment": "orbits",
+        "curtainTreatment": "screen",
+        "libraryTreatment": "modular",
+        "features": [
+          "moulded pod seating",
+          "orbital ceiling panels",
+          "illuminated wall seams"
+        ]
+      },
+      "workstation": {
+        "model": "Vinculum Atlas research workstation",
+        "technology": "advanced",
+        "displayTechnology": "curved ultrawide OLED, auxiliary displays and glass touch input",
+        "displays": 3,
+        "displayCount": 3,
+        "touchSurfaceCount": 1,
+        "volumetricProjection": true,
+        "facing": "+Z",
+        "paletteIndependent": true
+      },
+      "floorArea": 192,
+      "floorHeight": 0,
+      "celestial": {
+        "visible": true,
+        "fixedWorldBearing": true,
+        "companionToBlackHoleDiameter": 5.625,
+        "blackHole": {
+          "inFront": true,
+          "inViewport": true,
+          "elevationDegrees": 19.2,
+          "screenPosition": {
+            "x": 0.856,
+            "y": 0.202
+          }
+        },
+        "companion": {
+          "inFront": true,
+          "inViewport": false,
+          "elevationDegrees": 22.8,
+          "screenPosition": {
+            "x": 1.196,
+            "y": -0.003
+          }
+        },
+        "animation": {
+          "coronaPeriodSeconds": 8,
+          "coronaPhase": 0,
+          "coronaPulse": -1,
+          "streamTransitSeconds": 10,
+          "streamDirection": "companion-to-black-hole"
+        },
+        "placement": "fixed-north-sky",
+        "depthPlacement": "background-far-plane",
+        "cameraTranslationOnly": true,
+        "skyDistance": 252.00000000000006,
+        "sourceSkyDistance": 1260.0000000000002,
+        "source": "src/world/islandCygnus.ts",
+        "artworkSource": "src/world/syntheticShore/celestial.ts",
+        "shaderAndGeometry": "identical-to-lab-island",
+        "centreElevationDegrees": 20,
+        "angularScale": 1,
+        "renderLayer": 1,
+        "minimumCameraFar": 320,
+        "artworkSignature": {
+          "vertexShader": "fnv1a32:d1296ab2",
+          "fragmentShader": "fnv1a32:da8b4df1",
+          "geometry": "fnv1a32:675ee110",
+          "meshCount": 1,
+          "geometryType": "PlaneGeometry",
+          "planeWidth": 7600,
+          "planeHeight": 3800,
+          "angularWidthDegrees": 45.781103,
+          "angularHeightDegrees": 23.841477
+        }
+      },
+      "coordinateSystem": "metres; Y up; north is negative Z; eye height 1.65 m",
+      "view": "entrance",
+      "position": [
+        2.73,
+        1.65,
+        2.56
+      ],
+      "look": {
+        "yaw": 0.723,
+        "pitch": 0.032,
+        "fov": 65
+      },
+      "menuOpen": false,
+      "animation": {
+        "clock": "capped-frame-time",
+        "elapsedSeconds": 0,
+        "reducedMotion": false,
+        "documentHidden": false,
+        "roomTimeSeconds": 0,
+        "lastFrameSeconds": 0,
+        "lastNavigationStepSeconds": 0
+      },
+      "bounds": {
+        "minX": -7.65,
+        "maxX": 7.65,
+        "minZ": -5.65,
+        "maxZ": 5.65
+      },
+      "collisionCount": 27,
+      "location": "Lux Umbrarum · Academic District",
+      "outlook": {
+        "location": "Lux Umbrarum",
+        "districtId": "academic-libraries-theoretical-labs",
+        "district": "Academic District — Libraries & Theoretical Labs",
+        "source": "src/data/academicCampus.ts",
+        "coordinateSpace": "apartment-local metres; exterior ground y = -8; north is negative z",
+        "locationResolution": "Lux Umbrarum is the user-specified residence; no matching checked-in campus building record exists.",
+        "placement": "Authored courtyard outlook inspired by the reference; not an exact island-coordinate reconstruction.",
+        "exteriorGroundY": -8,
+        "buildings": [
+          {
+            "id": "ashcroft-grand-library",
+            "selectableId": "academic-building-ashcroft-grand-library",
+            "name": "Cerebrum Externum",
+            "kind": "library",
+            "founded": 1512
+          },
+          {
+            "id": "blackwood-great-hall",
+            "selectableId": "academic-building-blackwood-great-hall",
+            "name": "Blackwood University Great Hall",
+            "kind": "university",
+            "founded": 1428
+          },
+          {
+            "id": "wren-rare-books",
+            "selectableId": "academic-building-wren-rare-books",
+            "name": "Wren Rare Books Library",
+            "kind": "library",
+            "founded": 1664
+          },
+          {
+            "id": "st-anselm-chapel",
+            "selectableId": "academic-building-st-anselm-chapel",
+            "name": "St Anselm Chapel",
+            "kind": "chapel",
+            "founded": 1441
+          },
+          {
+            "id": "halley-observatory",
+            "selectableId": "academic-building-halley-observatory",
+            "name": "Halley Observatory",
+            "kind": "observatory",
+            "founded": 1784
+          },
+          {
+            "id": "institute-theoretical-sciences",
+            "selectableId": "academic-building-institute-theoretical-sciences",
+            "name": "Institute for Theoretical Sciences",
+            "kind": "university",
+            "founded": 1876
+          },
+          {
+            "id": "marlowe-residences",
+            "selectableId": "academic-building-marlowe-residences",
+            "name": "Marlowe Student Residences",
+            "kind": "residence",
+            "founded": 1907
+          }
+        ],
+        "sky": {
+          "name": "Cygnus X-1 and HDE 226868",
+          "source": "src/world/islandCygnus.ts",
+          "artworkSource": "src/world/syntheticShore/celestial.ts",
+          "sharedFactory": "createIslandCygnus",
+          "shaderAndGeometry": "identical-to-lab-island",
+          "placement": "fixed-north-sky",
+          "centreElevationDegrees": 20,
+          "angularScale": 1,
+          "proxyScale": 0.2,
+          "renderLayer": 1,
+          "daylight": 1,
+          "visibility": 0.96
+        }
+      },
+      "materials": "Locally stored scanned PBR wood, leather, velvet, linen and plaster",
+      "viewpoints": [
+        {
+          "id": "outlook",
+          "label": "Lux Umbrarum outlook"
+        },
+        {
+          "id": "study",
+          "label": "The study"
+        },
+        {
+          "id": "library",
+          "label": "The library"
+        },
+        {
+          "id": "lounge",
+          "label": "The lounge"
+        },
+        {
+          "id": "sleep",
+          "label": "Sleeping alcove"
+        },
+        {
+          "id": "kitchen",
+          "label": "The kitchen"
+        },
+        {
+          "id": "bathroom",
+          "label": "Bath & wash"
+        }
+      ],
+      "controls": "Drag to look; WASD/arrows to walk; scroll/pinch to zoom; F fullscreen; Room guide for viewpoints",
+      "render": {
+        "calls": 292,
+        "triangles": 749275,
+        "textures": 52
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "liminette",
+    "path": "/liminette.html",
+    "elapsedMs": 24588.630899999996,
+    "modules": [
+      "room",
+      "osCityCamera",
+      "osCityAmbience",
+      "osCitySoundControls",
+      "osCityMallControls",
+      "osCityHologramControls",
+      "osCityTVControls",
+      "osCityHolidayControls",
+      "osCityRadioControls",
+      "roomCatalog",
+      "apartmentSky",
+      "roomRendering",
+      "osCityPlazaHolograms",
+      "osCityMall",
+      "osCityLayout",
+      "osCitySoundLibrary",
+      "osCitySoundUploads",
+      "osCityWeather",
+      "osCityTVProgramming",
+      "osCityHolidays",
+      "osCityRadioAudio",
+      "osCityRobotPumpkin",
+      "osCityStreamClock",
+      "osCityMallVisitors",
+      "liminetteRoom",
+      "realisticFurniture",
+      "advancedWorkstation",
+      "referenceAstronomyDesk",
+      "referenceLibrary",
+      "roomDesign",
+      "roomMaterials",
+      "academicOutlook",
+      "roomArchitecture",
+      "sceneAudit"
+    ],
+    "state": {
+      "page": "Liminette Student Room",
+      "scene": "liminette-apartment",
+      "ready": true,
+      "roomId": "liminette-student-room",
+      "category": "Lux Umbrarum Student Spaces",
+      "style": "Retro-futurism × Dark Academia",
+      "layout": 0,
+      "roomSignature": "e923ee7f",
+      "exteriorSignature": "b3b4242c",
+      "geometryAudit": {
+        "interior": {
+          "geometry": "e923ee7f",
+          "appearance": "ebc67d56",
+          "meshes": 339,
+          "vertices": 2044554,
+          "instances": 14448
+        },
+        "exterior": {
+          "geometry": "b3b4242c",
+          "appearance": "1feefd46",
+          "meshes": 55,
+          "vertices": 4554,
+          "instances": 13336
+        }
+      },
+      "design": {
+        "furniture": "traditional",
+        "wallTreatment": "panels",
+        "floorTreatment": "parquet",
+        "rugPattern": "medallion",
+        "ceilingTreatment": "beams",
+        "curtainTreatment": "velvet",
+        "libraryTreatment": "ornate",
+        "features": [
+          "framed botanical wallpaper",
+          "formal upholstered salon",
+          "coffered ceiling"
+        ]
+      },
+      "workstation": {
+        "model": "Vinculum Atlas research workstation",
+        "technology": "advanced",
+        "displayTechnology": "curved ultrawide OLED, auxiliary displays and glass touch input",
+        "displays": 3,
+        "displayCount": 3,
+        "touchSurfaceCount": 1,
+        "volumetricProjection": true,
+        "facing": "+Z",
+        "paletteIndependent": true
+      },
+      "floorArea": 285,
+      "referenceDesk": {
+        "id": "liminette-reference-astronomy-desk",
+        "assetUrl": "/apartments/assets/liminette-astronomy-desk.glb",
+        "authoring": "Blender 5.1",
+        "state": "loaded",
+        "facing": "-X",
+        "seatedFacing": "+X",
+        "rotationY": -1.5707963267948966,
+        "position": [
+          3.175,
+          0,
+          -4.75
+        ],
+        "dimensions": {
+          "width": 3.5,
+          "depth": 1.5,
+          "desktopHeight": 0.85
+        },
+        "features": [
+          "sloped orbital console",
+          "cabinet return",
+          "CRT terminal",
+          "keyboard",
+          "armillary sphere",
+          "globe",
+          "books",
+          "stool"
+        ],
+        "bounds": {
+          "min": [
+            2.15000005364418,
+            0,
+            -6.504999995231628
+          ],
+          "max": [
+            4.000826436281205,
+            1.996000051498413,
+            -2.9880000352859497
+          ]
+        },
+        "meshes": 18,
+        "triangles": 101408,
+        "resourcesReleased": false
+      },
+      "referenceLibrary": {
+        "id": "liminette-ivory-library",
+        "assetUrl": "/apartments/assets/liminette-ivory-library.glb",
+        "authoring": "Blender 5.1",
+        "state": "loaded",
+        "position": [
+          -10.91,
+          0,
+          -4.8
+        ],
+        "rotationY": 1.5707963267948966,
+        "features": [
+          "ivory built-in libraries",
+          "pale cloth books",
+          "brass rolling ladder",
+          "dark convex brass CRT",
+          "illuminated vacuum valve display",
+          "opal globe sconces",
+          "six-lobe cream boucle sofa-bed",
+          "draped cable-knit wool throw",
+          "faded blue ivory rug",
+          "one walnut-framed arched window",
+          "window sill botanical vitrine and globe"
+        ],
+        "meshes": 25,
+        "triangles": 445569,
+        "bounds": {
+          "min": [
+            -11.16,
+            0,
+            -9.019999790191651
+          ],
+          "max": [
+            -4.239999923706054,
+            5.234999656677246,
+            -0.6499999046325673
+          ]
+        },
+        "resourcesReleased": false,
+        "sofaLobes": 6,
+        "realWindowApertures": 1,
+        "sofa": {
+          "dimensions": [
+            4.66,
+            2.22,
+            1.32
+          ],
+          "localCenter": [
+            0,
+            4.85,
+            0
+          ],
+          "viewingDistance": 4.15,
+          "screenHorizontalAngleDegrees": 29.7
+        },
+        "blanket": {
+          "width": 2.92,
+          "drapedLength": 4.3,
+          "thickness": 0.018,
+          "raisedCablePairs": 22
+        },
+        "windowFinish": "walnut and brass",
+        "ceilingFinish": "ivory"
+      },
+      "floorHeight": 0,
+      "celestial": {
+        "visible": true,
+        "fixedWorldBearing": true,
+        "companionToBlackHoleDiameter": 5.625,
+        "blackHole": {
+          "inFront": true,
+          "inViewport": true,
+          "elevationDegrees": 19.2,
+          "screenPosition": {
+            "x": 0.513,
+            "y": 0.186
+          }
+        },
+        "companion": {
+          "inFront": true,
+          "inViewport": true,
+          "elevationDegrees": 22.8,
+          "screenPosition": {
+            "x": 0.709,
+            "y": 0.105
+          }
+        },
+        "animation": {
+          "coronaPeriodSeconds": 8,
+          "coronaPhase": 0,
+          "coronaPulse": -1,
+          "streamTransitSeconds": 10,
+          "streamDirection": "companion-to-black-hole"
+        },
+        "placement": "fixed-north-sky",
+        "depthPlacement": "background-far-plane",
+        "cameraTranslationOnly": true,
+        "skyDistance": 252.00000000000006,
+        "sourceSkyDistance": 1260.0000000000002,
+        "source": "src/world/islandCygnus.ts",
+        "artworkSource": "src/world/syntheticShore/celestial.ts",
+        "shaderAndGeometry": "identical-to-lab-island",
+        "centreElevationDegrees": 20,
+        "angularScale": 1,
+        "renderLayer": 1,
+        "minimumCameraFar": 320,
+        "artworkSignature": {
+          "vertexShader": "fnv1a32:d1296ab2",
+          "fragmentShader": "fnv1a32:da8b4df1",
+          "geometry": "fnv1a32:675ee110",
+          "meshCount": 1,
+          "geometryType": "PlaneGeometry",
+          "planeWidth": 7600,
+          "planeHeight": 3800,
+          "angularWidthDegrees": 45.781103,
+          "angularHeightDegrees": 23.841477
+        }
+      },
+      "coordinateSystem": "metres; Y up; north is negative Z; eye height 1.65 m",
+      "view": "entrance",
+      "position": [
+        2.7,
+        1.65,
+        2.04
+      ],
+      "look": {
+        "yaw": 0.166,
+        "pitch": -0.045,
+        "fov": 65
+      },
+      "menuOpen": false,
+      "animation": {
+        "clock": "capped-frame-time",
+        "elapsedSeconds": 0,
+        "reducedMotion": false,
+        "documentHidden": false,
+        "roomTimeSeconds": 0,
+        "lastFrameSeconds": 0,
+        "lastNavigationStepSeconds": 0
+      },
+      "bounds": {
+        "minX": -10.65,
+        "maxX": 7.65,
+        "minZ": -8.65,
+        "maxZ": 5.65
+      },
+      "collisionCount": 43,
+      "location": "Lux Umbrarum · Academic District",
+      "outlook": {
+        "location": "Lux Umbrarum",
+        "districtId": "academic-libraries-theoretical-labs",
+        "district": "Academic District — Libraries & Theoretical Labs",
+        "source": "src/data/academicCampus.ts",
+        "coordinateSpace": "apartment-local metres; exterior ground y = -8; north is negative z",
+        "locationResolution": "Lux Umbrarum is the user-specified residence; no matching checked-in campus building record exists.",
+        "placement": "Authored courtyard outlook inspired by the reference; not an exact island-coordinate reconstruction.",
+        "exteriorGroundY": -8,
+        "buildings": [
+          {
+            "id": "ashcroft-grand-library",
+            "selectableId": "academic-building-ashcroft-grand-library",
+            "name": "Cerebrum Externum",
+            "kind": "library",
+            "founded": 1512
+          },
+          {
+            "id": "blackwood-great-hall",
+            "selectableId": "academic-building-blackwood-great-hall",
+            "name": "Blackwood University Great Hall",
+            "kind": "university",
+            "founded": 1428
+          },
+          {
+            "id": "wren-rare-books",
+            "selectableId": "academic-building-wren-rare-books",
+            "name": "Wren Rare Books Library",
+            "kind": "library",
+            "founded": 1664
+          },
+          {
+            "id": "st-anselm-chapel",
+            "selectableId": "academic-building-st-anselm-chapel",
+            "name": "St Anselm Chapel",
+            "kind": "chapel",
+            "founded": 1441
+          },
+          {
+            "id": "halley-observatory",
+            "selectableId": "academic-building-halley-observatory",
+            "name": "Halley Observatory",
+            "kind": "observatory",
+            "founded": 1784
+          },
+          {
+            "id": "institute-theoretical-sciences",
+            "selectableId": "academic-building-institute-theoretical-sciences",
+            "name": "Institute for Theoretical Sciences",
+            "kind": "university",
+            "founded": 1876
+          },
+          {
+            "id": "marlowe-residences",
+            "selectableId": "academic-building-marlowe-residences",
+            "name": "Marlowe Student Residences",
+            "kind": "residence",
+            "founded": 1907
+          }
+        ],
+        "sky": {
+          "name": "Cygnus X-1 and HDE 226868",
+          "source": "src/world/islandCygnus.ts",
+          "artworkSource": "src/world/syntheticShore/celestial.ts",
+          "sharedFactory": "createIslandCygnus",
+          "shaderAndGeometry": "identical-to-lab-island",
+          "placement": "fixed-north-sky",
+          "centreElevationDegrees": 20,
+          "angularScale": 1,
+          "proxyScale": 0.2,
+          "renderLayer": 1,
+          "daylight": 1,
+          "visibility": 0.96
+        }
+      },
+      "materials": "Locally stored scanned PBR wood, leather, velvet, linen and plaster",
+      "viewpoints": [
+        {
+          "id": "outlook",
+          "label": "Lux Umbrarum outlook"
+        },
+        {
+          "id": "study",
+          "label": "The study"
+        },
+        {
+          "id": "astronomy-desk",
+          "label": "Astronomy desk"
+        },
+        {
+          "id": "library",
+          "label": "Ivory library & analog engine"
+        },
+        {
+          "id": "library-detail",
+          "label": "Brass television & valves"
+        },
+        {
+          "id": "lounge",
+          "label": "The lounge"
+        },
+        {
+          "id": "sleep",
+          "label": "Sleeping alcove"
+        },
+        {
+          "id": "kitchen",
+          "label": "The kitchen"
+        },
+        {
+          "id": "bathroom",
+          "label": "Bath & wash"
+        }
+      ],
+      "controls": "Drag to look; WASD/arrows to walk; scroll/pinch to zoom; F fullscreen; Room guide for viewpoints",
+      "render": {
+        "calls": 742,
+        "triangles": 3093426,
+        "textures": 84
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "community",
+    "path": "/room.html?id=lux-umbrarum-community-room",
+    "elapsedMs": 3007.9668999999994,
+    "modules": [
+      "room",
+      "osCityCamera",
+      "osCityAmbience",
+      "osCitySoundControls",
+      "osCityMallControls",
+      "osCityHologramControls",
+      "osCityTVControls",
+      "osCityHolidayControls",
+      "osCityRadioControls",
+      "roomCatalog",
+      "apartmentSky",
+      "roomRendering",
+      "osCityPlazaHolograms",
+      "osCityMall",
+      "osCityLayout",
+      "osCitySoundLibrary",
+      "osCitySoundUploads",
+      "osCityWeather",
+      "osCityTVProgramming",
+      "osCityHolidays",
+      "osCityRadioAudio",
+      "osCityRobotPumpkin",
+      "osCityStreamClock",
+      "osCityMallVisitors",
+      "communityRoom",
+      "sceneAudit"
+    ],
+    "state": {
+      "page": "Lux Umbrarum Community Room",
+      "scene": "community-room",
+      "ready": true,
+      "roomId": "lux-umbrarum-community-room",
+      "category": "Lux Umbrarum Student Spaces",
+      "style": "Ivory celestial lounge",
+      "layout": 0,
+      "roomSignature": "d5574292",
+      "exteriorSignature": "b8fd3811",
+      "geometryAudit": {
+        "interior": {
+          "geometry": "d5574292",
+          "appearance": "a56fde95",
+          "meshes": 21,
+          "vertices": 248575,
+          "instances": 0
+        },
+        "exterior": {
+          "geometry": "b8fd3811",
+          "appearance": "deae9915",
+          "meshes": 4,
+          "vertices": 64748,
+          "instances": 0
+        }
+      },
+      "design": {
+        "palette": "Warm ivory, honey oak and champagne brass",
+        "reference": "User-supplied community lounge image"
+      },
+      "floorArea": 178.92,
+      "communityRoom": {
+        "id": "lux-umbrarum-community-room",
+        "assetUrl": "/apartments/assets/lux-umbrarum-community-room.glb",
+        "authoring": "Blender 5.1",
+        "state": "loaded",
+        "dimensions": [
+          14.2,
+          12.6,
+          4.15
+        ],
+        "pitDepth": 0.54,
+        "features": [
+          "continuous rounded sunken boucle sofa",
+          "two broad curved three-step flights",
+          "three open dormitory exits",
+          "oval oak table",
+          "circular window aperture",
+          "retrofuturistic TV and reel-to-reel on left side wall",
+          "right side-wall oak library",
+          "brass botanical sculptures",
+          "suspended crystal chandeliers",
+          "three-dimensional lakeside skyline"
+        ],
+        "meshes": 25,
+        "triangles": 481928,
+        "resourcesReleased": false
+      },
+      "floorHeight": 0,
+      "celestial": {
+        "visible": true,
+        "fixedWorldBearing": true,
+        "companionToBlackHoleDiameter": 5.625,
+        "blackHole": {
+          "inFront": true,
+          "inViewport": false,
+          "elevationDegrees": 19.2,
+          "screenPosition": {
+            "x": 0.391,
+            "y": -0.053
+          }
+        },
+        "companion": {
+          "inFront": true,
+          "inViewport": false,
+          "elevationDegrees": 22.8,
+          "screenPosition": {
+            "x": 0.647,
+            "y": -0.142
+          }
+        },
+        "animation": {
+          "coronaPeriodSeconds": 8,
+          "coronaPhase": 0,
+          "coronaPulse": -1,
+          "streamTransitSeconds": 10,
+          "streamDirection": "companion-to-black-hole"
+        },
+        "placement": "fixed-north-sky",
+        "depthPlacement": "background-far-plane",
+        "cameraTranslationOnly": true,
+        "skyDistance": 252.00000000000006,
+        "sourceSkyDistance": 1260.0000000000002,
+        "source": "src/world/islandCygnus.ts",
+        "artworkSource": "src/world/syntheticShore/celestial.ts",
+        "shaderAndGeometry": "identical-to-lab-island",
+        "centreElevationDegrees": 20,
+        "angularScale": 1,
+        "renderLayer": 1,
+        "minimumCameraFar": 320,
+        "artworkSignature": {
+          "vertexShader": "fnv1a32:d1296ab2",
+          "fragmentShader": "fnv1a32:da8b4df1",
+          "geometry": "fnv1a32:675ee110",
+          "meshCount": 1,
+          "geometryType": "PlaneGeometry",
+          "planeWidth": 7600,
+          "planeHeight": 3800,
+          "angularWidthDegrees": 45.781103,
+          "angularHeightDegrees": 23.841477
+        }
+      },
+      "coordinateSystem": "metres; Y up; north is negative Z; eye height 1.65 m",
+      "view": "entrance",
+      "position": [
+        0,
+        1.65,
+        7.8
+      ],
+      "look": {
+        "yaw": 0,
+        "pitch": -0.165,
+        "fov": 53
+      },
+      "menuOpen": false,
+      "animation": {
+        "clock": "capped-frame-time",
+        "elapsedSeconds": 0,
+        "reducedMotion": false,
+        "documentHidden": false,
+        "roomTimeSeconds": 0,
+        "lastFrameSeconds": 0,
+        "lastNavigationStepSeconds": 0
+      },
+      "bounds": {
+        "minX": -9.5,
+        "maxX": 9.5,
+        "minZ": -5,
+        "maxZ": 9.7
+      },
+      "collisionCount": 171,
+      "location": {
+        "residence": "Lux Umbrarum",
+        "district": "Academic District",
+        "space": "Community room"
+      },
+      "outlook": {
+        "type": "Three-dimensional lake, mountains and Gothic collegiate skyline"
+      },
+      "materials": "Embedded Blender-baked oak, boucle, wool and plaster; brass and opal glass",
+      "viewpoints": [
+        {
+          "id": "entrance",
+          "label": "Conversation pit"
+        },
+        {
+          "id": "music",
+          "label": "Music & constellation wall"
+        },
+        {
+          "id": "library",
+          "label": "Community library"
+        },
+        {
+          "id": "outlook",
+          "label": "Circular window"
+        },
+        {
+          "id": "reading",
+          "label": "Reading corner"
+        },
+        {
+          "id": "chandeliers",
+          "label": "Crystal chandeliers"
+        },
+        {
+          "id": "gallery",
+          "label": "Terrace & lounge"
+        },
+        {
+          "id": "stairs",
+          "label": "Curved terrace stairs"
+        },
+        {
+          "id": "west-exit",
+          "label": "West dormitory corridor"
+        },
+        {
+          "id": "east-exit",
+          "label": "East dormitory corridor"
+        }
+      ],
+      "controls": "Drag to look; WASD/arrows to walk; scroll/pinch to zoom; F fullscreen; Room guide for viewpoints",
+      "render": {
+        "calls": 70,
+        "triangles": 963877,
+        "textures": 28
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "pool",
+    "path": "/room.html?id=lux-umbrarum-pool-commons",
+    "elapsedMs": 3406.9329,
+    "modules": [
+      "room",
+      "osCityCamera",
+      "osCityAmbience",
+      "osCitySoundControls",
+      "osCityMallControls",
+      "osCityHologramControls",
+      "osCityTVControls",
+      "osCityHolidayControls",
+      "osCityRadioControls",
+      "roomCatalog",
+      "apartmentSky",
+      "roomRendering",
+      "osCityPlazaHolograms",
+      "osCityMall",
+      "osCityLayout",
+      "osCitySoundLibrary",
+      "osCitySoundUploads",
+      "osCityWeather",
+      "osCityTVProgramming",
+      "osCityHolidays",
+      "osCityRadioAudio",
+      "osCityRobotPumpkin",
+      "osCityStreamClock",
+      "osCityMallVisitors",
+      "poolCommons",
+      "sceneAudit",
+      "poolNavigation",
+      "poolSplash"
+    ],
+    "state": {
+      "page": "Lux Umbrarum Pool Commons",
+      "scene": "community-room",
+      "ready": true,
+      "roomId": "lux-umbrarum-pool-commons",
+      "category": "Lux Umbrarum Student Spaces",
+      "style": "Classical brass pool hall",
+      "layout": 0,
+      "roomSignature": "d1e1ab43",
+      "exteriorSignature": "b932b23f",
+      "geometryAudit": {
+        "interior": {
+          "geometry": "d1e1ab43",
+          "appearance": "3981626d",
+          "meshes": 25,
+          "vertices": 323817,
+          "instances": 0
+        },
+        "exterior": {
+          "geometry": "b932b23f",
+          "appearance": "5503131d",
+          "meshes": 7,
+          "vertices": 144661,
+          "instances": 0
+        }
+      },
+      "design": {
+        "palette": "Ivory porcelain, natural canvas, aged brass, platinum and aquamarine",
+        "reference": "User-supplied classical indoor pool image, expanded with suspended helix pods",
+        "materials": "Embedded Blender-baked porcelain, linen, plaster, oak and aged brass; copper, pearl enamel, platinum and rippling water"
+      },
+      "floorArea": 358.56,
+      "communityRoom": {
+        "id": "lux-umbrarum-pool-commons",
+        "assetUrl": "/apartments/assets/lux-umbrarum-pool-commons.glb",
+        "authoring": "Blender 5.1",
+        "state": "loaded",
+        "dimensions": [
+          21.6,
+          16.6,
+          6.4
+        ],
+        "seating": [
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              -7.2,
+              0,
+              1
+            ],
+            "forward": [
+              0.9904922731777516,
+              0,
+              -0.1375683712746878
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              -7.2,
+              0,
+              -1.8
+            ],
+            "forward": [
+              0.9701425001453319,
+              0,
+              0.24253562503633289
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              -7.2,
+              0,
+              -4
+            ],
+            "forward": [
+              0.8741572761215378,
+              0,
+              0.48564293117863205
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              7.2,
+              0,
+              -0.4
+            ],
+            "forward": [
+              -0.9984603532054124,
+              0,
+              0.05547001962252301
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              7.2,
+              0,
+              -3.4
+            ],
+            "forward": [
+              -0.9042486467459908,
+              0,
+              0.42700630540782913
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              0,
+              0,
+              -5.4
+            ],
+            "forward": [
+              0,
+              0,
+              1
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "canvas-lounger",
+            "position": [
+              1.2,
+              0,
+              7.1
+            ],
+            "forward": [
+              -0.1666505938890924,
+              0,
+              -0.986016013843798
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "suspended-oval-pod",
+            "position": [
+              -7.9,
+              0,
+              7.1
+            ],
+            "forward": [
+              0.7437620990064324,
+              0,
+              -0.6684444180943885
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "length": 2.8,
+            "width": 1.42,
+            "suspension": "metallic double helix above and below"
+          },
+          {
+            "kind": "suspended-oval-pod",
+            "position": [
+              7.9,
+              0,
+              7.1
+            ],
+            "forward": [
+              -0.7437620990064324,
+              0,
+              -0.6684444180943885
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "length": 2.8,
+            "width": 1.42,
+            "suspension": "metallic double helix above and below"
+          }
+        ],
+        "poolDepth": 1.6,
+        "waterLevel": -0.19,
+        "waterTime": 0,
+        "features": [
+          "wider rectangular tiled aquamarine pool",
+          "three tall real arched windows",
+          "ivory paneling and flat coffered ceiling",
+          "seven pearl and platinum canvas loungers on all four sides",
+          "climbable brass board access steps and pool exit ladder",
+          "all nine reclining seats face the pool centre",
+          "two elongated spherical pods with upper and lower metallic DNA helix chains",
+          "Art Deco local-time clock with pressure, O₂ and CO₂ concentration gauges",
+          "mechanical brass cantilever diving platform",
+          "copper pipework and perforated bronze board",
+          "recessed libraries and antique books",
+          "classical marble bust",
+          "olive tree and three-dimensional courtyard garden"
+        ],
+        "ceilingArches": 0,
+        "instruments": [
+          {
+            "id": "time",
+            "position": "upper",
+            "label": "LOCAL TIME",
+            "unit": "HH:MM:SS",
+            "source": "device-local-time",
+            "value": "19:05:21"
+          },
+          {
+            "id": "pressure",
+            "position": "lower-left",
+            "label": "PRESSURE",
+            "unit": "hPa",
+            "min": 950,
+            "max": 1050,
+            "value": 1013,
+            "display": "1013 hPa",
+            "source": "illustrative"
+          },
+          {
+            "id": "oxygen",
+            "position": "lower-middle",
+            "label": "O₂ CONCENTRATION",
+            "unit": "vol.%",
+            "min": 0,
+            "max": 25,
+            "value": 20.9,
+            "display": "20.9 vol.%",
+            "source": "illustrative"
+          },
+          {
+            "id": "carbon-dioxide",
+            "position": "lower-right",
+            "label": "CO₂ CONCENTRATION",
+            "unit": "ppm",
+            "min": 0,
+            "max": 2000,
+            "value": 600,
+            "display": "600 ppm",
+            "source": "illustrative"
+          }
+        ],
+        "clockTimeZone": "Europe/Berlin",
+        "meshes": 32,
+        "triangles": 658676,
+        "resourcesReleased": false
+      },
+      "navigation": {
+        "mode": "walking",
+        "feetY": 0,
+        "verticalVelocity": 0,
+        "onBoard": false,
+        "underwater": false,
+        "splashCount": 0,
+        "lastImpact": 0,
+        "climbProgress": 0
+      },
+      "splashes": {
+        "total": 0,
+        "active": 0,
+        "droplets": 0,
+        "crownVisible": false
+      },
+      "floorHeight": 0,
+      "celestial": {
+        "visible": true,
+        "fixedWorldBearing": true,
+        "companionToBlackHoleDiameter": 5.625,
+        "blackHole": {
+          "inFront": true,
+          "inViewport": false,
+          "elevationDegrees": 19.2,
+          "screenPosition": {
+            "x": -0.006,
+            "y": 0.033
+          }
+        },
+        "companion": {
+          "inFront": true,
+          "inViewport": true,
+          "elevationDegrees": 22.8,
+          "screenPosition": {
+            "x": 0.291,
+            "y": 0.023
+          }
+        },
+        "animation": {
+          "coronaPeriodSeconds": 8,
+          "coronaPhase": 0,
+          "coronaPulse": -1,
+          "streamTransitSeconds": 10,
+          "streamDirection": "companion-to-black-hole"
+        },
+        "placement": "fixed-north-sky",
+        "depthPlacement": "background-far-plane",
+        "cameraTranslationOnly": true,
+        "skyDistance": 252.00000000000006,
+        "sourceSkyDistance": 1260.0000000000002,
+        "source": "src/world/islandCygnus.ts",
+        "artworkSource": "src/world/syntheticShore/celestial.ts",
+        "shaderAndGeometry": "identical-to-lab-island",
+        "centreElevationDegrees": 20,
+        "angularScale": 1,
+        "renderLayer": 1,
+        "minimumCameraFar": 320,
+        "artworkSignature": {
+          "vertexShader": "fnv1a32:d1296ab2",
+          "fragmentShader": "fnv1a32:da8b4df1",
+          "geometry": "fnv1a32:675ee110",
+          "meshCount": 1,
+          "geometryType": "PlaneGeometry",
+          "planeWidth": 7600,
+          "planeHeight": 3800,
+          "angularWidthDegrees": 45.781103,
+          "angularHeightDegrees": 23.841477
+        }
+      },
+      "coordinateSystem": "metres; Y up; north is negative Z; eye height 1.65 m",
+      "view": "entrance",
+      "position": [
+        -4.3,
+        1.65,
+        8
+      ],
+      "look": {
+        "yaw": -0.475,
+        "pitch": -0.031,
+        "fov": 53
+      },
+      "menuOpen": false,
+      "animation": {
+        "clock": "capped-frame-time",
+        "elapsedSeconds": 0,
+        "reducedMotion": false,
+        "documentHidden": false,
+        "roomTimeSeconds": 0,
+        "lastFrameSeconds": 0,
+        "lastNavigationStepSeconds": 0
+      },
+      "bounds": {
+        "minX": -10.700000000000001,
+        "maxX": 10.700000000000001,
+        "minZ": -6.82,
+        "maxZ": 12.08
+      },
+      "collisionCount": 63,
+      "location": {
+        "residence": "Lux Umbrarum",
+        "district": "Academic District",
+        "space": "Pool commons"
+      },
+      "outlook": {
+        "type": "Three-dimensional collegiate courtyard with olive trees"
+      },
+      "materials": "Embedded Blender-baked porcelain, linen, plaster, oak and aged brass; copper, pearl enamel, platinum and rippling water",
+      "viewpoints": [
+        {
+          "id": "entrance",
+          "label": "Pool & sunlit hall"
+        },
+        {
+          "id": "water",
+          "label": "Aquamarine pool"
+        },
+        {
+          "id": "instruments",
+          "label": "Time, pressure & air composition"
+        },
+        {
+          "id": "machine",
+          "label": "Brass diving platform"
+        },
+        {
+          "id": "board-access",
+          "label": "Diving board steps"
+        },
+        {
+          "id": "pods",
+          "label": "Suspended helix pods"
+        },
+        {
+          "id": "windows",
+          "label": "Arched garden windows"
+        },
+        {
+          "id": "reading",
+          "label": "Poolside reading"
+        },
+        {
+          "id": "library",
+          "label": "Library & marble bust"
+        },
+        {
+          "id": "ceiling",
+          "label": "Coffered ceiling"
+        },
+        {
+          "id": "hallway",
+          "label": "Dormitory corridor"
+        }
+      ],
+      "controls": "WASD/arrows move or swim; Space jump / climb out at the pool ladder; hold C to dive; walk up the brass steps to the board; drag to look; F fullscreen",
+      "render": {
+        "calls": 117,
+        "triangles": 1882445,
+        "textures": 33
+      }
+    },
+    "errors": []
+  },
+  {
+    "name": "unknown",
+    "path": "/room.html?id=not-a-room",
+    "elapsedMs": 159.01469999999972,
+    "modules": [
+      "room",
+      "osCityCamera",
+      "osCityAmbience",
+      "osCitySoundControls",
+      "osCityMallControls",
+      "osCityHologramControls",
+      "osCityTVControls",
+      "osCityHolidayControls",
+      "osCityRadioControls",
+      "roomCatalog",
+      "apartmentSky",
+      "roomRendering",
+      "osCityMall",
+      "osCityPlazaHolograms",
+      "osCityLayout",
+      "osCitySoundLibrary",
+      "osCitySoundUploads",
+      "osCityWeather",
+      "osCityTVProgramming",
+      "osCityHolidays",
+      "osCityRadioAudio",
+      "osCityStreamClock",
+      "osCityMallVisitors",
+      "osCityRobotPumpkin"
+    ],
+    "state": null,
+    "errors": []
+  }
+]

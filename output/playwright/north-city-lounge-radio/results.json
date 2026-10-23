@@ -1,0 +1,163 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "Five audible, unclipped loops with click-free wrap endpoints",
+      "evidence": [
+        {
+          "id": "midnight",
+          "duration": 20,
+          "rms": 0.08981035997162719,
+          "peak": 0.7907900810241699,
+          "crossings": 22123,
+          "wrap": 0
+        },
+        {
+          "id": "clockwork",
+          "duration": 24,
+          "rms": 0.10030851527290006,
+          "peak": 0.6274991631507874,
+          "crossings": 15877,
+          "wrap": 0
+        },
+        {
+          "id": "ghost",
+          "duration": 32,
+          "rms": 0.09892059931859713,
+          "peak": 0.800000011920929,
+          "crossings": 23508,
+          "wrap": 0
+        },
+        {
+          "id": "wind",
+          "duration": 32,
+          "rms": 0.11902788346261169,
+          "peak": 0.800000011920929,
+          "crossings": 48436,
+          "wrap": 0
+        },
+        {
+          "id": "reactor",
+          "duration": 32,
+          "rms": 0.07729651386682541,
+          "peak": 0.7999653220176697,
+          "crossings": 10627,
+          "wrap": 0
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "All five programs have distinct generated waveforms"
+    },
+    {
+      "passed": true,
+      "name": "Loading radio creates no audio context or autoplay"
+    },
+    {
+      "passed": true,
+      "name": "User Play produces actual Web Audio output"
+    },
+    {
+      "passed": true,
+      "name": "Stop cancels synthesis and rapid track switches"
+    },
+    {
+      "passed": true,
+      "name": "Program and volume restore without autoplay"
+    },
+    {
+      "passed": true,
+      "name": "Visibility handler stops playback and suspends audio"
+    },
+    {
+      "passed": true,
+      "name": "Disposal closes audio context"
+    },
+    {
+      "passed": true,
+      "name": "Clicking the 3D stereo opens its panel without autoplay"
+    },
+    {
+      "passed": true,
+      "name": "Selecting a silent station stays silent until Play"
+    },
+    {
+      "passed": true,
+      "name": "Radio UI starts audible music"
+    },
+    {
+      "passed": true,
+      "name": "Live station switch: ghost"
+    },
+    {
+      "passed": true,
+      "name": "Live station switch: wind"
+    },
+    {
+      "passed": true,
+      "name": "Live station switch: reactor"
+    },
+    {
+      "passed": true,
+      "name": "Live station switch: midnight"
+    },
+    {
+      "passed": true,
+      "name": "Zero volume silences actual output"
+    },
+    {
+      "passed": true,
+      "name": "Escape closes the dialog while music continues"
+    },
+    {
+      "passed": true,
+      "name": "Closing returns keyboard focus to the room"
+    },
+    {
+      "passed": true,
+      "name": "Looking around does not accidentally select the stereo"
+    },
+    {
+      "passed": true,
+      "name": "Dialog keyboard input does not move the camera"
+    },
+    {
+      "passed": true,
+      "name": "Mobile dialog fits the viewport without horizontal scrolling"
+    },
+    {
+      "passed": true,
+      "name": "Stop control halts music"
+    },
+    {
+      "passed": true,
+      "name": "No browser errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "entry-bookshelf",
+    "radio-beside-floating-chair",
+    "radio-closeup",
+    "radio-controls-desktop",
+    "radio-playing-display",
+    "radio-controls-mobile"
+  ],
+  "final": {
+    "program": "midnight",
+    "volume": 45,
+    "playing": false,
+    "loading": false,
+    "error": null,
+    "context": "running",
+    "level": 0,
+    "panelOpen": false,
+    "position": [
+      -3.4,
+      0,
+      2.98
+    ]
+  }
+}

@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 import { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import { sampleCityDistantNeonPulse } from './osCityDistantNeon';
 import { createOsCityTransit, CITY_TRANSIT_SPEED } from './osCityTransit';
 import { createCityStreamClock } from './osCityStreamClock';
 import { CITY_PLAZA_SCALE, CITY_CIRCUIT_COLORS, plazaX, plazaZ } from './osCityPlazaLayout';
+import {createCityClubTraffic,type ClubTrafficOptions} from './osCityClubTraffic';
 
 /** Small, independently animated details in the balcony's dimensional market. */
-export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColors?: string[]): THREE.Group {
+export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColors?: string[], parkRoutes:THREE.Curve<THREE.Vector3>[]=[],clubOptions?:ClubTrafficOptions): THREE.Group {
   const life = new THREE.Group();
   life.name = 'Circuit Market · walking residents, illuminated transit and flowing circuitry';
   const neonAtmosphere=createCityNeonAtmosphere('Circuit market moving life and lamps');
@@ -61,9 +62,12 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
     [[45, -38], [45, -50], [22, -53], [21, -58], [60, -58], [63, -46], [63, -27], [61, -24.9], [57, -24.9], [49, -24.9], [44.5, -24.9], [44.5, -26.5], [45, -30]],
     [[12, 23], [12, 42], [48, 45], [62, 42], [62, 26], [52, 23], [24, 23]],
   ];
-  const paths = pathPoints.map(points => new THREE.CatmullRomCurve3(points.map(([x, z]) => v(plazaX(x), floorY, plazaZ(z))), true, 'catmullrom', .05));
+  const paths:THREE.Curve<THREE.Vector3>[] = pathPoints.map(points => new THREE.CatmullRomCurve3(points.map(([x, z]) => v(plazaX(x), floorY, plazaZ(z))), true, 'catmullrom', .05));
+  const plazaPathCount=paths.length;
+  paths.push(...parkRoutes);
   const pathLengths = paths.map(path => path.getLength());
   const walkerCount = 48;
+  const parkWalkerCount=Math.min(6,parkRoutes.length),plazaWalkerCount=walkerCount-parkWalkerCount;
   const torso = instances('Residents · varied coats', geometry(new THREE.CapsuleGeometry(.18, .40, 3, 7)), cloth, walkerCount);
   const limbs = instances('Residents · articulated arms and legs', geometry(new THREE.CylinderGeometry(.058, .052, 1, 6)), cloth, walkerCount * 4);
   const heads = instances('Residents · heads', geometry(new THREE.SphereGeometry(.123, 7, 5)), skin, walkerCount);
@@ -75,23 +79,29 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
   const umbrellaCount = 12;
   const umbrellas = instances('Residents · rain umbrellas', geometry(new THREE.SphereGeometry(.60, 10, 4, 0, Math.PI * 2, 0, Math.PI * .44)), steel, umbrellaCount);
   const umbrellaStems = instances('Residents · umbrella stems', geometry(new THREE.CylinderGeometry(.011, .011, .84, 5)), steel, umbrellaCount);
+  const residentMeshes=[torso,limbs,heads,hairCaps,hairBacks,shoes,bags,trims,umbrellas,umbrellaStems];
+  const residentBounds=new THREE.Box3().setFromPoints(paths.flatMap(path=>path.getPoints(100))).expandByScalar(3).getBoundingSphere(new THREE.Sphere());
+  for(const object of residentMeshes)object.boundingSphere=residentBounds;
   const coatColors = ['#182737', '#4c5360', '#7e685c', '#314954', '#254855', '#534357'];
   const hairColors=['#111822','#34251e','#72503b','#8b8277','#352b42','#1b323e'];
   const walkers = Array.from({ length: walkerCount }, (_, index) => {
-    const pathIndex = index % paths.length;
-    const members = walkerCount / paths.length;
-    const localIndex = Math.floor(index / paths.length);
+    const inPark=index>=plazaWalkerCount;
+    const pathIndex = inPark?plazaPathCount+index-plazaWalkerCount:index%plazaPathCount;
+    const members = walkerCount / plazaPathCount;
+    const localIndex = Math.floor(index / plazaPathCount);
     const color = new THREE.Color(coatColors[index % coatColors.length]);
     torso.setColorAt(index, color); for (let limb = 0; limb < 4; limb++) limbs.setColorAt(index * 4 + limb, color);
     hairCaps.setColorAt(index,new THREE.Color(hairColors[index%hairColors.length]));hairBacks.setColorAt(index,new THREE.Color(hairColors[index%hairColors.length]));
-    return { pathIndex, phase: (localIndex + random() * .8) / members, speed: .83 + random() * .42,
+    return { pathIndex, inPark, phase: (localIndex + random() * .8) / members, speed: (.83 + random() * .42)*(inPark?.75:1),
       direction: (localIndex + pathIndex) % 3 === 0 ? -1 : 1, size: .93 + random() * .13, gait: random() * Math.PI * 2,
       world: new THREE.Matrix4(), position: new THREE.Vector3() };
   });
+  let clubTraffic:ReturnType<typeof createCityClubTraffic>|undefined,hideResident=false;
   torso.instanceColor!.needsUpdate = true; limbs.instanceColor!.needsUpdate = true;
   hairCaps.instanceColor!.needsUpdate=true;hairBacks.instanceColor!.needsUpdate=true;
   function place(object: THREE.InstancedMesh, index: number, world: THREE.Matrix4, x: number, y: number, z: number, angle = 0, sx = 1, sy = 1, sz = 1) {
     position.set(x, y, z); rotation.setFromAxisAngle(xAxis, angle); scale.set(sx, sy, sz);
+    if(hideResident)scale.setScalar(0);
     part.compose(position, rotation, scale); matrix.multiplyMatrices(world, part); object.setMatrixAt(index, matrix);
   }
   function poseResidents(time: number) {
@@ -101,8 +111,10 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
       const t = THREE.MathUtils.euclideanModulo(walker.phase + time * walker.speed * walker.direction / pathLengths[walker.pathIndex], 1);
       const p = path.getPointAt(t), tangent = path.getTangentAt(t).multiplyScalar(walker.direction);
       // Opposing walkers use separate sides of the same pavement lane.
-      const side = .28 + (index % 4) * .12;
+      const side = walker.inPark?0:.28 + (index % 4) * .12;
       p.x += tangent.z * side; p.z -= tangent.x * side;
+      const visit=clubTraffic?.sample(index);hideResident=visit?.hidden??false;
+      if(visit){p.copy(visit.position);tangent.copy(visit.tangent);}
       const gaitPhase = time * walker.speed * 7.4 + walker.gait;
       const stride = Math.sin(gaitPhase) * .43;
       walker.position.copy(p); rotation.setFromAxisAngle(up, Math.atan2(tangent.x, tangent.z));
@@ -123,7 +135,13 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
         const swing = Math.max(0, -Math.cos(gaitPhase) * sideSign);
         const shoeAngle = Math.sin(gaitPhase) * swing * .16;
         const shoeZ = -Math.sin(gaitPhase) * sideSign * .30 + .04;
-        const shoeY = swing * .10 + .0375 * Math.abs(Math.cos(shoeAngle)) + .1225 * Math.abs(Math.sin(shoeAngle));
+        let shoeY = swing * .10 + .0375 * Math.abs(Math.cos(shoeAngle)) + .1225 * Math.abs(Math.sin(shoeAngle));
+        if(visit&&!visit.hidden){
+          const yaw=Math.atan2(tangent.x,tangent.z),sin=Math.sin(yaw),cos=Math.cos(yaw);
+          // Support each shoe over the real entrance steps, including the sole's front/back extent.
+          let support=-Infinity;for(const end of [-.1225,-.06125,0,.06125,.1225])for(const edge of [-.0625,.0625]){const lx=(sideSign*.093+edge)*walker.size,lz=(shoeZ+end)*walker.size;support=Math.max(support,clubTraffic!.entranceHeight(p.x+cos*lx+sin*lz,p.z-sin*lx+cos*lz));}
+          shoeY+=(support-p.y)/walker.size;
+        }
         place(shoes, index * 2 + sideIndex, walker.world, sideSign * .093, shoeY, shoeZ, shoeAngle);
         // Join the leg to an ankle point inside the shoe rather than rotating a
         // fixed-length leg independently of its grounded endpoint.
@@ -135,11 +153,13 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
         place(limbs, index * 4 + 2 + sideIndex, walker.world, sideSign * .205, 1.35 - Math.cos(armAngle) * .275 + bob, -Math.sin(armAngle) * .275, armAngle, .90, .55, .90);
       }
       if (index % 4 === 0) {
+        const hidden=hideResident;hideResident=hidden||!!visit?.foldUmbrella;
         place(umbrellas, umbrella, walker.world, .12, 1.90 + bob, .02, 0, 1, .33, 1);
-        place(umbrellaStems, umbrella, walker.world, .12, 1.48 + bob, .02); umbrella++;
+        place(umbrellaStems, umbrella, walker.world, .12, 1.48 + bob, .02); umbrella++;hideResident=hidden;
       }
     });
-    for (const object of [torso, limbs, heads, hairCaps, hairBacks, shoes, bags, trims, umbrellas, umbrellaStems]) object.instanceMatrix.needsUpdate = true;
+    hideResident=false;
+    for (const object of residentMeshes) object.instanceMatrix.needsUpdate = true;
   }
 
   // The physical deck and trains share one closed, arc-length parameterized route.
@@ -251,10 +271,12 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
     }
   }
   for(const material of materials)if(material instanceof THREE.MeshStandardMaterial)neonAtmosphere.register(material,'surface',material===cloth?'Pedestrian coats':material===skin?'Pedestrian skin':'Nonluminous street fixtures');
-  life.userData.setWeather = (mode: OsCityWeather,time:CityTimeOfDay='day') => {
-    weather = mode;timeOfDay=time;const preset=getCityWeatherPreset(mode,time);wetness=preset.wetness;
+  let season:CitySeason='summer';
+  life.userData.setWeather = (mode: OsCityWeather,time:CityTimeOfDay='day',selectedSeason:CitySeason='summer') => {season=selectedSeason;
+    weather = mode;timeOfDay=time;const preset=getCityWeatherPreset(mode,time,season);wetness=preset.wetness;
+    clubTraffic?.setTimeOfDay(time);
     umbrellas.visible = umbrellaStems.visible = preset.precipitation === 'rain';
-    neonAtmosphere.setWeather(mode,time);
+    neonAtmosphere.setWeather(mode,time,season);
     animateLight(lightTime);
   };
   life.userData.update = (delta: number, _elapsed: number) => {
@@ -265,14 +287,18 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
     if (reducedMotion.matches) return;
     // Accumulate bounded real time so restoring a suspended tab cannot teleport actors.
     animationTime += THREE.MathUtils.clamp(delta, 0, .10);
+    clubTraffic?.update(delta,reducedMotion.matches);
     poseResidents(animationTime); poseTrains(animationTime); posePackets(streamTime);
   };
-  life.userData.snapshot = () => ({
+  life.userData.parkVisitorsSnapshot=()=>({count:parkWalkerCount,source:'Data Plaza',
+    residents:walkers.flatMap((walker,id)=>walker.inPark?[{id,position:walker.position.toArray(),speed:walker.speed}]:[])});
+  life.userData.snapshot = () => {const visits=clubTraffic?.snapshot();return ({
     weather,timeOfDay,lighting:neonAtmosphere.snapshot(), reducedMotion: reducedMotion.matches, animationTime, walkerCount, trainCount: transit.userData.snapshot().trainCount, trainCarCount: transit.userData.snapshot().trainCarCount,
     circuitPacketCount: packets.count, circuitPathCount:packetPaths.length,circuitColors:[...new Set(packetColors)],circuitStreamCount:packetPaths.length*streamsPerPath,packetClock:'visible-wall-time-scaled',stream:streamClock.snapshot(),hairCount:walkerCount,hairStyles:['short','bob','ponytail'],localLightCount: localLights.length, lanternCount: fixtures.length,
-    pedestrianRoutes: pathPoints, pedestrianPositions: walkers.map(walker => walker.position.toArray()),
+    pedestrianRoutes: pathPoints, pedestrianPositions: walkers.map(walker => walker.position.toArray()),plazaWalkerCount,parkWalkerCount,
+    clubTraffic:visits,visibleWalkerCount:walkerCount-(visits?.hiddenCount??0),
     trainPositions: transit.userData.snapshot().trainPositions, transit: transit.userData.snapshot(), packetPositions: packetPositions.map(p => p.toArray()),
-    lightIntensities: localLights.map(light => light.intensity), umbrellaCount: umbrellas.visible ? umbrellaCount : 0,
+    lightIntensities: localLights.map(light => light.intensity), umbrellaCount: umbrellas.visible ? walkers.filter((_,id)=>id%4===0&&!clubTraffic?.sample(id)?.hidden&&!clubTraffic?.sample(id)?.foldUmbrella).length : 0,
     flicker: { timeOfDay, reducedMotion: reducedMotion.matches, elapsed: lightTime, intensityScale: .7, independentFixtureCount: lanterns.length,
       animatedEmitterCount: lanterns.length, staticGeometry: true, animatedTextures: false,
       emitters: lanterns.map((lantern, index) => ({ name: 'Circuit market lantern ' + (index + 1), seed: lantern.seed, pulse: lantern.pulse,
@@ -280,15 +306,22 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
       fixtures: lanterns.map((lantern, index) => ({ index, seed: lantern.seed, pulse: lantern.pulse, coreEmission: lantern.core.emissiveIntensity,
         poolColor: lantern.pool.color.toArray(), haloColor: lantern.halo.color.toArray(), pointLightIntensity: lantern.light?.intensity ?? null })) },
     raisedProcessorClearance: true, railSpeedMetersPerSecond: CITY_TRANSIT_SPEED, pedestrianSpeedRange: [.83, 1.25],
-  });
+  });};
   let disposed = false;
   life.userData.dispose = () => {
     if (disposed) return;
     disposed = true;
+    clubTraffic?.dispose();
     transit.userData.dispose();
     life.traverse(object => { if (object instanceof THREE.InstancedMesh && object.parent !== transit) object.dispose(); });
     geometries.forEach(g => g.dispose()); materials.forEach(material => material.dispose()); textures.forEach(texture => texture.dispose());
   };
-  poseResidents(0); poseTrains(0); posePackets(0); life.userData.setWeather('rain');
+  poseResidents(0);
+  if(clubOptions)clubTraffic=createCityClubTraffic(walkers.flatMap((walker,id)=>walker.inPark?[]:[{id,speed:walker.speed,position:walker.position,
+    routePoint:(t:number)=>{const path=paths[walker.pathIndex],p=path.getPointAt(t),tangent=path.getTangentAt(t).multiplyScalar(walker.direction),side=.28+(id%4)*.12;p.x+=tangent.z*side;p.z-=tangent.x*side;return p;},
+    rejoin:(t:number)=>{walker.phase=THREE.MathUtils.euclideanModulo(t-animationTime*walker.speed*walker.direction/pathLengths[walker.pathIndex],1);},
+  }]),clubOptions);
+  life.userData.clubTraffic=clubTraffic;
+  poseTrains(0); posePackets(0); life.userData.setWeather('rain');
   return life;
 }

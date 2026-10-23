@@ -1,0 +1,45 @@
+{
+  "errors": [],
+  "ready": true,
+  "pixelRatio": 1.5,
+  "crowns": {
+    "points": 2576,
+    "trees": 17,
+    "color": "#ffffff",
+    "animationTime": 7.366200000000016,
+    "drawCalls": 1
+  },
+  "streams": {
+    "paths": 907,
+    "trees": 17,
+    "parts": {
+      "root": 119,
+      "trunk": 68,
+      "branch": 112,
+      "hanging strand": 560,
+      "canopy": 48
+    },
+    "particles": 12300,
+    "drawCalls": 1,
+    "animationTime": 7.366200000000016,
+    "direction": "roots inward, trunks upward, branches outward, willow strands downward"
+  },
+  "points": [
+    {
+      "name": "Data Park · white crown sparkles",
+      "count": 2576,
+      "finite": true,
+      "depthTest": true
+    },
+    {
+      "name": "Data Park · travelling sparkle streams",
+      "count": 12300,
+      "finite": true,
+      "depthTest": true
+    }
+  ],
+  "motion": {
+    "frozen": true,
+    "resumed": true
+  }
+}

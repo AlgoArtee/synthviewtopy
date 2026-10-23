@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { CityRoundedBoxGeometry } from './osCityGeometry';
 import { CITY_RADIO_PROGRAMS, createCityRadioAudio } from './osCityRadioAudio';
 
+export const CITY_RADIO_LAYOUT = { x: -3.4, z: 2.98, rotationY: Math.PI / 2, width: 1.06, depth: .84, top: 1.29 };
+
 export function createOsCityRadio() {
-  const group=new THREE.Group();group.name='Desk radio · Nocturne 01';group.position.set(1.91,0,5.68);group.rotation.y=Math.PI;
+  const group=new THREE.Group();group.name='Lounge radio · Nocturne 01';group.position.set(CITY_RADIO_LAYOUT.x,0,CITY_RADIO_LAYOUT.z);group.rotation.y=CITY_RADIO_LAYOUT.rotationY;
   const audio=createCityRadioAudio();
   const pearl=new THREE.MeshStandardMaterial({color:'#dde8ed',metalness:.3,roughness:.28});
   const graphite=new THREE.MeshStandardMaterial({color:'#172634',metalness:.55,roughness:.32});
@@ -15,41 +17,53 @@ export function createOsCityRadio() {
     const mesh=new THREE.Mesh(geometry,material);mesh.name='Radio · '+name;mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);return mesh;
   };
   const box=(name:string,w:number,h:number,d:number,material:THREE.Material,x:number,y:number,z:number,r=.015)=>part(name,new CityRoundedBoxGeometry(w,h,d,2,r),material,x,y,z);
-  // A separate, stable side stand keeps the keyboard and seasonal desk pumpkin clear.
-  box('side stand foot',.65,.035,.43,graphite,0,.022,0);
-  box('side stand column',.13,.70,.13,metal,0,.39,0);
-  box('side stand surface',.88,.045,.43,pearl,0,.7625,0);
-  box('stand inset',.79,.006,.36,graphite,0,.789,0,.003);
-  for(const x of [-.28,.28])box('rubber foot',.10,.026,.22,rubber,x,.808,0,.005);
-  const body=box('pearl chassis',.78,.275,.255,pearl,0,.956,0,.035);
-  box('recessed front fascia',.744,.238,.019,graphite,0,.955,.13,.026);
-  box('top orange inlay',.34,.003,.035,amber,0,1.094,-.025,.001);
-  for(const x of [-.255,.255]) {
-    part('speaker surround',new THREE.TorusGeometry(.084,.009,12,48),rubber,x,.962,.146);
-    part('speaker cone',new THREE.CircleGeometry(.077,48),rubber,x,.962,.148);
-    part('speaker diaphragm',new THREE.SphereGeometry(.041,24,12),graphite,x,.962,.143).scale.z=.2;
-    part('cyan speaker halo',new THREE.TorusGeometry(.091,.0027,8,64),glow,x,.962,.159);
-    part('titanium dust cap',new THREE.SphereGeometry(.022,24,12),metal,x,.962,.151).scale.z=.25;
+  // A suspended oval tray repeats the chair's clear bowl, polished lip and white insert.
+  const acrylic=new THREE.MeshPhysicalMaterial({color:'#e2eaf1',roughness:.14,metalness:0,transmission:.88,thickness:.028,ior:1.49,transparent:true,opacity:.44,clearcoat:1,clearcoatRoughness:.07,side:THREE.DoubleSide,depthWrite:false});
+  const clearRim=new THREE.MeshPhysicalMaterial({color:'#c2cedc',roughness:.12,metalness:.15,transmission:.65,thickness:.015,transparent:true,opacity:.78});
+  const shellProfile=[[0,.56],[.27,.56],[.40,.59],[.49,.66],[.52,.72],[.52,.742],[.50,.748],[.485,.724],[.465,.678],[.39,.622],[.26,.592],[0,.592]];
+  const shell=part('floating table · moulded acrylic bowl',new THREE.LatheGeometry(shellProfile.map(([r,y])=>new THREE.Vector2(r,y)),72),acrylic,0,0,0);shell.scale.z=.79;shell.castShadow=false;
+  const top=part('floating table · clear oval top',new THREE.CylinderGeometry(.505,.505,.022,72),acrylic,0,.747,0);top.scale.z=.79;top.castShadow=false;
+  const rim=part('floating table · polished oval lip',new THREE.TorusGeometry(.513,.011,8,96),clearRim,0,.741,0);rim.rotation.x=Math.PI/2;rim.scale.y=.79;rim.castShadow=false;
+  const inset=part('floating table · pearl equipment inset',new THREE.CylinderGeometry(.435,.435,.018,64),pearl,0,.753,0);inset.scale.z=.57;
+  const underside=part('floating table · recessed suspension disc',new THREE.CylinderGeometry(.25,.22,.025,48),pearl,0,.57,0);underside.scale.z=.79;
+  const levitation=part('floating table · cyan suspension seam',new THREE.TorusGeometry(.228,.003,6,64),glow,0,.555,0);levitation.rotation.x=Math.PI/2;levitation.scale.y=.79;
+  for(const x of [-.22,.27])box('rubber contact foot',.09,.062,.16,rubber,x,.793,0,.008);
+
+  // One large circular driver balances a tapered, offset control wing. +Z is the front.
+  const wedge=(name:string,points:number[][],depth:number,material:THREE.Material,z:number,bevel=.012)=>{
+    const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(([x,y])=>shape.lineTo(x,y));shape.closePath();
+    return part(name,new THREE.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:bevel,bevelThickness:bevel,curveSegments:12}),material,0,0,z);
+  };
+  const body=wedge('asymmetric pearl control wing',[[-.13,.81],[.35,.824],[.416,.988],[.16,1.147],[-.11,1.115]],.225,pearl,-.115);
+  wedge('recessed graphite wing fascia',[[-.08,.841],[.326,.85],[.382,.981],[.15,1.116],[-.08,1.09]],.014,graphite,.116,.007);
+  const driver=part('offset cylindrical speaker housing',new THREE.CylinderGeometry(.171,.164,.263,64),pearl,-.22,.988,0);driver.rotation.x=Math.PI/2;
+  part('speaker surround',new THREE.TorusGeometry(.141,.012,12,64),rubber,-.22,.988,.144);
+  part('speaker cone',new THREE.CircleGeometry(.133,64),rubber,-.22,.988,.145);
+  part('speaker diaphragm',new THREE.SphereGeometry(.079,32,16),graphite,-.22,.988,.142).scale.z=.18;
+  for(const [angle,length] of [[.12,Math.PI*1.38],[Math.PI*1.57,.72]]){
+    const halo=part('broken cyan speaker halo',new THREE.TorusGeometry(.156,.003,8,72,length),glow,-.22,.988,.153);halo.rotation.z=angle;
   }
+  part('offset titanium dust cap',new THREE.SphereGeometry(.031,24,12),metal,-.22,.988,.163).scale.z=.24;
   // Instanced grille mesh: tangible speaker texture without hundreds of draw calls.
   const points:THREE.Vector3[]=[];
-  for(const center of [-.255,.255])for(let row=-6;row<=6;row++)for(let col=-6;col<=6;col++){
-    const x=col*.011,y=row*.011;if(Math.hypot(x,y)<.073)points.push(new THREE.Vector3(center+x,.962+y,.158));
+  for(let row=-11;row<=11;row++)for(let col=-11;col<=11;col++){
+    const x=col*.011,y=row*.011;if(Math.hypot(x,y)<.128&&Math.hypot(x,y)>.037)points.push(new THREE.Vector3(-.22+x,.988+y,.159));
   }
   const grille=new THREE.InstancedMesh(new THREE.SphereGeometry(.0019,4,3),metal,points.length),matrix=new THREE.Matrix4();
   points.forEach((point,i)=>{matrix.makeTranslation(point);grille.setMatrixAt(i,matrix);});grille.name='Radio · perforated speaker grilles';group.add(grille);
-  box('display bezel',.266,.139,.012,rubber,0,.982,.145,.012);
+  box('offset display bezel',.248,.128,.012,rubber,.12,1.008,.141,.012);
   const canvas=document.createElement('canvas');canvas.width=640;canvas.height=300;const c=canvas.getContext('2d')!;
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
-  const screen=part('live program display',new THREE.PlaneGeometry(.25,.117),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),0,.984,.153);
+  const screen=part('live program display',new THREE.PlaneGeometry(.232,.109),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),.12,1.008,.15);
   screen.castShadow=screen.receiveShadow=false;
-  for(const x of [-.09,-.045,0])box('transport key',.027,.014,.009,metal,x,.879,.15,.003);
-  const dial=part('volume encoder',new THREE.CylinderGeometry(.026,.026,.022,32),metal,.094,.88,.157);dial.rotation.x=Math.PI/2;
-  box('dial index',.003,.012,.002,glow,.094,.892,.169,.001);
-  const antenna=part('telescopic antenna',new THREE.CylinderGeometry(.0025,.0035,.28,12),metal,-.29,1.224,-.073);antenna.rotation.z=.22;
-  part('antenna pivot',new THREE.SphereGeometry(.013,16,8),graphite,-.26,1.093,-.073);
-  const cable=new THREE.CatmullRomCurve3([new THREE.Vector3(.28,.91,-.13),new THREE.Vector3(.35,.7,-.15),new THREE.Vector3(.35,.3,-.19),new THREE.Vector3(.30,.06,-.24)]);
-  part('power cable',new THREE.TubeGeometry(cable,20,.005,6,false),rubber,0,0,0);
+  for(const x of [.07,.112,.154])box('transport key',.025,.012,.009,metal,x,.905,.145,.003);
+  part('secondary micro driver',new THREE.CircleGeometry(.028,32),rubber,.005,.901,.146);
+  part('secondary driver rim',new THREE.TorusGeometry(.030,.002,6,32),metal,.005,.901,.148);
+  const dial=part('offset volume encoder',new THREE.CylinderGeometry(.032,.032,.025,40),metal,.268,.903,.151);dial.rotation.x=Math.PI/2;
+  box('dial index',.003,.013,.002,glow,.268,.922,.165,.001);
+  wedge('swept antenna fin',[[-.30,1.122],[-.27,1.27],[-.215,1.282],[-.23,1.12]],.018,metal,-.069,.004);
+  const finLight=box('antenna signal inlay',.004,.107,.003,glow,-.265,1.209,-.046,.001);finLight.rotation.z=-.21;
+  const status=box('amber status slash',.055,.004,.003,amber,.303,1.056,.13,.001);status.rotation.z=-.56;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');let lastDraw=-1,signature='';
   const update=(time:number)=>{
     const state=audio.getSnapshot(),key=state.program+state.playing+state.loading+state.volume;
@@ -62,7 +76,8 @@ export function createOsCityRadio() {
     c.fillStyle='#80b6c5';c.font='20px monospace';c.fillText('SELECT TO TUNE',28,279);c.textAlign='right';c.fillText(state.volume+'%',610,279);c.textAlign='left';texture.needsUpdate=true;
   };
   update(0);
-  group.userData.appliance={type:'Halloween stereo radio',size:[.78,.275,.255],position:group.position.toArray(),programs:CITY_RADIO_PROGRAMS.map(p=>p.name)};
+  group.userData.appliance={type:'Asymmetric Halloween stereo radio',size:[.83,.50,.28],position:group.position.toArray(),programs:CITY_RADIO_PROGRAMS.map(p=>p.name)};
+  group.userData.table={style:'Floating oval acrylic bowl with pearl insert',size:[CITY_RADIO_LAYOUT.width,.21,CITY_RADIO_LAYOUT.depth],surfaceHeight:.762};
   return {group,audio,update,dispose:audio.dispose,pickRoot:group,pickTarget:body};
 }
 export type CityRadio=ReturnType<typeof createOsCityRadio>;

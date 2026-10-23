@@ -1,0 +1,200 @@
+{
+  "triangleCount": 77048,
+  "chosen": [
+    {
+      "q": [
+        -29,
+        -11
+      ],
+      "m": {
+        "landscape": 10,
+        "boundary": 13,
+        "inside": true,
+        "dry": true,
+        "walker": 11.27801297711099
+      }
+    },
+    {
+      "q": [
+        -28,
+        -9
+      ],
+      "m": {
+        "landscape": 1.2257658141159222,
+        "boundary": 14,
+        "inside": true,
+        "dry": true,
+        "walker": 12.20006009057494
+      }
+    },
+    {
+      "q": [
+        -25,
+        2
+      ],
+      "m": {
+        "landscape": 1.8499999046325684,
+        "boundary": 17,
+        "inside": true,
+        "dry": true,
+        "walker": 8.45458312523509
+      }
+    },
+    {
+      "q": [
+        -23.5,
+        3
+      ],
+      "m": {
+        "landscape": 0.8499999046325684,
+        "boundary": 18.5,
+        "inside": true,
+        "dry": true,
+        "walker": 6.655144042444361
+      }
+    },
+    {
+      "q": [
+        -30,
+        15
+      ],
+      "m": {
+        "landscape": 10,
+        "boundary": 12,
+        "inside": true,
+        "dry": true,
+        "walker": 10.200006736873007
+      }
+    },
+    {
+      "q": [
+        -28,
+        15
+      ],
+      "m": {
+        "landscape": 10,
+        "boundary": 14,
+        "inside": true,
+        "dry": true,
+        "walker": 11.011358324291441
+      }
+    },
+    {
+      "q": [
+        -11,
+        -18
+      ],
+      "m": {
+        "landscape": 1.6356213882254924,
+        "boundary": 10,
+        "inside": true,
+        "dry": true,
+        "walker": 6.800032500140222
+      }
+    },
+    {
+      "q": [
+        -9,
+        -18
+      ],
+      "m": {
+        "landscape": 2.1144644592267223,
+        "boundary": 10,
+        "inside": true,
+        "dry": true,
+        "walker": 6.952680523748932
+      }
+    },
+    {
+      "q": [
+        10,
+        -18
+      ],
+      "m": {
+        "landscape": 1.3500003814697266,
+        "boundary": 10,
+        "inside": true,
+        "dry": true,
+        "walker": 6.700008593666971
+      }
+    },
+    {
+      "q": [
+        23,
+        -16
+      ],
+      "m": {
+        "landscape": 10,
+        "boundary": 10.285912696499032,
+        "inside": true,
+        "dry": true,
+        "walker": 12.02538969000186
+      }
+    },
+    {
+      "q": [
+        29,
+        -2
+      ],
+      "m": {
+        "landscape": 1.8500003814697266,
+        "boundary": 17,
+        "inside": true,
+        "dry": true,
+        "walker": 13.800010017464013
+      }
+    },
+    {
+      "q": [
+        32,
+        6
+      ],
+      "m": {
+        "landscape": 10,
+        "boundary": 14,
+        "inside": true,
+        "dry": true,
+        "walker": 10.800095635403602
+      }
+    },
+    {
+      "q": [
+        34,
+        16
+      ],
+      "m": {
+        "landscape": 1.6124992370605469,
+        "boundary": 12,
+        "inside": true,
+        "dry": true,
+        "walker": 8.800017539386728
+      }
+    },
+    {
+      "q": [
+        0.5,
+        15
+      ],
+      "m": {
+        "landscape": 0.7000000476837158,
+        "boundary": 15,
+        "inside": true,
+        "dry": true,
+        "walker": 14.777452841965326
+      }
+    },
+    {
+      "q": [
+        -5,
+        15
+      ],
+      "m": {
+        "landscape": 0.8500003814697266,
+        "boundary": 15,
+        "inside": true,
+        "dry": true,
+        "walker": 9.639917286417836
+      }
+    }
+  ]
+}

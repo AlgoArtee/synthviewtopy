@@ -4,9 +4,10 @@ import type { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import type { OsCityWeather } from './osCityWeather';
 
 export const CITY_MARKET_STALLS = [
-  {name:'NOODLES',type:'noodles',x:32,z:-41,width:5.4,depth:3.2,rotation:-.18,reference:'image_20261014_152320.jpg'},
-  {name:'CYBERWARE',type:'cyberware',x:40,z:-42,width:5.8,depth:3,rotation:-.10,reference:'image_20261014_152321.jpg'},
-  {name:'HOLO FISH',type:'fish',x:48,z:-40.8,width:5.4,depth:2.8,rotation:-.26,reference:'image_20261014_152321_1.jpg'},
+  // Extend the existing left/back market; leave the clinic's entrance axis open.
+  {name:'NOODLES',type:'noodles',x:89,z:-111,width:5.4,depth:3.2,rotation:-Math.PI/2,reference:'image_20261014_152320.jpg'},
+  {name:'RE:BOT · PARTS',type:'cyberware',x:48.4,z:-40.5,width:5.8,depth:3,rotation:-.10,reference:'image_20261014_152321.jpg'},
+  {name:'HOLO FISH',type:'fish',x:89,z:-120,width:5.4,depth:2.8,rotation:-Math.PI/2,reference:'image_20261014_152321_1.jpg'},
   {name:'MYCO · NEO',type:'myco',x:96,z:37,width:5,depth:2.8,rotation:-Math.PI+1.1,reference:'image_20261014_152322.jpg'},
   {name:'BIO · SPICE',type:'spice',x:105,z:33,width:5.6,depth:3,rotation:-Math.PI+1.0,reference:'image_20261014_152322_1.jpg'},
   {name:'SMART FABRIC',type:'fabric',x:30,z:28.3,width:5.6,depth:3,rotation:Math.PI+.08,reference:'image_20261014_152322_2.jpg'},
@@ -74,7 +75,7 @@ export function createOsCityMarketStalls(neon:ReturnType<typeof createCityNeonAt
   }
   const signCanvas=document.createElement('canvas');signCanvas.width=2048;signCanvas.height=1280;
   const sc=signCanvas.getContext('2d')!;
-  const subtitles=['RAMEN / STEAM / OPEN LATE','IMPLANTS / CALIBRATION','HOLOGRAPHIC FRESH CATCH','CULTURED / FRESH / LOCAL','SMALL BATCH / BIO SPICES','WEAVE / THREAD / REPAIR','DATA CHIPS / NEURAL PORTS','RECORDS / CHIPS / REPAIRS','LAB GROWN / PICKED TODAY','ANDROID PARTS / SALVAGE'];
+  const subtitles=['RAMEN / STEAM / OPEN LATE','SECOND-HAND ROBOT PARTS / TESTED','HOLOGRAPHIC FRESH CATCH','CULTURED / FRESH / LOCAL','SMALL BATCH / BIO SPICES','WEAVE / THREAD / REPAIR','DATA CHIPS / NEURAL PORTS','RECORDS / CHIPS / REPAIRS','LAB GROWN / PICKED TODAY','ANDROID PARTS / SALVAGE'];
   CITY_MARKET_STALLS.forEach((s,i)=>{
     const x=i%2*1024,y=Math.floor(i/2)*256,color=i%2?'#69e8ff':'#ff7bbd';
     sc.fillStyle='#0c1820';sc.fillRect(x,y,1024,256);sc.strokeStyle='#4d626e';sc.lineWidth=9;sc.strokeRect(x+7,y+7,1010,242);
@@ -86,7 +87,7 @@ export function createOsCityMarketStalls(neon:ReturnType<typeof createCityNeonAt
   const signMap=new THREE.CanvasTexture(signCanvas);signMap.colorSpace=THREE.SRGBColorSpace;signMap.anisotropy=8;textures.push(signMap);
   const signMat=new THREE.MeshStandardMaterial({map:signMap,emissiveMap:signMap,emissive:'#ffffff',emissiveIntensity:1.25,roughness:.45,metalness:.3});materials.push(signMat);neon.register(signMat,'neon','Market business lettering');
   const priceCanvas=document.createElement('canvas');priceCanvas.width=1024;priceCanvas.height=640;const pc=priceCanvas.getContext('2d')!;
-  const stockLabels=['RAMEN · 350¥','MK-IV · TESTED','FRESH · 24H','GLOWCAP · 60¥','BIO SPICE · 12G','SMARTWEAVE · 1M','DREAM CHIP · 256GB','VINYL · USED · 15¥','SYNTH FRUIT · 1KG','PARTS · TESTED'];
+  const stockLabels=['RAMEN · 350¥','USED · TESTED','FRESH · 24H','GLOWCAP · 60¥','BIO SPICE · 12G','SMARTWEAVE · 1M','DREAM CHIP · 256GB','VINYL · USED · 15¥','SYNTH FRUIT · 1KG','PARTS · TESTED'];
   stockLabels.forEach((t,i)=>{const x=i%2*512,y=Math.floor(i/2)*128;pc.fillStyle='#12242b';pc.fillRect(x,y,512,128);pc.strokeStyle='#60838a';pc.lineWidth=4;pc.strokeRect(x+5,y+5,502,118);pc.fillStyle='#b6e4e8';pc.font='bold 33px monospace';pc.textAlign='center';pc.fillText(t,x+256,y+57,474);pc.fillStyle='#7b9fa3';pc.font='19px monospace';pc.fillText('NORTH CITY // MARKET',x+256,y+99);});
   const priceMap=new THREE.CanvasTexture(priceCanvas);priceMap.colorSpace=THREE.SRGBColorSpace;textures.push(priceMap);
   const priceMat=new THREE.MeshStandardMaterial({map:priceMap,roughness:.8});materials.push(priceMat);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
-const output='test-artifacts/north-city/revision-50/native';await mkdir(output,{recursive:true});
+const output=process.env.CITY_RADIO_OUTPUT??'test-artifacts/north-city/revision-50/native';await mkdir(output,{recursive:true});
 const report={checks:[],errors:[],captures:[]};
 const check=(pass,name,evidence)=>{report.checks.push({passed:!!pass,name,evidence});assert.ok(pass,name);console.log('PASS '+name);};
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
@@ -36,7 +36,7 @@ try {
   check(!hidden.playing&&hidden.context==='suspended','Visibility handler stops playback and suspends audio');
   await page.evaluate(()=>window.__radio.dispose());await page.waitForFunction(()=>window.__radio.getSnapshot().context==='closed');
   check(true,'Disposal closes audio context');
-  await page.evaluate(()=>{localStorage.removeItem('north-city-desk-radio-v1');localStorage.setItem('north-city-holiday-v1','halloween');});
+  await page.evaluate(()=>{localStorage.removeItem('north-city-desk-radio-v1');localStorage.setItem('north-city-holiday-v1','none');});
   await page.route(/\/src\/apartments\/room\.ts(?:\?.*)?$/,async route=>{
     const response=await route.fetch(),source=await response.text();
     await route.fulfill({response,body:source.replace('await room.ready;','await room.ready; window.__qaRoom=room;')});
@@ -52,7 +52,8 @@ try {
     // The dedicated radio viewpoint centres the stereo; select it with a real canvas click.
     await page.locator('#apartment-viewport canvas').click();await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).radio.panelOpen);
   };
-  await view('study');await page.locator('#city-controls-toggle').click();await capture('radio-beside-workstation');
+  await view('bookshelf');await page.locator('#city-controls-toggle').click();await capture('lounge-bookshelf');
+  await view('lounge');await page.locator('#city-controls-toggle').click();await capture('radio-beside-floating-chair');
   await view('radio');await page.locator('#city-controls-toggle').click();await capture('radio-closeup');
   await selectRadio();
   check((await state()).radio.panelOpen&&!(await state()).radio.playing,'Clicking the 3D stereo opens its panel without autoplay');

@@ -1,0 +1,190 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Full apartment loads with integrated garden"
+    },
+    {
+      "pass": true,
+      "name": "All park geometry has finite vertices",
+      "evidence": {
+        "vertices": 1587150,
+        "invalid": 0,
+        "triangles": 760380,
+        "meshes": 27,
+        "lights": 1,
+        "reflectors": 1,
+        "worldY": -38,
+        "pondTarget": 512,
+        "oldLeaves": false,
+        "blossoms": 28800,
+        "circuitColors": [
+          "168aff",
+          "48b3ff",
+          "ff389f",
+          "ff79c7"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Garden rests on the existing street elevation"
+    },
+    {
+      "pass": true,
+      "name": "Park stays within bounded geometry, lighting and reflection budgets"
+    },
+    {
+      "pass": true,
+      "name": "Every old park canopy is replaced by willows or the central blossom tree"
+    },
+    {
+      "pass": true,
+      "name": "Grove includes cyan, pink, violet and mixed chrome reference forms"
+    },
+    {
+      "pass": true,
+      "name": "Central blossom tree is substantially taller than the surrounding willows"
+    },
+    {
+      "pass": true,
+      "name": "Dense paving network uses the Data Plaza palette in rendered materials"
+    },
+    {
+      "pass": true,
+      "name": "Market vendor geometry stays outside the park",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Ponds and coping do not intersect existing towers",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Central tree roots remain on the dry island outside both ponds"
+    },
+    {
+      "pass": true,
+      "name": "Stream overlaps both water surfaces through open coping"
+    },
+    {
+      "pass": true,
+      "name": "Existing transit, market and Data Mall remain present"
+    },
+    {
+      "pass": true,
+      "name": "Garden guide view stays on the balcony at eye height"
+    },
+    {
+      "pass": true,
+      "name": "Existing right-hand balcony guide remains usable"
+    },
+    {
+      "pass": true,
+      "name": "Night selection updates park lighting"
+    },
+    {
+      "pass": true,
+      "name": "Rain changes paving roughness and enables shared wet reflections",
+      "evidence": {
+        "dry": {
+          "paving": 0.84,
+          "planting": "526d49",
+          "waterOffset": [
+            0.04719360000000002,
+            0.031462400000000015
+          ],
+          "petalMatrix": [
+            -0.049859415739774704,
+            -0.10552622377872467,
+            0.09303305298089981,
+            0,
+            -0.053725168108940125,
+            0.037776801735162735,
+            0.014056701213121414,
+            0,
+            -0.055808961391448975,
+            -0.047986920922994614,
+            -0.08434078842401505,
+            0,
+            -2.2527456283569336,
+            13.728494644165039,
+            -15.311667442321777,
+            1
+          ],
+          "wetReflection": false,
+          "light": 1.625
+        },
+        "wet": {
+          "paving": 0.29,
+          "planting": "526d49",
+          "waterOffset": [
+            0.050893200000000006,
+            0.0339288
+          ],
+          "petalMatrix": [
+            -0.06759925931692123,
+            -0.11223536729812622,
+            0.07148746401071548,
+            0,
+            -0.049643173813819885,
+            0.041447870433330536,
+            0.01813010312616825,
+            0,
+            -0.055808961391448975,
+            -0.025943201035261154,
+            -0.09350434690713882,
+            0,
+            -2.239227294921875,
+            13.3947114944458,
+            -15.366912841796875,
+            1
+          ],
+          "wetReflection": true,
+          "light": 1.625
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Planting islands follow independent season and snow settings"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes water and drifting petals"
+    },
+    {
+      "pass": true,
+      "name": "Water and petal animation resume when reduced motion is disabled"
+    },
+    {
+      "pass": true,
+      "name": "Garden guide remains usable without mobile overflow"
+    },
+    {
+      "pass": true,
+      "name": "Original plaza guide and transit remain operational"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "performance": {
+    "readyMs": 18910.9578,
+    "balcony": {
+      "medianMs": 16.700000000000728,
+      "p95Ms": 33.400000000001455,
+      "render": {
+        "frame": 5912,
+        "calls": 1256,
+        "triangles": 7328739,
+        "points": 888,
+        "lines": 13266
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import type { createCityDistantNeon } from './osCityDistantNeon';
-import { getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 
 interface Tower {x:number;z:number;width:number;depth:number;height:number;groundY:number;roofY:number;rotation:number;index:number;crowns?:boolean}
 
@@ -133,8 +133,8 @@ export function createOsCitySkylineDetail(atmosphere:ReturnType<typeof createCit
     if(snowBatches.length){const g=mergeGeometries(snowBatches,false)!;snowBatches.forEach(item=>item.dispose());snowGroup.add(new THREE.Mesh(g,snow));}
   }
   const snapshot=()=>({label,forms:{...forms},landmarkCount:Object.values(forms).reduce((a,b)=>a+b,0),boardCount,facadeCircuitCount,maxCrownHeight,staticDrawCalls:batches.size,staticGeometry:true,staticTextures:true,additionalRealtimeLights:0,displayDesigns:titles,snowCaps:snowBatches.length});
-  return {group,decorate,finish,snapshot,displayMaterial:display,setWeather:(mode:OsCityWeather,time:CityTimeOfDay)=>{
-    snowGroup.visible=mode==='snow';const glow=getCityWeatherPreset(mode,time).windowGlow;
+  return {group,decorate,finish,snapshot,displayMaterial:display,setWeather:(mode:OsCityWeather,time:CityTimeOfDay,season:CitySeason='summer')=>{
+    snowGroup.visible=mode==='snow';const glow=getCityWeatherPreset(mode,time,season).windowGlow;
     metal.emissiveIntensity=.48*glow;silver.emissiveIntensity=.36*glow;core.emissiveIntensity=.68*glow;
   }};
 }

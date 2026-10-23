@@ -1,0 +1,126 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Full apartment loads with integrated garden"
+    },
+    {
+      "pass": true,
+      "name": "All park geometry has finite vertices",
+      "evidence": {
+        "vertices": 637134,
+        "invalid": 0,
+        "triangles": 212380,
+        "meshes": 14,
+        "lights": 1,
+        "reflectors": 1,
+        "worldY": -38,
+        "pondTarget": 512
+      }
+    },
+    {
+      "pass": true,
+      "name": "Garden rests on the existing street elevation"
+    },
+    {
+      "pass": true,
+      "name": "Park stays within bounded geometry, lighting and reflection budgets"
+    },
+    {
+      "pass": true,
+      "name": "Market vendor geometry stays outside the park",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Ponds and coping do not intersect existing towers",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Stream overlaps both water surfaces through open coping"
+    },
+    {
+      "pass": true,
+      "name": "Existing transit, market and Data Mall remain present"
+    },
+    {
+      "pass": true,
+      "name": "Garden guide view stays on the balcony at eye height"
+    },
+    {
+      "pass": true,
+      "name": "Existing right-hand balcony guide remains usable"
+    },
+    {
+      "pass": true,
+      "name": "Night selection updates park lighting"
+    },
+    {
+      "pass": true,
+      "name": "Rain changes paving roughness and enables shared wet reflections",
+      "evidence": {
+        "dry": {
+          "paving": 0.84,
+          "leaves": "326958",
+          "waterOffset": [
+            0.04629840000000012,
+            0.030865600000000083
+          ],
+          "wetReflection": false,
+          "light": 1.625
+        },
+        "wet": {
+          "paving": 0.29,
+          "leaves": "326958",
+          "waterOffset": [
+            0.049498200000000145,
+            0.0329988000000001
+          ],
+          "wetReflection": true,
+          "light": 1.625
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Leaves and planting follow independent season and snow settings"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes water normal animation"
+    },
+    {
+      "pass": true,
+      "name": "Water animation resumes when reduced motion is disabled"
+    },
+    {
+      "pass": true,
+      "name": "Garden guide remains usable without mobile overflow"
+    },
+    {
+      "pass": true,
+      "name": "Original plaza guide and transit remain operational"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "performance": {
+    "readyMs": 18653.550799999997,
+    "balcony": {
+      "medianMs": 16.700000000000728,
+      "p95Ms": 33.39999999999782,
+      "render": {
+        "frame": 5960,
+        "calls": 1204,
+        "triangles": 5136739,
+        "points": 888,
+        "lines": 13266
+      }
+    }
+  }
+}

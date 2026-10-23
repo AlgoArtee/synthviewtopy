@@ -2599,6 +2599,46 @@ export class WorldStreamingManager {
     return Boolean(pkg?.runtimeBatches.some((record) => record.rebuildRequired));
   }
 
+  /** Seasonal recoloring updates GPU colors without rebuilding geometry or reloading packages. */
+  refreshSeasonalColors(materials: ReadonlySet<THREE.Material>) {
+    const color = new THREE.Color(), instanceColor = new THREE.Color();
+    this.packages.forEach(pkg => {
+      pkg.runtimeBatches.forEach(record => {
+        if (!record.entries.some(({ source }) => materials.has(source.material as THREE.Material)
+          || source.userData.academicTreeSeasonColors)) return;
+        const material = record.batch.material as THREE.MeshStandardMaterial;
+        if (!material.color) return;
+        material.color.set(0xffffff);
+        let offset = 0;
+        let colors = record.batch.geometry.getAttribute('color');
+        if (record.kind === 'merged' && !colors) {
+          colors = new THREE.BufferAttribute(new Float32Array(record.batch.geometry.getAttribute('position').count * 3), 3);
+          record.batch.geometry.setAttribute('color', colors);
+        }
+        record.entries.forEach(({ source, instanceId, sourceInstanceId }) => {
+          const sourceMaterial = source.material as THREE.MeshStandardMaterial;
+          color.copy(sourceMaterial.color ?? instanceColor.set(0xffffff));
+          if (source instanceof THREE.InstancedMesh && sourceInstanceId !== undefined && source.instanceColor) {
+            source.getColorAt(sourceInstanceId, instanceColor); color.multiply(instanceColor);
+          }
+          if (record.batch instanceof THREE.InstancedMesh || record.batch instanceof THREE.BatchedMesh) {
+            record.batch.setColorAt(instanceId, color);
+          } else if (record.kind === 'merged') {
+            const count = source.geometry.getAttribute('position').count;
+            const authored = sourceMaterial.vertexColors ? source.geometry.getAttribute('color') : undefined;
+            for (let i = 0; i < count; i++) {
+              colors.setXYZ(offset + i, color.r * (authored?.getX(i) ?? 1), color.g * (authored?.getY(i) ?? 1), color.b * (authored?.getZ(i) ?? 1));
+            }
+            offset += count;
+          }
+        });
+        if (record.kind === 'merged') { colors.needsUpdate = true; material.vertexColors = true; }
+        if (record.batch instanceof THREE.InstancedMesh && record.batch.instanceColor) record.batch.instanceColor.needsUpdate = true;
+        material.needsUpdate = true;
+      });
+    });
+  }
+
   /** Rebuild the one-mesh road schematics after an authored road refresh. */
   refreshDistrictRoadProxies(id: string) {
     const pkg = this.packages.get(id);

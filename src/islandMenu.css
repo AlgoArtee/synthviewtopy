@@ -125,6 +125,12 @@
 #island-menu .top-actions button { min-height: 40px; height: auto; justify-content: flex-start; padding: 11px 10px; font-size: 10px; }
 #island-menu :is(.action-label, .primary-action span:first-child, .production-action span:first-child) { display: inline; }
 #island-menu .top-actions .primary-action { grid-column: 1 / -1; justify-content: space-between; }
+#island-menu .project-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+#island-menu .project-controls #reload-current-build { grid-column: 1 / -1; }
+#island-menu .project-controls p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+#island-menu .project-controls #project-save-status { color: var(--ink); }
+#island-menu .project-controls #project-save-status[data-state='error'] { color: #ff9696; }
+#island-menu .project-controls button:disabled { opacity: .5; cursor: not-allowed; }
 #island-menu .walk-readout-content { display: flex; flex-wrap: wrap; padding: 0; gap: 14px; }
 #island-menu .walk-readout-content > :is(.walk-scale, strong, span:last-of-type) { width: 100%; }
 #island-menu .walk-scale { justify-content: start; border: 0; padding: 0; }

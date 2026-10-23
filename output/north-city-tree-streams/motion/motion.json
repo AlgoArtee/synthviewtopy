@@ -1,0 +1,19 @@
+{
+  "errors": [],
+  "ready": true,
+  "streams": {
+    "paths": 907,
+    "trees": 17,
+    "parts": {
+      "root": 119,
+      "trunk": 68,
+      "branch": 112,
+      "hanging strand": 560,
+      "canopy": 48
+    },
+    "particles": 6150,
+    "drawCalls": 1,
+    "animationTime": 7.48300000000001,
+    "direction": "roots inward, trunks upward, branches outward, willow strands downward"
+  }
+}

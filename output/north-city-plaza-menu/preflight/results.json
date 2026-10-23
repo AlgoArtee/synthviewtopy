@@ -1,0 +1,235 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "All fourteen supplied reference textures load"
+    },
+    {
+      "passed": true,
+      "name": "Solo renders jellyfish",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders phoenix",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders bremen",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders lorelei",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders rain",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders clouds",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders cold",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders storm",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders heat",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders snow",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders sunrise",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders noon",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders sunset",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Solo renders midnight",
+      "evidence": {
+        "calls": 4
+      }
+    },
+    {
+      "passed": true,
+      "name": "Two independently faded designs mix together",
+      "evidence": [
+        {
+          "id": "jellyfish",
+          "opacity": 0.59336610396393
+        },
+        {
+          "id": "phoenix",
+          "opacity": 0.5020790110464023
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Looking from another angle does not billboard or reshape the hologram"
+    },
+    {
+      "passed": true,
+      "name": "Pause freezes scan lines, waves and particles"
+    },
+    {
+      "passed": true,
+      "name": "Reduced motion freezes ornamental animation"
+    },
+    {
+      "passed": true,
+      "name": "Resume advances smoothly from the paused phase"
+    },
+    {
+      "passed": true,
+      "name": "New instance restores the entire saved mix"
+    },
+    {
+      "passed": true,
+      "name": "Invalid input is ignored and numeric limits are clamped"
+    },
+    {
+      "passed": true,
+      "name": "All off removes artwork, beams and particles after fading"
+    },
+    {
+      "passed": true,
+      "name": "Master brightness zero switches off the whole projector"
+    },
+    {
+      "passed": true,
+      "name": "No browser or shader compilation errors"
+    }
+  ],
+  "errors": [],
+  "initial": {
+    "settings": {
+      "brightness": 85,
+      "size": 100,
+      "animated": true,
+      "levels": {
+        "jellyfish": 85,
+        "phoenix": 0,
+        "bremen": 0,
+        "lorelei": 0,
+        "rain": 0,
+        "clouds": 0,
+        "cold": 0,
+        "storm": 0,
+        "heat": 0,
+        "snow": 0,
+        "sunrise": 0,
+        "noon": 0,
+        "sunset": 0,
+        "midnight": 0
+      }
+    },
+    "saved": true,
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "worldOrigin": [
+      0,
+      0,
+      0
+    ],
+    "orientation": "chip-anchored world plane, tilted 0.40 radians toward the balcony",
+    "animationTime": 0,
+    "hoverOffset": [
+      0,
+      0,
+      0
+    ],
+    "appearance": "translucent fill with crisp luminous contours, rising scan pulses and gentle hover",
+    "active": [
+      {
+        "id": "jellyfish",
+        "opacity": 0.85
+      }
+    ],
+    "seasonalProjection": {
+      "active": false,
+      "kind": "giant robot pumpkin",
+      "width": 23,
+      "height": 30,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "animationTime": 0
+    },
+    "assets": {
+      "jellyfish": "ready",
+      "phoenix": "ready",
+      "bremen": "ready",
+      "lorelei": "ready",
+      "rain": "ready",
+      "clouds": "ready",
+      "cold": "ready",
+      "storm": "ready",
+      "heat": "ready",
+      "snow": "ready",
+      "sunrise": "ready",
+      "noon": "ready",
+      "sunset": "ready",
+      "midnight": "ready"
+    },
+    "emitterVisible": true,
+    "disposed": false
+  }
+}

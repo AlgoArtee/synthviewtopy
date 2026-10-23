@@ -1,4 +1,4 @@
-import { getCityWeatherPreset, type CityTimeOfDay } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay } from './osCityWeather';
 import { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -116,7 +116,7 @@ export function createOsCityLife() {
   const scaleReport={...CITY_SCALE,personSceneHeights:[Math.min(...heights),Math.max(...heights)],meanPersonScale:people.reduce((n,p)=>n+p.height,0)/people.length,reductionFraction:1-(people.reduce((n,p)=>n+p.height,0)/people.length)/CITY_SCALE.previousMeanScale,headLengthsReduced:(1-(people.reduce((n,p)=>n+p.height,0)/people.length)/CITY_SCALE.previousMeanScale)*7.5};
   group.traverse(object=>{const material=(object as THREE.Mesh).material;if(material)(Array.isArray(material)?material:[material]).forEach(mat=>{if(mat instanceof THREE.MeshBasicMaterial)neonAtmosphere.register(mat,'neon',object.name);else if(mat instanceof THREE.MeshStandardMaterial)neonAtmosphere.register(mat,'surface',object.name);});});
   const snapshot={scale:scaleReport,carCount,pedestrianCount:people.length,hologramCount:2,steamVentCount:vents.length,time:0,timeOfDay:'day' as CityTimeOfDay,lighting:neonAtmosphere.snapshot(),carZ:[] as number[],pedestrianX:[] as number[],steamSample:[] as number[],hologramYaw:[] as number[],holograms:ghosts.snapshot};group.userData.animation=snapshot;
-  function setWeather(mode:OsCityWeather,timeOfDay:CityTimeOfDay='day'){weather=mode;const p=getCityWeatherPreset(mode,timeOfDay),raining=p.wetness>.2;headReflections.visible=tailReflections.visible=raining;underglow.visible=neonPools.visible=raining;steamMat.uniforms.uDensity.value=raining?.34:mode==='snow'?.32:.21;neonAtmosphere.setWeather(mode,timeOfDay);snapshot.timeOfDay=timeOfDay;snapshot.lighting=neonAtmosphere.snapshot();}
+  function setWeather(mode:OsCityWeather,timeOfDay:CityTimeOfDay='day',season:CitySeason='summer'){weather=mode;const p=getCityWeatherPreset(mode,timeOfDay,season),raining=p.wetness>.2;headReflections.visible=tailReflections.visible=raining;underglow.visible=neonPools.visible=raining;steamMat.uniforms.uDensity.value=raining?.34:mode==='snow'?.32:.21;neonAtmosphere.setWeather(mode,timeOfDay,season);snapshot.timeOfDay=timeOfDay;snapshot.lighting=neonAtmosphere.snapshot();}
   let lastTime=-1;
   const personBase=new THREE.Matrix4(), personCombined=new THREE.Matrix4(), reflectionMatrix=new THREE.Matrix4(), hiddenMatrix=new THREE.Matrix4().makeScale(0,0,0).setPosition(-3,-30,-60), reflectionScale=new THREE.Vector3();
   function update(elapsed:number){

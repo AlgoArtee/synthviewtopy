@@ -1,0 +1,817 @@
+{
+  "pillows": [
+    {
+      "name": "Bed pillow · east wall north · filled cotton body",
+      "materials": [
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [],
+      "metadata": {
+        "kind": "wall-compressed down/feather cotton pillow",
+        "width": 1.64,
+        "height": 1.13,
+        "sideLoft": 0.5446395874023438,
+        "rearContactVertices": 16937,
+        "baseContactVertices": 2361,
+        "wallGap": 0.004,
+        "underlyingLayer": "fitted sheet",
+        "pattern": 0,
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5446395874023438,
+        1.1554087400436401,
+        1.7041549682617188
+      ],
+      "min": [
+        -1.7986395359039307,
+        0.6478724479675293,
+        -9.266061782836914
+      ],
+      "max": [
+        -1.253999948501587,
+        1.8032811880111694,
+        -7.561906814575195
+      ],
+      "volume": 0.6478616528706849,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 1.5935439252486232,
+      "baseContactArea": 0.47516402485818904,
+      "support": {
+        "layer": "sheet",
+        "samples": 39042,
+        "misses": 0,
+        "minClearance": 0.0016099353104346292,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · east wall upper · filled cotton body",
+      "materials": [
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [],
+      "metadata": {
+        "kind": "wall-compressed down/feather cotton pillow",
+        "width": 1.56,
+        "height": 1.24,
+        "sideLoft": 0.5620170831680298,
+        "rearContactVertices": 16831,
+        "baseContactVertices": 2430,
+        "wallGap": 0.004,
+        "underlyingLayer": "fitted sheet",
+        "pattern": 1,
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5620170831680298,
+        1.2654923796653748,
+        1.6525917053222656
+      ],
+      "min": [
+        -1.8160170316696167,
+        0.6478920578956604,
+        -7.174434185028076
+      ],
+      "max": [
+        -1.253999948501587,
+        1.9133844375610352,
+        -5.5218424797058105
+      ],
+      "volume": 0.713599476506818,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 1.6516051860278194,
+      "baseContactArea": 0.49576483523347925,
+      "support": {
+        "layer": "sheet",
+        "samples": 39042,
+        "misses": 0,
+        "minClearance": 0.0018842131383970395,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · east wall lower · filled cotton body",
+      "materials": [
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [],
+      "metadata": {
+        "kind": "wall-compressed down/feather cotton pillow",
+        "width": 1.62,
+        "height": 1.09,
+        "sideLoft": 0.5721527338027954,
+        "rearContactVertices": 16441,
+        "baseContactVertices": 2494,
+        "wallGap": 0.004,
+        "underlyingLayer": "fitted sheet",
+        "pattern": 2,
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5721527338027954,
+        1.1145129799842834,
+        1.7007339000701904
+      ],
+      "min": [
+        -1.8261526823043823,
+        0.6480953097343445,
+        -5.17374324798584
+      ],
+      "max": [
+        -1.253999948501587,
+        1.762608289718628,
+        -3.4730093479156494
+      ],
+      "volume": 0.629400573315989,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 1.451068849036896,
+      "baseContactArea": 0.5193318351995678,
+      "support": {
+        "layer": "sheet",
+        "samples": 39042,
+        "misses": 0,
+        "minClearance": 0.001812204142568441,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · east wall south · filled cotton body",
+      "materials": [
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [],
+      "metadata": {
+        "kind": "wall-compressed down/feather cotton pillow",
+        "width": 1.58,
+        "height": 1.16,
+        "sideLoft": 0.612669825553894,
+        "rearContactVertices": 16285,
+        "baseContactVertices": 2501,
+        "wallGap": 0.004,
+        "underlyingLayer": "fitted sheet",
+        "pattern": 3,
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.612669825553894,
+        1.1848092675209045,
+        1.657177448272705
+      ],
+      "min": [
+        -1.866669774055481,
+        0.6479386687278748,
+        -3.0461554527282715
+      ],
+      "max": [
+        -1.253999948501587,
+        1.8327479362487793,
+        -1.3889780044555664
+      ],
+      "volume": 0.6769019618029155,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 1.4861405974332886,
+      "baseContactArea": 0.5528937835623028,
+      "support": {
+        "layer": "sheet",
+        "samples": 39042,
+        "misses": 0,
+        "minClearance": 0.0018035655624510927,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · relaxed west · filled cotton body",
+      "materials": [
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [],
+      "metadata": {
+        "kind": "compressed down/feather cotton pillow",
+        "width": 1.37,
+        "depth": 1.02,
+        "loft": 0.365,
+        "underlyingLayer": "continuous compressed duvet",
+        "pattern": 4,
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        1.4799365997314453,
+        0.3782343864440918,
+        1.1983041763305664
+      ],
+      "min": [
+        -8.499968528747559,
+        0.7272846698760986,
+        -9.409152030944824
+      ],
+      "max": [
+        -7.020031929016113,
+        1.1055190563201904,
+        -8.210847854614258
+      ],
+      "volume": 0.3571965908802759,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 1.4152341439250913,
+      "support": {
+        "layer": "duvet",
+        "samples": 11122,
+        "misses": 0,
+        "minClearance": 0.0020000023781623355,
+        "minBlanketThickness": 0.07837083621982066
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · relaxed east · filled cotton body",
+      "materials": [
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [],
+      "metadata": {
+        "kind": "compressed down/feather cotton pillow",
+        "width": 1.42,
+        "depth": 1.04,
+        "loft": 0.38,
+        "underlyingLayer": "continuous compressed duvet",
+        "pattern": 5,
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        1.5367770195007324,
+        0.39811474084854126,
+        1.2358064651489258
+      ],
+      "min": [
+        -3.9883885383605957,
+        0.7265134453773499,
+        -9.427903175354004
+      ],
+      "max": [
+        -2.4516115188598633,
+        1.1246281862258911,
+        -8.192096710205078
+      ],
+      "volume": 0.3929078682661592,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 1.4886590275132818,
+      "support": {
+        "layer": "duvet",
+        "samples": 11122,
+        "misses": 0,
+        "minClearance": 0.0019999834897773683,
+        "minBlanketThickness": 0.0777098450189625
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 1 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 1",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.86,
+        "height": 0.75,
+        "pattern": 6,
+        "betweenLargePillows": false,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.556118369102478,
+        0.7499740123748779,
+        0.8639316558837891
+      ],
+      "min": [
+        -2.309027671813965,
+        0.6479467153549194,
+        -8.842000007629395
+      ],
+      "max": [
+        -1.7529093027114868,
+        1.3979207277297974,
+        -7.9780683517456055
+      ],
+      "volume": 0.18844624501395157,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.1761496901180245,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0017055127151209826,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 2 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 2",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.8,
+        "height": 0.69,
+        "pattern": 7,
+        "betweenLargePillows": true,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5541737079620361,
+        0.6899741291999817,
+        0.8040294647216797
+      ],
+      "min": [
+        -2.1439197063446045,
+        0.6480199694633484,
+        -7.772029399871826
+      ],
+      "max": [
+        -1.5897459983825684,
+        1.33799409866333,
+        -6.9679999351501465
+      ],
+      "volume": 0.16173242462260548,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.16297984458733933,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0019799107224705015,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 3 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 3",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.86,
+        "height": 0.75,
+        "pattern": 8,
+        "betweenLargePillows": false,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.536188006401062,
+        0.7499740123748779,
+        0.8639316558837891
+      ],
+      "min": [
+        -2.3049144744873047,
+        0.6480517387390137,
+        -6.802000045776367
+      ],
+      "max": [
+        -1.7687264680862427,
+        1.3980257511138916,
+        -5.938068389892578
+      ],
+      "volume": 0.18443434950572618,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.17632783606237143,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0018592283858491765,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 4 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 4",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.8,
+        "height": 0.69,
+        "pattern": 9,
+        "betweenLargePillows": true,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5519090890884399,
+        0.6899741291999817,
+        0.8040294647216797
+      ],
+      "min": [
+        -2.141265392303467,
+        0.6480959057807922,
+        -5.727029323577881
+      ],
+      "max": [
+        -1.5893563032150269,
+        1.338070034980774,
+        -4.922999858856201
+      ],
+      "volume": 0.16174723020679876,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.16331990091802515,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0018163043793197886,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 5 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 5",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.86,
+        "height": 0.75,
+        "pattern": 10,
+        "betweenLargePillows": false,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5434895753860474,
+        0.7499741315841675,
+        0.86393141746521
+      ],
+      "min": [
+        -2.3068394660949707,
+        0.6479251384735107,
+        -4.751999855041504
+      ],
+      "max": [
+        -1.7633498907089233,
+        1.3978992700576782,
+        -3.888068437576294
+      ],
+      "volume": 0.185229618279765,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.17670556308819985,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0017547232145590508,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 6 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 6",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.8,
+        "height": 0.69,
+        "pattern": 11,
+        "betweenLargePillows": true,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5614712238311768,
+        0.6899741291999817,
+        0.8040292263031006
+      ],
+      "min": [
+        -2.151594400405884,
+        0.6480386853218079,
+        -3.662029266357422
+      ],
+      "max": [
+        -1.590123176574707,
+        1.3380128145217896,
+        -2.8580000400543213
+      ],
+      "volume": 0.1619948174507607,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.16365504616551824,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0017836714290202504,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    },
+    {
+      "name": "Bed pillow · cat cushion 7 · filled cotton body",
+      "materials": [
+        {
+          "map": "Cotton print · blue-magenta abstract cat 7",
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        },
+        {
+          "map": null,
+          "roughness": 1,
+          "emissive": "000000",
+          "transparent": false
+        }
+      ],
+      "groups": [
+        {
+          "start": 0,
+          "count": 24576,
+          "materialIndex": 0
+        },
+        {
+          "start": 24576,
+          "count": 30720,
+          "materialIndex": 1
+        }
+      ],
+      "metadata": {
+        "kind": "puffy cotton cat cushion",
+        "decorative": true,
+        "width": 0.86,
+        "height": 0.75,
+        "pattern": 12,
+        "betweenLargePillows": false,
+        "underlyingLayer": "fitted sheet",
+        "print": "Original blue/magenta abstract cat line art; matte textile ink on front only",
+        "microstructure": "Existing scanned cotton weave with independent short seam-local puckering; 1024px tangent normal detail"
+      },
+      "size": [
+        0.5328713655471802,
+        0.7499740719795227,
+        0.86393141746521
+      ],
+      "min": [
+        -2.305859088897705,
+        0.6482046246528625,
+        -2.671999931335449
+      ],
+      "max": [
+        -1.772987723350525,
+        1.3981786966323853,
+        -1.8080685138702393
+      ],
+      "volume": 0.1805597330332191,
+      "nonManifoldEdges": 0,
+      "rearContactArea": 0,
+      "baseContactArea": 0.17695411639377367,
+      "support": {
+        "layer": "sheet",
+        "samples": 9218,
+        "misses": 0,
+        "minClearance": 0.0019872196140955367,
+        "minBlanketThickness": null
+      },
+      "duvetVerticesInside": 0,
+      "cameraInside": []
+    }
+  ],
+  "contacts": [],
+  "duvet": {
+    "width": 9.1,
+    "depth": 10.3,
+    "unfoldedSize": [
+      9.1,
+      10.3
+    ],
+    "closedShell": true,
+    "nominalLoft": 0.255,
+    "fill": "down",
+    "color": "white",
+    "gatheredSide": "west / TV",
+    "offCentre": true,
+    "openFootDrape": true,
+    "wallFittedSeams": [
+      "west",
+      "south return"
+    ],
+    "stopsAtPillowFronts": false,
+    "stopsAtEastCushionFronts": true,
+    "underPillows": true,
+    "underWindowPillows": 2,
+    "windowPillowCompressedLoft": 0.076,
+    "headInset": 0.025,
+    "sideInset": 0.48,
+    "televisionClear": true,
+    "foldedBackHeadEdge": "partial irregular corner",
+    "surfaceWidth": 9.162100802009943,
+    "surfaceDepth": 10.156377440317932
+  }
+}

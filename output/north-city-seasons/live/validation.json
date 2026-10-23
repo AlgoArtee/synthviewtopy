@@ -1,0 +1,988 @@
+{
+  "checks": [
+    "Season selector visible above time/weather",
+    "Season preserves selected weather/time",
+    "Actual summer lights are brighter than winter",
+    "Actual winter sun is lower",
+    "All 160 combinations propagate to both city outlooks",
+    "Selection order independent: season, time, weather",
+    "Selection order independent: season, weather, time",
+    "Selection order independent: time, season, weather",
+    "Selection order independent: time, weather, season",
+    "Selection order independent: weather, season, time",
+    "Selection order independent: weather, time, season",
+    "Reload restores all choices, including winter rain",
+    "Selector restores saved season",
+    "Invalid saved season falls back while valid time/weather survive",
+    "Mobile controls work when storage is blocked",
+    "After rain preserves spring and produces no active rain or autumn leaves",
+    "Mobile season selector fits viewport",
+    "Hide controls also hides the season selector",
+    "Show controls restores the season selector",
+    "No browser errors"
+  ],
+  "errors": [],
+  "combinations": [
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "night",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "morning",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "day",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "spring",
+      "time": "evening",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "night",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "morning",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "day",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "summer",
+      "time": "evening",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "night",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "morning",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "day",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "autumn",
+      "time": "evening",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "night",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "morning",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "day",
+      "weather": "academic-foggy-night",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "clear",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "cloudy",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "rain",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "storm",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "snow",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "fog",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "academic-autumn",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "academic-overcast",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "academic-rainy-dusk",
+      "issues": []
+    },
+    {
+      "season": "winter",
+      "time": "evening",
+      "weather": "academic-foggy-night",
+      "issues": []
+    }
+  ],
+  "pass": true
+}

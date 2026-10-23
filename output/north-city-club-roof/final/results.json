@@ -1,0 +1,950 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Optional crowd includes six terrace dancers, three relaxed guests and six rooftop dancers"
+    },
+    {
+      "pass": true,
+      "name": "Terrace lights are brighter and three roof lamps light the new dance floor"
+    },
+    {
+      "pass": true,
+      "name": "Sign, stairs, terrace rims and roof remain exactly color-matched while cycling",
+      "evidence": [
+        {
+          "sign": "#f3009c",
+          "stairs": "#f3009c",
+          "rim": "#f3009c",
+          "roof": "#f3009c"
+        },
+        {
+          "sign": "#f3008d",
+          "stairs": "#f3008d",
+          "rim": "#f3008d",
+          "roof": "#f3008d"
+        },
+        {
+          "sign": "#f3007b",
+          "stairs": "#f3007b",
+          "rim": "#f3007b",
+          "roof": "#f3007b"
+        },
+        {
+          "sign": "#f30066",
+          "stairs": "#f30066",
+          "rim": "#f30066",
+          "roof": "#f30066"
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Every stair guest and rooftop dancer stands on actual rendered deck geometry",
+      "evidence": 0.012000160217285227
+    },
+    {
+      "pass": true,
+      "name": "Five seconds of dance now advances less than three beats instead of the former eight",
+      "evidence": 2.800000000000002
+    },
+    {
+      "pass": true,
+      "name": "Relaxed guests keep low arms and quiet standing movement",
+      "evidence": {
+        "people": [
+          {
+            "id": 0,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              4.212,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              4.212,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              8.412,
+              9.75
+            ],
+            "height": 1.75,
+            "heading": 0.22
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              8.412,
+              9.94
+            ],
+            "height": 1.785,
+            "heading": -0.18
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              12.612,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              12.612,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 6,
+            "level": 0,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              4.212,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": 0.45
+          },
+          {
+            "id": 7,
+            "level": 1,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              8.412,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": 0.10000000000000003
+          },
+          {
+            "id": 8,
+            "level": 2,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              12.612,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": -0.24999999999999994
+          },
+          {
+            "id": 9,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -6,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.68,
+            "heading": -0.28
+          },
+          {
+            "id": 10,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -2,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.7149999999999999,
+            "heading": 0
+          },
+          {
+            "id": 11,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              2,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.75,
+            "heading": 0.28
+          },
+          {
+            "id": 12,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -6,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.68,
+            "heading": -0.28
+          },
+          {
+            "id": 13,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -2,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.7149999999999999,
+            "heading": 0
+          },
+          {
+            "id": 14,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              2,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.75,
+            "heading": 0.28
+          }
+        ],
+        "feetFixed": true,
+        "maxFootGap": 0.012000160217285227,
+        "minRoofMargin": 0.6959693282842636,
+        "minEquipmentMargin": 1.8954555499391303,
+        "minTerraceMargin": 0.12329135861284257,
+        "minTurnMargin": 0.08286223821342009,
+        "minPeopleGap": 0.10232913486809192,
+        "maxRelaxedWrist": 0.9644600753784172,
+        "maxRelaxedTorsoShift": 0.037247647350367785,
+        "fiveSecondPhase": 2.800000000000002,
+        "missingRoofGuards": 0,
+        "neonVertices": 4248,
+        "materialColors": [
+          "f30031"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "All thirty-second poses clear roof equipment, deck edges, guards, stair routes and each other",
+      "evidence": {
+        "people": [
+          {
+            "id": 0,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              4.212,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              4.212,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              8.412,
+              9.75
+            ],
+            "height": 1.75,
+            "heading": 0.22
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              8.412,
+              9.94
+            ],
+            "height": 1.785,
+            "heading": -0.18
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              12.612,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              12.612,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 6,
+            "level": 0,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              4.212,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": 0.45
+          },
+          {
+            "id": 7,
+            "level": 1,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              8.412,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": 0.10000000000000003
+          },
+          {
+            "id": 8,
+            "level": 2,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              12.612,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": -0.24999999999999994
+          },
+          {
+            "id": 9,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -6,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.68,
+            "heading": -0.28
+          },
+          {
+            "id": 10,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -2,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.7149999999999999,
+            "heading": 0
+          },
+          {
+            "id": 11,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              2,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.75,
+            "heading": 0.28
+          },
+          {
+            "id": 12,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -6,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.68,
+            "heading": -0.28
+          },
+          {
+            "id": 13,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -2,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.7149999999999999,
+            "heading": 0
+          },
+          {
+            "id": 14,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              2,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.75,
+            "heading": 0.28
+          }
+        ],
+        "feetFixed": true,
+        "maxFootGap": 0.012000160217285227,
+        "minRoofMargin": 0.6959693282842636,
+        "minEquipmentMargin": 1.8954555499391303,
+        "minTerraceMargin": 0.12329135861284257,
+        "minTurnMargin": 0.08286223821342009,
+        "minPeopleGap": 0.10232913486809192,
+        "maxRelaxedWrist": 0.9644600753784172,
+        "maxRelaxedTorsoShift": 0.037247647350367785,
+        "fiveSecondPhase": 2.800000000000002,
+        "missingRoofGuards": 0,
+        "neonVertices": 4248,
+        "materialColors": [
+          "f30031"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Roof has four real perimeter guards and an extensive neon network matching every club neon material",
+      "evidence": {
+        "people": [
+          {
+            "id": 0,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              4.212,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              4.212,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              8.412,
+              9.75
+            ],
+            "height": 1.75,
+            "heading": 0.22
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              8.412,
+              9.94
+            ],
+            "height": 1.785,
+            "heading": -0.18
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.15,
+              12.612,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.35,
+              12.612,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 6,
+            "level": 0,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              4.212,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": 0.45
+          },
+          {
+            "id": 7,
+            "level": 1,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              8.412,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": 0.10000000000000003
+          },
+          {
+            "id": 8,
+            "level": 2,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              12.612,
+              8.8
+            ],
+            "height": 1.72,
+            "heading": -0.24999999999999994
+          },
+          {
+            "id": 9,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -6,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.68,
+            "heading": -0.28
+          },
+          {
+            "id": 10,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -2,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.7149999999999999,
+            "heading": 0
+          },
+          {
+            "id": 11,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              2,
+              15.732000000000001,
+              1.7
+            ],
+            "height": 1.75,
+            "heading": 0.28
+          },
+          {
+            "id": 12,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -6,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.68,
+            "heading": -0.28
+          },
+          {
+            "id": 13,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              -2,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.7149999999999999,
+            "heading": 0
+          },
+          {
+            "id": 14,
+            "level": 3,
+            "area": "roof",
+            "activity": "dancing",
+            "position": [
+              2,
+              15.732000000000001,
+              4.35
+            ],
+            "height": 1.75,
+            "heading": 0.28
+          }
+        ],
+        "feetFixed": true,
+        "maxFootGap": 0.012000160217285227,
+        "minRoofMargin": 0.6959693282842636,
+        "minEquipmentMargin": 1.8954555499391303,
+        "minTerraceMargin": 0.12329135861284257,
+        "minTurnMargin": 0.08286223821342009,
+        "minPeopleGap": 0.10232913486809192,
+        "maxRelaxedWrist": 0.9644600753784172,
+        "maxRelaxedTorsoShift": 0.037247647350367785,
+        "fiveSecondPhase": 2.800000000000002,
+        "missingRoofGuards": 0,
+        "neonVertices": 4248,
+        "materialColors": [
+          "f30031"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Room guide opens the rooftop view from the existing balcony"
+    },
+    {
+      "pass": true,
+      "name": "Menu explains the expanded crowd"
+    },
+    {
+      "pass": true,
+      "name": "Expanded crowd menu has no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes matched neon and the whole crowd"
+    },
+    {
+      "pass": true,
+      "name": "Daytime hides the new crowd and extinguishes roof and terrace lighting"
+    },
+    {
+      "pass": true,
+      "name": "Evening restores the selected rooftop and terrace crowd"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "geometry": {
+    "people": [
+      {
+        "id": 0,
+        "level": 0,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.15,
+          4.212,
+          9.75
+        ],
+        "height": 1.69,
+        "heading": 0.22
+      },
+      {
+        "id": 1,
+        "level": 0,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          8.35,
+          4.212,
+          9.94
+        ],
+        "height": 1.7249999999999999,
+        "heading": -0.18
+      },
+      {
+        "id": 2,
+        "level": 1,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.15,
+          8.412,
+          9.75
+        ],
+        "height": 1.75,
+        "heading": 0.22
+      },
+      {
+        "id": 3,
+        "level": 1,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          8.35,
+          8.412,
+          9.94
+        ],
+        "height": 1.785,
+        "heading": -0.18
+      },
+      {
+        "id": 4,
+        "level": 2,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.15,
+          12.612,
+          9.75
+        ],
+        "height": 1.69,
+        "heading": 0.22
+      },
+      {
+        "id": 5,
+        "level": 2,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          8.35,
+          12.612,
+          9.94
+        ],
+        "height": 1.7249999999999999,
+        "heading": -0.18
+      },
+      {
+        "id": 6,
+        "level": 0,
+        "area": "terrace",
+        "activity": "relaxing",
+        "position": [
+          3.85,
+          4.212,
+          8.8
+        ],
+        "height": 1.72,
+        "heading": 0.45
+      },
+      {
+        "id": 7,
+        "level": 1,
+        "area": "terrace",
+        "activity": "relaxing",
+        "position": [
+          3.85,
+          8.412,
+          8.8
+        ],
+        "height": 1.72,
+        "heading": 0.10000000000000003
+      },
+      {
+        "id": 8,
+        "level": 2,
+        "area": "terrace",
+        "activity": "relaxing",
+        "position": [
+          3.85,
+          12.612,
+          8.8
+        ],
+        "height": 1.72,
+        "heading": -0.24999999999999994
+      },
+      {
+        "id": 9,
+        "level": 3,
+        "area": "roof",
+        "activity": "dancing",
+        "position": [
+          -6,
+          15.732000000000001,
+          1.7
+        ],
+        "height": 1.68,
+        "heading": -0.28
+      },
+      {
+        "id": 10,
+        "level": 3,
+        "area": "roof",
+        "activity": "dancing",
+        "position": [
+          -2,
+          15.732000000000001,
+          1.7
+        ],
+        "height": 1.7149999999999999,
+        "heading": 0
+      },
+      {
+        "id": 11,
+        "level": 3,
+        "area": "roof",
+        "activity": "dancing",
+        "position": [
+          2,
+          15.732000000000001,
+          1.7
+        ],
+        "height": 1.75,
+        "heading": 0.28
+      },
+      {
+        "id": 12,
+        "level": 3,
+        "area": "roof",
+        "activity": "dancing",
+        "position": [
+          -6,
+          15.732000000000001,
+          4.35
+        ],
+        "height": 1.68,
+        "heading": -0.28
+      },
+      {
+        "id": 13,
+        "level": 3,
+        "area": "roof",
+        "activity": "dancing",
+        "position": [
+          -2,
+          15.732000000000001,
+          4.35
+        ],
+        "height": 1.7149999999999999,
+        "heading": 0
+      },
+      {
+        "id": 14,
+        "level": 3,
+        "area": "roof",
+        "activity": "dancing",
+        "position": [
+          2,
+          15.732000000000001,
+          4.35
+        ],
+        "height": 1.75,
+        "heading": 0.28
+      }
+    ],
+    "feetFixed": true,
+    "maxFootGap": 0.012000160217285227,
+    "minRoofMargin": 0.6959693282842636,
+    "minEquipmentMargin": 1.8954555499391303,
+    "minTerraceMargin": 0.12329135861284257,
+    "minTurnMargin": 0.08286223821342009,
+    "minPeopleGap": 0.10232913486809192,
+    "maxRelaxedWrist": 0.9644600753784172,
+    "maxRelaxedTorsoShift": 0.037247647350367785,
+    "fiveSecondPhase": 2.800000000000002,
+    "missingRoofGuards": 0,
+    "neonVertices": 4248,
+    "materialColors": [
+      "f30031"
+    ]
+  }
+}

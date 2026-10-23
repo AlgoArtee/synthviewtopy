@@ -1,0 +1,505 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Eight existing Plaza residents sit; total population and park visitors are retained"
+    },
+    {
+      "pass": true,
+      "name": "Two residents sit on each surrounding chip with support confirmed against actual casing geometry",
+      "evidence": [
+        {
+          "id": 4,
+          "chip": "chip-18--19",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 7,
+          "chip": "chip-18--19",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 16,
+          "chip": "chip-49-12",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 24,
+          "chip": "chip-49-12",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 30,
+          "chip": "chip-50--22",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 36,
+          "chip": "chip-50--22",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 44,
+          "chip": "chip-18-12",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        },
+        {
+          "id": 50,
+          "chip": "chip-18-12",
+          "expectedY": -37.56,
+          "actualY": -37.5600004196167,
+          "error": 4.1961669694501325e-7
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Seated thighs touch the ledges; bodies, calves and shoes clear chip casing and projecting contacts",
+      "evidence": {
+        "seated": [
+          {
+            "id": 4,
+            "area": "plaza",
+            "position": [
+              18.36,
+              -14.018,
+              -24.15
+            ],
+            "height": 1.5480710332561285,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-18--19",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 7,
+            "area": "plaza",
+            "position": [
+              18.36,
+              -14.018,
+              -22.25
+            ],
+            "height": 1.5619518653396518,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-18--19",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 16,
+            "area": "plaza",
+            "position": [
+              58.205000000000005,
+              -14.018,
+              16.150000000000002
+            ],
+            "height": 1.5513953948486596,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-49-12",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 24,
+            "area": "plaza",
+            "position": [
+              58.205000000000005,
+              -14.018,
+              18.05
+            ],
+            "height": 1.6246010444033891,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-49-12",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 30,
+            "area": "plaza",
+            "position": [
+              60.35,
+              -14.018,
+              -28.05
+            ],
+            "height": 1.639191049458459,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-50--22",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 36,
+            "area": "plaza",
+            "position": [
+              60.35,
+              -14.018,
+              -26.150000000000002
+            ],
+            "height": 1.5546900181937964,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-50--22",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 44,
+            "area": "plaza",
+            "position": [
+              18.62,
+              -14.018,
+              16.150000000000002
+            ],
+            "height": 1.5355428196955472,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-18-12",
+              "surfaceY": -13.56
+            }
+          },
+          {
+            "id": 50,
+            "area": "plaza",
+            "position": [
+              18.62,
+              -14.018,
+              18.05
+            ],
+            "height": 1.745654489370063,
+            "heading": -1.5707963267948966,
+            "pose": "seated",
+            "seat": {
+              "chipId": "chip-18-12",
+              "surfaceY": -13.56
+            }
+          }
+        ],
+        "supports": [
+          {
+            "id": 4,
+            "chip": "chip-18--19",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 7,
+            "chip": "chip-18--19",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 16,
+            "chip": "chip-49-12",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 24,
+            "chip": "chip-49-12",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 30,
+            "chip": "chip-50--22",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 36,
+            "chip": "chip-50--22",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 44,
+            "chip": "chip-18-12",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          },
+          {
+            "id": 50,
+            "chip": "chip-18-12",
+            "expectedY": -37.56,
+            "actualY": -37.5600004196167,
+            "error": 4.1961669694501325e-7
+          }
+        ],
+        "maxSoleError": 4.254579550888593e-7,
+        "minCalfClearance": 0.34235315047204296,
+        "minChipClearance": 0.000050426870584985295,
+        "maxContactGap": 0.000050426870584985295,
+        "feetFixed": true,
+        "maxStep": 0.0005196229965833321,
+        "moving": true,
+        "freezes": true,
+        "clear": false,
+        "rain": true,
+        "batches": 7
+      }
+    },
+    {
+      "pass": true,
+      "name": "All seated feet remain planted on actual plaza paving"
+    },
+    {
+      "pass": true,
+      "name": "Seated residents retain slow independent movement and reduced-motion support in existing batches"
+    },
+    {
+      "pass": true,
+      "name": "Seated umbrella holder follows weather"
+    },
+    {
+      "pass": true,
+      "name": "All eight seated people animate in the native scene without sliding feet"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "population": {
+    "standing": 83,
+    "idle": 106,
+    "seated": 8,
+    "walkers": 48,
+    "park": 21
+  },
+  "geometry": {
+    "seated": [
+      {
+        "id": 4,
+        "area": "plaza",
+        "position": [
+          18.36,
+          -14.018,
+          -24.15
+        ],
+        "height": 1.5480710332561285,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-18--19",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 7,
+        "area": "plaza",
+        "position": [
+          18.36,
+          -14.018,
+          -22.25
+        ],
+        "height": 1.5619518653396518,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-18--19",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 16,
+        "area": "plaza",
+        "position": [
+          58.205000000000005,
+          -14.018,
+          16.150000000000002
+        ],
+        "height": 1.5513953948486596,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-49-12",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 24,
+        "area": "plaza",
+        "position": [
+          58.205000000000005,
+          -14.018,
+          18.05
+        ],
+        "height": 1.6246010444033891,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-49-12",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 30,
+        "area": "plaza",
+        "position": [
+          60.35,
+          -14.018,
+          -28.05
+        ],
+        "height": 1.639191049458459,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-50--22",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 36,
+        "area": "plaza",
+        "position": [
+          60.35,
+          -14.018,
+          -26.150000000000002
+        ],
+        "height": 1.5546900181937964,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-50--22",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 44,
+        "area": "plaza",
+        "position": [
+          18.62,
+          -14.018,
+          16.150000000000002
+        ],
+        "height": 1.5355428196955472,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-18-12",
+          "surfaceY": -13.56
+        }
+      },
+      {
+        "id": 50,
+        "area": "plaza",
+        "position": [
+          18.62,
+          -14.018,
+          18.05
+        ],
+        "height": 1.745654489370063,
+        "heading": -1.5707963267948966,
+        "pose": "seated",
+        "seat": {
+          "chipId": "chip-18-12",
+          "surfaceY": -13.56
+        }
+      }
+    ],
+    "supports": [
+      {
+        "id": 4,
+        "chip": "chip-18--19",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 7,
+        "chip": "chip-18--19",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 16,
+        "chip": "chip-49-12",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 24,
+        "chip": "chip-49-12",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 30,
+        "chip": "chip-50--22",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 36,
+        "chip": "chip-50--22",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 44,
+        "chip": "chip-18-12",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      },
+      {
+        "id": 50,
+        "chip": "chip-18-12",
+        "expectedY": -37.56,
+        "actualY": -37.5600004196167,
+        "error": 4.1961669694501325e-7
+      }
+    ],
+    "maxSoleError": 4.254579550888593e-7,
+    "minCalfClearance": 0.34235315047204296,
+    "minChipClearance": 0.000050426870584985295,
+    "maxContactGap": 0.000050426870584985295,
+    "feetFixed": true,
+    "maxStep": 0.0005196229965833321,
+    "moving": true,
+    "freezes": true,
+    "clear": false,
+    "rain": true,
+    "batches": 7
+  }
+}

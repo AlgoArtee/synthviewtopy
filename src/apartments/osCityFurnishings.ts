@@ -2,13 +2,22 @@ import * as THREE from 'three'
 import { CityRoundedBoxGeometry as RoundedBoxGeometry } from './osCityGeometry'
 import { CITY_BED, CITY_KITCHEN_OFFSET_Z } from './osCityLayout'
 import { createOsCityDuvet } from './osCityDuvet'
-import { createCityBedPillows, finishCityBedPillowMaterials, settleCityWindowPillowsOnDuvet } from './osCityPillows'
+import { buildCityBedPillows, finishCityBedPillowMaterials, settleCityWindowPillowsOnDuvet } from './osCityPillows'
+import { createCityConditionsDisplay, type CityConditions } from './osCityWeatherStation'
 
 export const OS_CITY_LOUNGE_OFFSET_Z = 1.3
 
 function seeded(seed = 3107) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 } }
 
 export function createOsCityFurnishings(): THREE.Group {
+  const builder = buildOsCityFurnishings()
+  let step = builder.next()
+  while (!step.done) step = builder.next()
+  return step.value
+}
+
+export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> {
+  yield 'Preparing the fabrics…'
   const group = new THREE.Group()
   group.name = 'O’s City Apartment · bespoke furniture'
   const random = seeded()
@@ -38,10 +47,13 @@ export function createOsCityFurnishings(): THREE.Group {
   const duvetMat = new THREE.MeshPhysicalMaterial({color:'#fffefd',roughness:1,sheen:.28,sheenColor:new THREE.Color('#ffffff'),sheenRoughness:1,side:THREE.DoubleSide})
   // Real scanned cotton detail is ready before the apartment's reference captures.
   const cottonLoader = new THREE.TextureLoader()
+  let finishGeometry!: () => void
+  const geometryReady = new Promise<void>(resolve => { finishGeometry = resolve })
   group.userData.ready = Promise.all([
-    cottonLoader.loadAsync('/apartments/materials/cotton_jersey_normal.jpg'),
-    cottonLoader.loadAsync('/apartments/materials/cotton_jersey_roughness.jpg'),
-  ]).then(([normal, roughness]) => {
+    Promise.all([cottonLoader.loadAsync('/apartments/materials/cotton_jersey_normal.jpg'),
+      cottonLoader.loadAsync('/apartments/materials/cotton_jersey_roughness.jpg')]),
+    geometryReady,
+  ]).then(([[normal, roughness]]) => {
     for (const t of [normal, roughness]) {t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 8}
     const cottonRoughnessCanvas = document.createElement('canvas'); cottonRoughnessCanvas.width = cottonRoughnessCanvas.height = 1024
     const roughCtx = cottonRoughnessCanvas.getContext('2d')!; roughCtx.drawImage(roughness.image, 0, 0, 1024, 1024)
@@ -55,6 +67,8 @@ export function createOsCityFurnishings(): THREE.Group {
     duvetMat.normalMap = normal.clone(); duvetMat.normalMap.repeat.set(1,1); duvetMat.normalScale.set(.20,.20); duvetMat.roughnessMap = cottonRoughness.clone(); duvetMat.roughnessMap.repeat.set(1,1); duvetMat.needsUpdate = true
     pillowMat.roughnessMap = cottonRoughness.clone(); pillowMat.roughnessMap.repeat.set(1.9, 1.7); pillowMat.bumpMap = null; pillowMat.needsUpdate = true; finishCityBedPillowMaterials(group,pillowMat)
   })
+  // The staged builder can yield before its caller attaches the final await.
+  void group.userData.ready.catch(() => {})
   const white = new THREE.MeshStandardMaterial({ color: '#f1efe9', roughness: .72, metalness: 0, emissive: '#e9e6df', emissiveIntensity: .045 })
   const wood = new THREE.MeshStandardMaterial({ color: '#d2c8b9', roughness: .76, map: woodTex, bumpMap: woodTex, bumpScale: .012 })
   const seamMat = new THREE.MeshStandardMaterial({ color: '#ddded8', roughness: 1 })
@@ -88,6 +102,7 @@ export function createOsCityFurnishings(): THREE.Group {
   // Relax a slack cloth lattice against the mattress. Structural/shear links preserve
   // fabric area; soft bend links and friction let the spare cotton gather into folds.
   const clothMinX=CITY_BED.minX+.035,clothWidth=bw-.07,clothHeadZ=CITY_BED.minZ+.63,clothLength=bd-.40
+  yield 'Arranging the bedding…'
   const nx = 190, nz = 182, count = (nx + 1) * (nz + 1)
   const cloth = new Float64Array(count * 3), previous = new Float64Array(count * 3), anchors = new Float64Array(count * 3), invMass = new Float64Array(count)
   const clothUv: number[] = [], clothIndices: number[] = []
@@ -120,6 +135,7 @@ export function createOsCityFurnishings(): THREE.Group {
     if (j + 2 <= nz) link(k, k + 2 * (nx + 1), 0, 2, .075)
   }
   for (let step = 0; step < 66; step++) {
+    if (step % 2 === 0) yield 'Settling the bedding…'
     for (let k = 0; k < count; k++) {
       if (!invMass[k]) continue
       const p = k * 3
@@ -130,7 +146,7 @@ export function createOsCityFurnishings(): THREE.Group {
       for (let q = 0; q < ca.length; q++) {
         const e = iteration % 2 ? ca.length - q - 1 : q, a = ca[e], b = cb[e], pa = a * 3, pb = b * 3, weight = invMass[a] + invMass[b]
         if (!weight) continue
-        const dx = cloth[pb] - cloth[pa], dy = cloth[pb + 1] - cloth[pa + 1], dz = cloth[pb + 2] - cloth[pa + 2], dist = Math.hypot(dx, dy, dz)
+        const dx = cloth[pb] - cloth[pa], dy = cloth[pb + 1] - cloth[pa + 1], dz = cloth[pb + 2] - cloth[pa + 2], dist = Math.sqrt(dx * dx + dy * dy + dz * dz)
         const correction = (dist - rest[e]) / Math.max(.00001, dist) * strength[e] / weight
         const wa = correction * invMass[a], wb = correction * invMass[b]
         cloth[pa] += dx * wa; cloth[pa + 1] += dy * wa; cloth[pa + 2] += dz * wa
@@ -213,12 +229,15 @@ export function createOsCityFurnishings(): THREE.Group {
   const clothGeo = new THREE.BufferGeometry(); clothGeo.setAttribute('position', new THREE.Float32BufferAttribute(cloth, 3)); clothGeo.setAttribute('uv', new THREE.Float32BufferAttribute(clothUv, 2)); clothGeo.setIndex(clothIndices); clothGeo.computeVertexNormals()
   mesh('Bed · relaxed cotton under-sheet', clothGeo, linen)
   const sheetSupportAt=(x:number,z:number)=>z<clothHeadZ?.6415:sampleDuvet(x,z);
-  const bedPillows=createCityBedPillows(pillowMat,seamMat,sheetSupportAt,clothNoise);
+  yield 'Arranging the pillows…'
+  const bedPillows=yield* buildCityBedPillows(pillowMat,seamMat,sheetSupportAt,clothNoise);
   group.add(bedPillows);group.userData.bed.pillows=bedPillows.userData.pillows;
+  yield 'Draping the duvet…'
   const oversizedDuvet=createOsCityDuvet(duvetMat,sampleDuvet,clothNoise,bedPillows.userData.duvetLimitAtZ);
   group.add(oversizedDuvet.group);
   settleCityWindowPillowsOnDuvet(bedPillows,sheetSupportAt,oversizedDuvet.heightAt);
   group.userData.bed.duvet=oversizedDuvet.metadata;
+  group.userData.duvetHeightAt=oversizedDuvet.heightAt;
 
   function pillow(name: string, w: number, d: number, thick: number, x: number, y: number, z: number, rz = 0, ry = 0, rx = 0, parent: THREE.Object3D = group) {
     const p = new THREE.Group(); p.name = name; p.position.set(x, y, z); p.rotation.set(rx, ry, rz); parent.add(p)
@@ -243,6 +262,7 @@ export function createOsCityFurnishings(): THREE.Group {
     return p
   }
   // Keep the chair and brilliant-white rug together in the expanded living area.
+  yield 'Furnishing the lounge…'
   const rug = new THREE.Group(); rug.name = 'Luminous white lounge rug'; rug.position.z = OS_CITY_LOUNGE_OFFSET_Z; group.add(rug)
   // Continuous plush underpile with dense, short individually curled wool ends.
   mesh('Rug · circular bound wool backing', new THREE.CylinderGeometry(1.16, 1.16, .033, 96), new THREE.MeshStandardMaterial({color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .06, roughness: 1}), -3.05, .017, .85, rug)
@@ -317,6 +337,7 @@ export function createOsCityFurnishings(): THREE.Group {
   box('Nightlight · recessed touch switch', .022, .002, .011, -.048, .037, .071, chrome, .003, lamp)
   const lampGlow = new THREE.PointLight('#ffb7db', .65, 1.55, 2); lampGlow.position.set(-1.66, .89, -.4); group.add(lampGlow)
   // Move the complete workstation to the expanded southern living-room wall.
+  yield 'Preparing the workstation…'
   const workstationStart = group.children.length
   // Floating porcelain writing surface with explicit structural brackets and edges.
   box('Desk · thin porcelain working surface', 2.75, .075, .67, -.05, .765, 2.50, white, .025).receiveShadow = true
@@ -327,85 +348,96 @@ export function createOsCityFurnishings(): THREE.Group {
     box('Desk · wall bracket', .062, .41, .065, x, .55, 2.78, chrome, .01)
     box('Desk · bracket cantilever', .055, .055, .44, x, .692, 2.55, chrome, .009)
   }
+  const monitorAnimations: ((time: number) => void)[] = []
   const monitor = (variant: number) => {
     const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 640; const c = canvas.getContext('2d')!
-    c.clearRect(0, 0, 1024, 640); c.fillStyle = 'rgba(13,62,80,.37)'; c.fillRect(0, 0, 1024, 640)
-    c.strokeStyle = 'rgba(58,222,244,.92)'; c.lineWidth = 2; c.strokeRect(7, 7, 1010, 626)
-    const label = (text: string, x: number, y: number, size = 14) => {c.fillStyle = 'rgba(105,231,246,.95)'; c.font = size + 'px monospace'; c.fillText(text, x, y)}
-    label(['O / COMPUTATIONAL WORKSPACE', 'NEURAL FIELD / ORGANIC TOPOLOGY', 'ORBIT / REALTIME TELEMETRY', 'NORTH CITY / SENSOR NETWORK', 'FILES / PROJECT ARCHIVE', 'SYSTEM / RESOURCE MONITOR', 'TERMINAL / ACTIVE SESSIONS', 'TASKS / RENDER QUEUE'][variant], 25, 33, 17)
-    c.beginPath(); c.moveTo(20, 49); c.lineTo(1004, 49); c.stroke()
-    const graph = (x: number, y: number, w: number, h: number, phase: number) => {
-      c.strokeStyle = 'rgba(65,192,216,.26)'; c.lineWidth = 1
-      for (let j = 0; j <= 4; j++) {c.beginPath(); c.moveTo(x, y + j * h / 4); c.lineTo(x + w, y + j * h / 4); c.stroke()}
-      c.strokeStyle = 'rgba(93,237,247,.9)'; c.lineWidth = 2; c.beginPath()
-      for (let i = 0; i <= 90; i++) {const v = .46 + Math.sin(i * .18 + phase) * .2 + Math.sin(i * .49 + phase * 3) * .08; i ? c.lineTo(x + i / 90 * w, y + v * h) : c.moveTo(x, y + v * h)} c.stroke()
-    }
-    if (variant === 0) {
-      c.fillStyle = 'rgba(80,191,211,.15)'; c.fillRect(20, 65, 163, 529)
-      for (const [i, file] of ['PROJECT / O','  city.field','  neuron.solve','  atmosphere','  render.graph','  streams.cfg','DEPENDENCIES','  space-core','  mesh-signal'].entries()) label(file, 28, 93 + i * 28, 13)
-      const code = ['import { Field, Kernel } from "space/core";', '', 'const solver = new Kernel({ precision: 64 });', 'const field = await Field.fromTopology(source);', '', 'export async function integrate(frame) {', '  const { time, origin } = frame;', '  const samples = field.sample(origin, 1024);', '  const weights = samples.map((point) => {', '    const phase = point.gradient.dot(normal);', '    return Math.exp(-phase * phase / 2.0);', '  });', '', '  const solved = await solver.reduce(weights);', '  return solved.normalize().project(camera);', '}', '', '// Stage complete. Stream attached.', 'await viewport.publish(integrate(timeline));']
-      for (const [i, line] of code.entries()) {label(String(i + 1).padStart(2, '0'), 195, 86 + i * 23, 13); label(line, 230, 86 + i * 23, 14)}
-      c.strokeStyle = 'rgba(83,221,242,.55)'; c.strokeRect(197, 544, 803, 58); label('BUILD SUCCESS    0 ERRORS    4 STREAMS CONNECTED', 215, 580, 14)
-    } else if (variant === 1) {
-      const project = (lat: number, lon: number) => {
-        const radius = 1 + .17 * Math.sin(lon * 3 + .8) * Math.cos(lat * 2) + .12 * Math.sin(lat * 5 + lon * 2) + .05 * Math.cos(lon * 7 - lat * 4)
-        const x = Math.cos(lat) * Math.cos(lon) * radius, y = Math.sin(lat) * radius, z = Math.cos(lat) * Math.sin(lon) * radius
-        const turn = .48, px = x * Math.cos(turn) - z * Math.sin(turn), pz = x * Math.sin(turn) + z * Math.cos(turn)
-        return {x: 508 + px * 152, y: 322 - y * 174 + pz * 25, depth: pz}
-      }
-      for (let band = 0; band < 28; band++) {
-        const lat = -Math.PI / 2 + (band + .5) / 28 * Math.PI
-        c.beginPath(); c.strokeStyle = 'rgba(71,220,243,.75)'; c.lineWidth = 1.3
-        for (let k = 0; k <= 90; k++) {const p = project(lat, k / 90 * Math.PI * 2); k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)} c.stroke()
-      }
-      for (let meridian = 0; meridian < 36; meridian++) {
-        c.beginPath(); c.strokeStyle = 'rgba(124,246,255,.64)'
-        for (let k = 0; k <= 65; k++) {const p = project(-Math.PI / 2 + k / 65 * Math.PI, meridian / 36 * Math.PI * 2); k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)} c.stroke()
-      }
-      label('SUBJECT  082 / MORPHOLOGY', 350, 558, 15)
-      for (let i = 0; i < 16; i++) {label('N' + String(i * 17).padStart(3, '0') + '  ' + (0.428 + i * .017).toFixed(3), 27, 88 + i * 22, 12); label('C.' + i + '  ' + (96.2 - i * .41).toFixed(2) + '%', 833, 90 + i * 22, 12)}
-      graph(30, 459, 205, 115, 1); graph(790, 459, 205, 115, 3)
-    } else if (variant === 2) {
-      c.save(); c.translate(504, 289); c.strokeStyle = 'rgba(82,231,248,.88)'; c.lineWidth = 1.8
-      for (let i = -5; i <= 5; i++) {c.beginPath(); c.ellipse(0, 0, 140 * Math.sqrt(1 - (i / 6) ** 2), 140, .13, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(0, i * 23, 140 * Math.sqrt(1 - (i / 6) ** 2), 19, 0, 0, Math.PI * 2); c.stroke()}
-      for (const a of [-.42, .38]) {c.beginPath(); c.ellipse(0, 0, 233, 51, a, 0, Math.PI * 2); c.stroke()}
-      c.fillStyle = '#b2faff'; c.beginPath(); c.arc(195, -92, 7, 0, Math.PI * 2); c.fill(); c.restore()
-      label('TRAJECTORY  04.17.09', 29, 86); label('DISTANCE  1.82 AU', 733, 87); label('LOCK / NOMINAL', 405, 460, 16)
-      graph(38, 490, 446, 101, 2); graph(543, 490, 440, 101, 5)
-      for (let i = 0; i < 11; i++) {label('V' + i + ' ' + (i * 31.791 + 312.6).toFixed(2), 30, 127 + i * 25, 13); label('T+' + i + '  ' + (i * .871 + 18).toFixed(2), 849, 127 + i * 25, 13)}
-    } else if (variant === 3) {
-      label('SIGNAL / 48 CHANNELS', 31, 89, 17); label('NETWORK LATENCY  0.8 MS', 614, 89, 16)
-      graph(31, 120, 580, 170, 4); graph(31, 345, 580, 169, 7)
-      for (let i = 0; i < 16; i++) {const w = 60 + ((i * 43) % 229); c.fillStyle = i % 4 ? 'rgba(50,218,233,.56)' : 'rgba(142,247,255,.81)'; c.fillRect(656, 124 + i * 25, w, 9); label(String(i + 1).padStart(2, '0'), 973, 133 + i * 25, 12)}
-      label('SPECTRAL COHERENCE', 35, 330, 14); label('ALL NODES SYNCHRONIZED / 22:48:09.271', 37, 580, 17)
-    } else if (variant === 4) {
-      label('WORKSPACE / O / PROJECTS', 32, 89, 19)
-      for (let i = 0; i < 8; i++) {
-        const y=130+i*55
-        c.fillStyle='rgba(74,206,230,.12)';c.fillRect(26,y-25,969,42)
-        c.strokeStyle='rgba(109,235,248,.85)';c.strokeRect(42,y-14,28,21)
-        label(['city-field','neural-atlas','orbital-study','weather-models','light-maps','render-exports','archive-2087','shared-notes'][i],92,y+3,18)
-        label(i<3?'SYNCED':'LOCAL',744,y+3,15);label((128+i*73)+' MB',873,y+3,14)
-      }
-    } else if (variant === 5) {
-      for (let i=0;i<3;i++) {
-        const x=177+i*330;c.strokeStyle='rgba(89,227,246,.23)';c.lineWidth=18;c.beginPath();c.arc(x,218,100,0,Math.PI*2);c.stroke()
-        c.strokeStyle=i===1?'rgba(241,156,221,.9)':'rgba(102,235,252,.95)';c.beginPath();c.arc(x,218,100,-Math.PI/2,-Math.PI/2+Math.PI*2*[.42,.68,.27][i]);c.stroke()
-        label(['CPU 42%','GPU 68%','RAM 27%'][i],x-63,225,24)
-      }
-      graph(42,385,937,150,3);label('THERMALS NORMAL / ALL SYSTEMS ONLINE',47,585,21)
-    } else if (variant === 6) {
-      const lines=['> connect workspace.local','  secure channel established','> load neural-atlas --stream','  1024 samples / frame','> watch city-field','  telemetry attached','> compile lighting','  completed in 0.84 s','> _']
-      lines.forEach((line,i)=>label(line,38,103+i*53,25))
-    } else {
-      for (let i=0;i<4;i++) {
-        const y=110+i*125;label(['SCENE / NORTH CITY','NEURAL FIELD / SOLVE','ORBIT / SIMULATE','BACKUP / WORKSPACE'][i],35,y,23)
-        c.fillStyle='rgba(51,160,193,.22)';c.fillRect(36,y+24,840,27)
-        c.fillStyle=i===2?'rgba(236,139,211,.82)':'rgba(103,232,247,.86)';c.fillRect(36,y+24,[840,612,445,269][i],27)
-        label(['100%','73%','53%','32%'][i],903,y+47,24)
-      }
-    }
     const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+    const draw = (time: number) => {
+      c.clearRect(0, 0, 1024, 640); c.fillStyle = 'rgba(13,62,80,.37)'; c.fillRect(0, 0, 1024, 640)
+      c.strokeStyle = 'rgba(58,222,244,.92)'; c.lineWidth = 2; c.strokeRect(7, 7, 1010, 626)
+      const label = (text: string, x: number, y: number, size = 14) => {c.fillStyle = 'rgba(105,231,246,.95)'; c.font = size + 'px monospace'; c.fillText(text, x, y)}
+      label(['O / COMPUTATIONAL WORKSPACE', 'NEURAL FIELD / ORGANIC TOPOLOGY', 'ORBIT / REALTIME TELEMETRY', 'NORTH CITY / SENSOR NETWORK', 'FILES / PROJECT ARCHIVE', 'SYSTEM / RESOURCE MONITOR', 'TERMINAL / ACTIVE SESSIONS', 'TASKS / RENDER QUEUE'][variant], 25, 33, 17)
+      c.beginPath(); c.moveTo(20, 49); c.lineTo(1004, 49); c.stroke()
+      const graph = (x: number, y: number, w: number, h: number, phase: number) => {
+        c.strokeStyle = 'rgba(65,192,216,.26)'; c.lineWidth = 1
+        for (let j = 0; j <= 4; j++) {c.beginPath(); c.moveTo(x, y + j * h / 4); c.lineTo(x + w, y + j * h / 4); c.stroke()}
+        c.strokeStyle = 'rgba(93,237,247,.9)'; c.lineWidth = 2; c.beginPath()
+        for (let i = 0; i <= 90; i++) {const v = .46 + Math.sin(i * .18 + phase + time * 1.4) * .2 + Math.sin(i * .49 + phase * 3 + time * .8) * .08; i ? c.lineTo(x + i / 90 * w, y + v * h) : c.moveTo(x, y + v * h)} c.stroke()
+      }
+      if (variant === 0) {
+        c.fillStyle = 'rgba(80,191,211,.15)'; c.fillRect(20, 65, 163, 529)
+        for (const [i, file] of ['PROJECT / O','  city.field','  neuron.solve','  atmosphere','  render.graph','  streams.cfg','DEPENDENCIES','  space-core','  mesh-signal'].entries()) label(file, 28, 93 + i * 28, 13)
+        const code = ['import { Field, Kernel } from "space/core";', '', 'const solver = new Kernel({ precision: 64 });', 'const field = await Field.fromTopology(source);', '', 'export async function integrate(frame) {', '  const { time, origin } = frame;', '  const samples = field.sample(origin, 1024);', '  const weights = samples.map((point) => {', '    const phase = point.gradient.dot(normal);', '    return Math.exp(-phase * phase / 2.0);', '  });', '', '  const solved = await solver.reduce(weights);', '  return solved.normalize().project(camera);', '}', '', '// Stage complete. Stream attached.', 'await viewport.publish(integrate(timeline));']
+        const activeLine = Math.floor(time * .7) % code.length
+        c.fillStyle = 'rgba(89,220,240,.13)'; c.fillRect(191, 69 + activeLine * 23, 809, 23)
+        for (const [i, line] of code.entries()) {label(String(i + 1).padStart(2, '0'), 195, 86 + i * 23, 13); label(line, 230, 86 + i * 23, 14)}
+        c.strokeStyle = 'rgba(83,221,242,.55)'; c.strokeRect(197, 544, 803, 58); label('BUILD SUCCESS    0 ERRORS    4 STREAMS CONNECTED', 215, 580, 14)
+      } else if (variant === 1) {
+        const project = (lat: number, lon: number) => {
+          const radius = 1 + .17 * Math.sin(lon * 3 + .8 + time * .2) * Math.cos(lat * 2) + .12 * Math.sin(lat * 5 + lon * 2) + .05 * Math.cos(lon * 7 - lat * 4)
+          const x = Math.cos(lat) * Math.cos(lon) * radius, y = Math.sin(lat) * radius, z = Math.cos(lat) * Math.sin(lon) * radius
+          const turn = .48 + time * .18, px = x * Math.cos(turn) - z * Math.sin(turn), pz = x * Math.sin(turn) + z * Math.cos(turn)
+          return {x: 508 + px * 152, y: 322 - y * 174 + pz * 25, depth: pz}
+        }
+        for (let band = 0; band < 28; band++) {
+          const lat = -Math.PI / 2 + (band + .5) / 28 * Math.PI
+          c.beginPath(); c.strokeStyle = 'rgba(71,220,243,.75)'; c.lineWidth = 1.3
+          for (let k = 0; k <= 90; k++) {const p = project(lat, k / 90 * Math.PI * 2); k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)} c.stroke()
+        }
+        for (let meridian = 0; meridian < 36; meridian++) {
+          c.beginPath(); c.strokeStyle = 'rgba(124,246,255,.64)'
+          for (let k = 0; k <= 65; k++) {const p = project(-Math.PI / 2 + k / 65 * Math.PI, meridian / 36 * Math.PI * 2); k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)} c.stroke()
+        }
+        label('SUBJECT  082 / MORPHOLOGY', 350, 558, 15)
+        for (let i = 0; i < 16; i++) {label('N' + String(i * 17).padStart(3, '0') + '  ' + (0.428 + i * .017).toFixed(3), 27, 88 + i * 22, 12); label('C.' + i + '  ' + (96.2 - i * .41).toFixed(2) + '%', 833, 90 + i * 22, 12)}
+        graph(30, 459, 205, 115, 1); graph(790, 459, 205, 115, 3)
+      } else if (variant === 2) {
+        c.save(); c.translate(504, 289); c.strokeStyle = 'rgba(82,231,248,.88)'; c.lineWidth = 1.8
+        for (let i = -5; i <= 5; i++) {c.beginPath(); c.ellipse(0, 0, 140 * Math.sqrt(1 - (i / 6) ** 2), 140, .13, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(0, i * 23, 140 * Math.sqrt(1 - (i / 6) ** 2), 19, 0, 0, Math.PI * 2); c.stroke()}
+        for (const a of [-.42, .38]) {c.beginPath(); c.ellipse(0, 0, 233, 51, a, 0, Math.PI * 2); c.stroke()}
+        const orbitAngle = time * .32
+        c.save(); c.rotate(-.42); c.fillStyle = '#b2faff'; c.beginPath(); c.arc(Math.cos(orbitAngle) * 233, Math.sin(orbitAngle) * 51, 7, 0, Math.PI * 2); c.fill(); c.restore(); c.restore()
+        label('TRAJECTORY  04.17.09', 29, 86); label('DISTANCE  1.82 AU', 733, 87); label('LOCK / NOMINAL', 405, 460, 16)
+        graph(38, 490, 446, 101, 2); graph(543, 490, 440, 101, 5)
+        for (let i = 0; i < 11; i++) {label('V' + i + ' ' + (i * 31.791 + 312.6).toFixed(2), 30, 127 + i * 25, 13); label('T+' + i + '  ' + (i * .871 + 18).toFixed(2), 849, 127 + i * 25, 13)}
+      } else if (variant === 3) {
+        label('SIGNAL / 48 CHANNELS', 31, 89, 17); label('NETWORK LATENCY  0.8 MS', 614, 89, 16)
+        graph(31, 120, 580, 170, 4); graph(31, 345, 580, 169, 7)
+        for (let i = 0; i < 16; i++) {const w = 60 + ((i * 43) % 229) + Math.sin(time * 1.5 + i) * 28; c.fillStyle = i % 4 ? 'rgba(50,218,233,.56)' : 'rgba(142,247,255,.81)'; c.fillRect(656, 124 + i * 25, w, 9); label(String(i + 1).padStart(2, '0'), 973, 133 + i * 25, 12)}
+        label('SPECTRAL COHERENCE', 35, 330, 14); label('ALL NODES SYNCHRONIZED / STREAM ' + String(Math.floor(time * 8)).padStart(6, '0'), 37, 580, 17)
+      } else if (variant === 4) {
+        label('WORKSPACE / O / PROJECTS', 32, 89, 19)
+        for (let i = 0; i < 8; i++) {
+          const y=130+i*55
+          c.fillStyle=i===Math.floor(time * .6)%8?'rgba(74,206,230,.28)':'rgba(74,206,230,.12)';c.fillRect(26,y-25,969,42)
+          c.strokeStyle='rgba(109,235,248,.85)';c.strokeRect(42,y-14,28,21)
+          label(['city-field','neural-atlas','orbital-study','weather-models','light-maps','render-exports','archive-2087','shared-notes'][i],92,y+3,18)
+          label(i<3?'SYNCED':'LOCAL',744,y+3,15);label((128+i*73)+' MB',873,y+3,14)
+        }
+      } else if (variant === 5) {
+        for (let i=0;i<3;i++) {
+          const x=177+i*330;c.strokeStyle='rgba(89,227,246,.23)';c.lineWidth=18;c.beginPath();c.arc(x,218,100,0,Math.PI*2);c.stroke()
+          const utilization = [.42,.68,.27][i] + Math.sin(time * [.7,.5,.2][i] + i) * [.06,.09,.02][i]
+          c.strokeStyle=i===1?'rgba(241,156,221,.9)':'rgba(102,235,252,.95)';c.beginPath();c.arc(x,218,100,-Math.PI/2,-Math.PI/2+Math.PI*2*utilization);c.stroke()
+          label(['CPU','GPU','RAM'][i] + ' ' + Math.round(utilization * 100) + '%',x-63,225,24)
+        }
+        graph(42,385,937,150,3);label('THERMALS NORMAL / ALL SYSTEMS ONLINE',47,585,21)
+      } else if (variant === 6) {
+        const command = 'stream city-field --live'.slice(0, Math.floor(time * 4) % 32)
+        const lines=['> connect workspace.local','  secure channel established','> load neural-atlas --stream','  1024 samples / frame','> watch city-field','  telemetry attached','> compile lighting','  completed in 0.84 s','> ' + command + (Math.floor(time * 2) % 2 ? '' : '_')]
+        lines.forEach((line,i)=>label(line,38,103+i*53,25))
+      } else {
+        for (let i=0;i<4;i++) {
+          const y=110+i*125;label(['SCENE / NORTH CITY','NEURAL FIELD / SOLVE','ORBIT / SIMULATE','BACKUP / WORKSPACE'][i],35,y,23)
+          c.fillStyle='rgba(51,160,193,.22)';c.fillRect(36,y+24,840,27)
+          const progress = i===0 ? 1 : (.73 - (i-1) * .21 + time * [.0,.017,.011,.007][i]) % 1
+          c.fillStyle=i===2?'rgba(236,139,211,.82)':'rgba(103,232,247,.86)';c.fillRect(36,y+24,840 * progress,27)
+          label(Math.round(progress * 100) + '%',903,y+47,24)
+        }
+      }
+      t.needsUpdate = true
+    }
+    draw(0); monitorAnimations.push(draw)
     return new THREE.MeshBasicMaterial({map: t, color: new THREE.Color(1.1, 1.36, 1.42), transparent: true, opacity: .97, side: THREE.DoubleSide, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false})
   }
   // All displays share a wall-parallel plane, 38 mm in front of the plaster.
@@ -422,6 +454,10 @@ export function createOsCityFurnishings(): THREE.Group {
     s.userData.wallProjection={variant,wallZ:6.15,clearance:.038}
     for (const dx of [-w / 2, w / 2]) box('Hologram · thin transparent panel edge', .003, h, .003, x + dx, y, panelZ-.002, new THREE.MeshBasicMaterial({color: variant===7?'#ef9bd7':'#34cce8', transparent: true, opacity: .8, toneMapped: false}), .001)
   }
+  const conditionsProjection = createCityConditionsDisplay('projection')
+  const conditionsPanel = mesh('Hologram · live city conditions', new THREE.PlaneGeometry(2.54, .4233), conditionsProjection.material, -.05, 3.00, panelZ)
+  conditionsPanel.rotation.y = Math.PI; conditionsPanel.castShadow = conditionsPanel.receiveShadow = false
+  conditionsPanel.userData.wallProjection = {variant:'conditions',wallZ:6.15,clearance:.038}
   box('Hologram · wall-mounted projection rail',2.66,.035,.022,-.05,.845,2.985,chrome,.006)
   box('Hologram · recessed cyan rail lens',2.56,.008,.004,-.05,.847,2.972,new THREE.MeshBasicMaterial({color:'#75e5f7',toneMapped:false}),.001).castShadow=false
   const keys = document.createElement('canvas'); keys.width = 1024; keys.height = 320; const kc = keys.getContext('2d')!
@@ -440,8 +476,23 @@ export function createOsCityFurnishings(): THREE.Group {
   const workstation = new THREE.Group(); workstation.name = 'Southern living-room workstation'; workstation.position.z = 3.15
   const workstationParts = group.children.slice(workstationStart)
   for (const part of workstationParts) workstation.add(part)
-  workstation.userData.projections={count:screenSizes.length,wallZ:6.15,panelZ:panelZ+workstation.position.z,wallClearance:.038}
+  workstation.userData.projections={count:screenSizes.length,conditionsProjection:true,wallZ:6.15,panelZ:panelZ+workstation.position.z,wallClearance:.038,conditions:conditionsProjection.getSnapshot(),animation:{fps:8,timeSeconds:0,reducedMotion:false}}
+  group.userData.setConditions = (value: CityConditions, now: number) => {conditionsProjection.setConditions(value,now);workstation.userData.projections.conditions = conditionsProjection.getSnapshot()}
+  group.userData.updateClock = (now: number) => {if(conditionsProjection.updateClock(now))workstation.userData.projections.conditions = conditionsProjection.getSnapshot()}
+  const screenMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  let lastScreenTick = -1
+  group.userData.update = (elapsed: number) => {
+    // Reuse the eight GPU textures. Low-rate content motion leaves the fixed
+    // wall projections stable and avoids uploading new canvases every frame.
+    const tick = screenMotion.matches ? 0 : Math.floor(elapsed * 8)
+    workstation.userData.projections.animation.reducedMotion = screenMotion.matches
+    if (tick === lastScreenTick) return
+    lastScreenTick = tick
+    for (const draw of monitorAnimations) draw(tick / 8)
+    workstation.userData.projections.animation.timeSeconds = tick / 8
+  }
   group.add(workstation)
+  finishGeometry()
   return group
 }
 

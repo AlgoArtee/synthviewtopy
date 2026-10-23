@@ -1,17 +1,15 @@
 import * as THREE from 'three';
-import { createLiminetteRoom } from './liminetteRoom';
-import { createStyledRoom } from './styledRoom';
-import { createOsCityApartment } from './osCityApartment';
+import { applyPerspectiveLens, perspectiveLensSnapshot, NATURAL_VERTICAL_FOV, MIN_ZOOM_FOV, MAX_ZOOM_FOV } from '../config/camera';
 import { applyCityCameraProjection } from './osCityCamera';
 import { createOsCityAmbience } from './osCityAmbience';
-import { createCitySoundControls } from './osCitySoundControls';
-import { createCityMallControls } from './osCityMallControls';
-import { createCityHologramControls } from './osCityHologramControls';
+import { createCityWindowControls } from './osCityWindowControls';
+import { createCityPlazaControls } from './osCityPlazaControls';
 import { createCityTVControls } from './osCityTVControls';
 import { createCityHolidayControls } from './osCityHolidayControls';
 import { createCityRadioControls } from './osCityRadioControls';
-import { createCommunityRoom, COMMUNITY_ROOM_ID } from './communityRoom';
-import { createPoolCommons, POOL_COMMONS_ID } from './poolCommons';
+import { createCityNeonClubControls } from './osCityNeonClubControls';
+import { createCityBathControls } from './osCityBathControls';
+import { createCityWeatherControls } from './osCityWeatherControls';
 import { getRoomDefinition, getRoomDisplay, ROOM_CATALOG, roomHref } from './roomCatalog';
 import { createApartmentSky } from './apartmentSky';
 import { createRoomRendering } from './roomRendering';
@@ -28,6 +26,11 @@ const hint = document.querySelector<HTMLElement>('#room-hint')!;
 async function startApartment() {
 let dispose = () => {};
 let cancelled = false;
+window.addEventListener('pagehide', event => {
+  if (event.persisted || cancelled) return;
+  cancelled = true;
+  dispose();
+}, { once: false });
 try {
   const requestedId = location.pathname.endsWith('/room.html') ? new URLSearchParams(location.search).get('id') : 'liminette-student-room';
   const definition = getRoomDefinition(requestedId);
@@ -54,7 +57,7 @@ try {
     controlsToggle = document.createElement('button'); controlsToggle.type = 'button'; controlsToggle.id = 'city-controls-toggle';
     controlsToggle.textContent = '⌃'; controlsToggle.title = 'Hide apartment controls (H)';
     controlsToggle.setAttribute('aria-label', 'Hide apartment controls'); controlsToggle.setAttribute('aria-expanded', 'true');
-    controlsToggle.setAttribute('aria-controls', 'city-apartment-tag city-weather-panel city-window-panel room-menu-toggle room-menu');
+    controlsToggle.setAttribute('aria-controls', 'city-apartment-tag city-weather-open city-window-open city-plaza-open room-menu-toggle room-menu');
     controlsToggle.setAttribute('aria-keyshortcuts', 'H');
     controlsToggle.addEventListener('click', () => setCityControlsCollapsed(!controlsCollapsed));
     backControls.append(controlsToggle);
@@ -81,9 +84,22 @@ try {
   }
   if (collectionRooms.length > 1) menu.append(neighboringRooms);
   loading.querySelector('p')!.textContent = `Opening ${display.name}…`;
+  const loadingStages: { label: string; atMs: number }[] = [];
+  const reportLoadingStage = (label: string) => {
+    if (loadingStages.at(-1)?.label === label) return;
+    loading.querySelector('p')!.textContent = label;
+    loadingStages.push({ label, atMs: performance.now() });
+  };
+  if (isCity) {
+    const back = document.createElement('a'); back.href = '/north-city.html'; back.textContent = 'Back to North City'; loading.append(back);
+    window.render_game_to_text = () => JSON.stringify({ ready: false, roomId: definition.id, loading: loadingStages.at(-1) });
+  }
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   dispose = () => renderer.dispose();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  // Keep the interface at native resolution; bound only the expensive 3D buffer.
+  const roomPixelRatio = () => Math.min(window.devicePixelRatio, 1.5,
+    isCity ? Math.sqrt(1920 * 1080 / (innerWidth * innerHeight)) : Infinity);
+  renderer.setPixelRatio(roomPixelRatio());
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -95,19 +111,33 @@ try {
   canvas.setAttribute('aria-label', `${display.name}. Drag to look around; use W A S D or arrow keys to walk.`);
   viewport.append(canvas);
 
-  const room = definition.id === 'os-city-apartment' ? createOsCityApartment() : definition.id === 'liminette-student-room' ? createLiminetteRoom() : definition.id === COMMUNITY_ROOM_ID ? createCommunityRoom() : definition.id === POOL_COMMONS_ID ? createPoolCommons() : createStyledRoom(definition);
+  // Load only the requested scene's construction code. The city, authored GLB
+  // rooms and procedural catalog no longer share one eager room bundle.
+  const createRoom = definition.id === 'os-city-apartment'
+    ? async () => (await import('./osCityApartment')).loadOsCityApartment(reportLoadingStage)
+    : definition.id === 'liminette-student-room'
+      ? (await import('./liminetteRoom')).createLiminetteRoom
+      : definition.id === 'lux-umbrarum-community-room'
+        ? (await import('./communityRoom')).createCommunityRoom
+        : definition.id === 'lux-umbrarum-pool-commons'
+          ? (await import('./poolCommons')).createPoolCommons
+          : (await import('./styledRoom')).createStyledRoom;
+  if (cancelled) return;
+  const room = await createRoom(definition);
+  if (cancelled) { room.dispose(); return; }
   const sky = isCity ? null : createApartmentSky(); if (sky) room.scene.add(sky.group);
   dispose = () => { sky?.dispose(); room.dispose(); renderer.dispose(); };
-  window.addEventListener('pagehide', event => {
-    if (event.persisted || cancelled) return;
-    cancelled = true;
-    dispose();
-  });
+  if (isCity) reportLoadingStage('Loading the room materials…');
   await room.ready;
   if (cancelled) return;
-  const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .08, isCity?700:450);
+  const camera = new THREE.PerspectiveCamera(NATURAL_VERTICAL_FOV, innerWidth / innerHeight, .08, isCity?700:450);
   camera.rotation.order = 'YXZ';
   const rendering = createRoomRendering(renderer, room.scene, camera);
+  dispose = () => { rendering.dispose(); sky?.dispose(); room.dispose(); renderer.dispose(); };
+  if (isCity) reportLoadingStage('Preparing the room reflections…');
+  await rendering.ready;
+  if (cancelled) return;
+  if (isCity) reportLoadingStage('Finishing the room…');
   let refreshCitySound=()=>{};
   let refreshBalconyDoor=()=>{};
   const citySound=isCity&&room.windowFixture?createOsCityAmbience(()=>refreshCitySound(),String(room.environment?.getSnapshot().mode??'rain')):undefined;
@@ -117,12 +147,19 @@ try {
   let elapsed = 0;
   let lastFrameSeconds = 0, lastNavigationStepSeconds = 0;
   let activeView = 'entrance';
+  let requestedFov = Math.min(room.fieldOfView ?? NATURAL_VERTICAL_FOV, NATURAL_VERTICAL_FOV);
   const keys = new Set<string>();
   const touches = new Map<number, {x: number; y: number}>();
   let lastPinchDistance = 0;
   let drag: {id: number; x: number; y: number} | null = null;
-  let radioClick: {id:number;x:number;y:number} | null = null;
+  let sceneClick: {id:number;x:number;y:number} | null = null;
   let radioPanel:ReturnType<typeof createCityRadioControls>|undefined;
+  let clubPanel:ReturnType<typeof createCityNeonClubControls>|undefined;
+  let bathPanel:ReturnType<typeof createCityBathControls>|undefined;
+  let weatherPanel:ReturnType<typeof createCityWeatherControls>|undefined;
+  let tvPanel:ReturnType<typeof createCityTVControls>|undefined;
+  let windowPanel:ReturnType<typeof createCityWindowControls>|undefined;
+  let plazaPanel:ReturnType<typeof createCityPlazaControls>|undefined;
   const radius = .24;
   const direction = new THREE.Vector3();
   const candidate = new THREE.Vector3();
@@ -130,8 +167,9 @@ try {
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
   function updateCameraProjection() {
+    applyPerspectiveLens(camera, requestedFov);
     if(isCity)applyCityCameraProjection(camera,yaw,pitch);
-    else camera.updateProjectionMatrix();
+
   }
 
   function setMenu(open: boolean, restoreFocus = false) {
@@ -164,7 +202,7 @@ try {
     activeView = id;
     room.navigation?.reset(camera.position);
     keys.clear();
-    camera.fov = room.fieldOfView ?? 65;
+    requestedFov = Math.min(room.fieldOfView ?? NATURAL_VERTICAL_FOV, NATURAL_VERTICAL_FOV);
     updateCameraProjection();
     viewpointButtons.forEach(button => button.setAttribute('aria-current', String(button.dataset.viewpoint === id)));
     status.textContent = label;
@@ -200,89 +238,52 @@ try {
   const cityControlStack=document.createElement('div');cityControlStack.className='city-control-stack';
   if(room.environment||room.windowFixture)document.body.append(cityControlStack);
   if (room.environment) {
-    const section = document.createElement('section'); section.id = 'city-weather-panel'; section.className = 'city-weather city-weather-panel'; section.setAttribute('aria-label', 'Time of day and weather controls');
-    const timeSelect=document.createElement('select');timeSelect.id='city-time-select';
-    if(room.environment.timeOptions&&room.environment.setTimeOfDay){
-      const timeLabel=document.createElement('label');timeLabel.htmlFor=timeSelect.id;timeLabel.textContent='Time of day';
-      for(const option of room.environment.timeOptions){const o=document.createElement('option');o.value=option.id;o.textContent=option.label;timeSelect.append(o);}
-      timeSelect.value=String(room.environment.getSnapshot().timeOfDay);
-      timeSelect.addEventListener('focus',()=>keys.clear());
-      section.append(timeLabel,timeSelect);
-    }
-    const label = document.createElement('label'); label.htmlFor = 'city-weather-select'; label.textContent = 'Weather outside';
-    const select = document.createElement('select'); select.id = 'city-weather-select';
-    const standardOptions=document.createElement('optgroup');standardOptions.label=timeSelect.selectedOptions[0]?.textContent??'Weather';
-    const academicOptions=document.createElement('optgroup');academicOptions.label='Dark Academia';
-    for (const option of room.environment.weatherOptions) { const o = document.createElement('option'); o.value=option.id; o.textContent=option.label; (option.id.startsWith('academic-')?academicOptions:standardOptions).append(o); }
-    select.append(standardOptions);
-    if(academicOptions.childElementCount)select.append(academicOptions);
-    select.value=String(room.environment.getSnapshot().mode);
-    select.addEventListener('focus',()=>keys.clear());
-    const announce=()=>{status.textContent=[timeSelect.selectedOptions[0]?.textContent,select.value.startsWith('academic-')?'Dark Academia':null,select.selectedOptions[0].textContent].filter(Boolean).join(' · ');};
-    select.addEventListener('change',()=>{room.environment!.setWeather(select.value);citySound?.setWeather(select.value);rendering.refreshEnvironment();announce();});
-    timeSelect.addEventListener('change',()=>{room.environment!.setTimeOfDay?.(timeSelect.value);standardOptions.label=timeSelect.selectedOptions[0].textContent??'Weather';rendering.refreshEnvironment();announce();});
-    const note=document.createElement('p');note.textContent='Every weather is available at every time of day.';
-    section.append(label,select,note);cityControlStack.append(section);
+    const refreshReflections=()=>void rendering.refreshEnvironment().catch(()=>{status.textContent='The lighting could not finish updating. Reopen the room to retry.';});
+    weatherPanel=createCityWeatherControls(room.environment,()=>{
+      citySound?.setWeather(String(room.environment!.getSnapshot().mode));refreshReflections();
+      status.textContent=document.querySelector('#city-weather-summary')!.textContent;
+    },()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}),room.holidays);
+    cityControlStack.append(weatherPanel.button);
+    const disposeRoom=dispose;dispose=()=>{weatherPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Weather station';detail.textContent='Click or tap the balcony info station to set season, time of day, weather and holidays. The current Berlin time and selected conditions also appear above the workstation screens.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
-  if(room.holidays){const control=createCityHolidayControls(room.holidays,()=>keys.clear());cityControlStack.append(control.element);const disposeRoom=dispose;dispose=()=>{control.dispose();disposeRoom();};}
-  if(room.television)cityControlStack.append(createCityTVControls(room.television,()=>keys.clear()).element);
+  if(room.holidays&&!room.environment){const control=createCityHolidayControls(room.holidays,()=>keys.clear());cityControlStack.append(control.element);const disposeRoom=dispose;dispose=()=>{control.dispose();disposeRoom();};}
+  if(room.television){
+    tvPanel=createCityTVControls(room.television,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
+    cityControlStack.append(tvPanel.button);
+    const disposeRoom=dispose;dispose=()=>{tvPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Bed TV';detail.textContent='Click or tap the holographic TV or the remote resting on the duvet to choose a channel.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+  }
   if(room.radio){
-    radioPanel=createCityRadioControls(room.radio.audio,()=>{setMenu(false);keys.clear();touches.clear();drag=null;radioClick=null;},()=>canvas.focus({preventScroll:true}));
+    radioPanel=createCityRadioControls(room.radio.audio,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
     cityControlStack.append(radioPanel.button);
     const disposeRoom=dispose;dispose=()=>{radioPanel?.dispose();disposeRoom();};
-    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Desk radio';detail.textContent='Click or tap the stereo beside the PC desk to choose Halloween music and sounds.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Lounge radio';detail.textContent='Click or tap the radio on the floating table beside the clear chair to choose Halloween music and sounds.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
-  if(room.windowAppearance){
-    const section=document.createElement('section');section.id='city-window-appearance-panel';section.className='city-window-panel city-window-appearance-panel';section.setAttribute('aria-label','City window appearance');
-    const heading=document.createElement('h2');heading.textContent='City windows';section.append(heading);
-    const options=[['shadowsPercent','city-window-shadows','Windows with moving shadows'],['illuminatedPercent','city-window-illuminated','Illuminated windows'],['tvPercent','city-window-tv','Windows with TV lights']] as const;
-    for(const [key,id,text] of options){
-      const label=document.createElement('label');label.htmlFor=id;label.textContent=text;
-      const row=document.createElement('div');row.className='city-window-slider-row';
-      const slider=document.createElement('input');slider.id=id;slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.value=String(room.windowAppearance.getSettings()[key]);
-      const output=document.createElement('output');output.setAttribute('for',id);output.textContent=slider.value+'%';
-      slider.setAttribute('aria-valuetext',slider.value+'%');slider.setAttribute('aria-describedby','city-window-appearance-note');
-      slider.addEventListener('focus',()=>keys.clear());
-      slider.addEventListener('input',()=>{room.windowAppearance!.setSettings({[key]:Number(slider.value)});output.textContent=slider.value+'%';slider.setAttribute('aria-valuetext',slider.value+'%');});
-      row.append(slider,output);section.append(label,row);
-    }
-    const note=document.createElement('p');note.id='city-window-appearance-note';note.textContent='Illuminated windows are open / lit. Shadow and TV percentages apply to these rooms.';section.append(note);cityControlStack.append(section);
+  if(room.neonClub){
+    clubPanel=createCityNeonClubControls(room.neonClub,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
+    cityControlStack.append(clubPanel.button);
+    const disposeRoom=dispose;dispose=()=>{clubPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Neon Loop Club';detail.textContent='Click or tap the club from the balcony for music and plaza disco lights, available in evening and night.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
-  if(room.plazaHolograms)cityControlStack.append(createCityHologramControls(room.plazaHolograms,()=>keys.clear()));
-  if(room.plazaStreams){
-    const section=document.createElement('section');section.id='city-stream-panel';section.className='city-window-panel';section.setAttribute('aria-label','Plaza data streams');
-    const label=document.createElement('label');label.htmlFor='city-stream-speed';label.textContent='Plaza & mall data stream speed';
-    const row=document.createElement('div');row.className='city-window-slider-row';
-    const slider=document.createElement('input');slider.id='city-stream-speed';slider.type='range';slider.min='0';slider.max='3';slider.step='.1';slider.value=String(room.plazaStreams.getSpeed());
-    const output=document.createElement('output');output.setAttribute('for',slider.id);
-    const refresh=()=>{output.textContent=Number(slider.value).toFixed(1)+'×';slider.setAttribute('aria-valuetext',Number(slider.value)===0?'Paused':output.textContent+' normal speed');};
-    refresh();slider.addEventListener('focus',()=>keys.clear());slider.addEventListener('input',()=>{room.plazaStreams!.setSpeed(Number(slider.value));refresh();});
-    row.append(slider,output);section.append(label,row);cityControlStack.append(section);
+  if(room.bath){
+    bathPanel=createCityBathControls(room.bath,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
+    cityControlStack.append(bathPanel.button);
+    const disposeRoom=dispose;dispose=()=>{bathPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Soaking tub';detail.textContent='Click or tap the tub or its water to fill, stop, drain, or choose a water color. The Soaking tub button opens the same controls.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
-  if(room.mallSigns)cityControlStack.append(createCityMallControls(room.mallSigns,()=>keys.clear()));
-  if(room.windowFixture){
-    const section=document.createElement('section');section.id='city-window-panel';section.className='city-window-panel';section.setAttribute('aria-label','Window, balcony door and city sound controls');
-    const label=document.createElement('label');label.htmlFor='city-window-select';label.textContent='Left city window';
-    const select=document.createElement('select');select.id='city-window-select';
-    for(const option of room.windowFixture.options){const o=document.createElement('option');o.value=option.id;o.textContent=option.label;select.append(o);}
-    select.value=String(room.windowFixture.getSnapshot().mode);
-    select.addEventListener('focus',()=>keys.clear());select.addEventListener('change',()=>{room.windowFixture!.setMode(select.value);if(select.value!=='closed')citySound?.prime();status.textContent=select.selectedOptions[0].textContent;});
-    const note=document.createElement('p');note.textContent='Open against the left wall or tilt the top inward.';
-    section.append(label,select,note);
-    if(room.doorFixture){
-      const door=document.createElement('div');door.className='city-balcony-door-controls';
-      const doorLabel=document.createElement('label');doorLabel.htmlFor='city-balcony-door-select';doorLabel.textContent='Balcony sliding door';
-      const doorSelect=document.createElement('select');doorSelect.id='city-balcony-door-select';
-      for(const option of room.doorFixture.options){const o=document.createElement('option');o.value=option.id;o.textContent=option.label;doorSelect.append(o);}
-      doorSelect.value=String(room.doorFixture.getSnapshot().mode);
-      doorSelect.addEventListener('focus',()=>keys.clear());
-      doorSelect.addEventListener('change',()=>{room.doorFixture!.setMode(doorSelect.value);citySound?.prime();status.textContent='Balcony door: '+doorSelect.selectedOptions[0].textContent;});
-      const doorNote=document.createElement('p');doorNote.id='city-balcony-door-status';doorNote.setAttribute('role','status');doorSelect.setAttribute('aria-describedby',doorNote.id);
-      let lastDoorNote='';refreshBalconyDoor=()=>{const snapshot=room.doorFixture!.getSnapshot();const message=snapshot.obstructed?'Doorway occupied — sliding paused.':snapshot.transitioning?'Sliding…':snapshot.mode==='closed'?'Closed. Open the door to walk through.':snapshot.mode==='half'?'Half open. Walk through the gap on the left.':'Open. The balcony is accessible.';if(message!==lastDoorNote){lastDoorNote=message;doorNote.textContent=message;}};
-      refreshBalconyDoor();door.append(doorLabel,doorSelect,doorNote);section.append(door);
-    }
-    if(citySound){const controls=createCitySoundControls(citySound,()=>keys.clear());section.append(controls.element);refreshCitySound=controls.refresh;}
-    cityControlStack.append(section);
+  if(room.plazaHolograms||room.plazaStreams||room.parkStreams||room.mallSigns){
+    plazaPanel=createCityPlazaControls(room,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
+    cityControlStack.append(plazaPanel.button);
+    const disposeRoom=dispose;dispose=()=>{plazaPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Plaza';detail.textContent='Click or tap a central-chip hologram from the balcony to mix projections, adjust data streams or edit Data Mall signs. The Plaza button opens the same controls.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+  }
+  if(room.windowFixture||room.doorFixture||room.windowAppearance){
+    windowPanel=createCityWindowControls(room,citySound,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}),message=>{status.textContent=message;});
+    cityControlStack.insertBefore(windowPanel.button,tvPanel?.button??radioPanel?.button??null);
+    refreshCitySound=windowPanel.refreshSound;refreshBalconyDoor=windowPanel.refreshDoor;
+    const disposeRoom=dispose;dispose=()=>{windowPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Windows & balcony';detail.textContent='Click or tap the apartment window or balcony door to open their controls, city-window appearance and ambience settings.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
   menuToggle.addEventListener('click', () => setMenu(menu.hidden));
   document.querySelector('#room-reset')!.addEventListener('click', reset);
@@ -323,7 +324,7 @@ try {
     const button=document.createElement('button');button.type='button';button.dataset.walk='jump';button.textContent='Climb bed';button.setAttribute('aria-label','Climb onto the bed');document.querySelector('.touch-walk')!.append(button);
   }
   window.addEventListener('keydown', event => {
-    if(radioPanel?.isOpen()){keys.clear();return;}
+    if(radioPanel?.isOpen()||bathPanel?.isOpen()||clubPanel?.isOpen()||weatherPanel?.isOpen()||tvPanel?.isOpen()||windowPanel?.isOpen()||plazaPanel?.isOpen()){keys.clear();return;}
     if (event.key === 'Escape') { setMenu(false, !menu.hidden); keys.clear(); return; }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof HTMLElement && event.target.closest('button, a, input, select, textarea')) return;
@@ -333,7 +334,7 @@ try {
     if (movementKeys.has(event.code)) { event.preventDefault(); keys.add(event.code); if(!event.repeat)citySound?.prime(); hint.classList.add('quiet'); }
   });
   window.addEventListener('keyup', event => keys.delete(event.code));
-  window.addEventListener('blur', () => { keys.clear(); touches.clear(); drag = null; radioClick=null; });
+  window.addEventListener('blur', () => { keys.clear(); touches.clear(); drag = null; sceneClick=null; });
   document.addEventListener('visibilitychange', () => keys.clear());
 
   canvas.addEventListener('pointerdown', event => {
@@ -342,19 +343,19 @@ try {
     canvas.focus({preventScroll: true});
     canvas.setPointerCapture(event.pointerId);
     touches.set(event.pointerId, {x: event.clientX, y: event.clientY});
-    radioClick=touches.size===1?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;
+    sceneClick=touches.size===1?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
     lastPinchDistance = 0;
     hint.classList.add('quiet');
   });
   canvas.addEventListener('pointermove', event => {
     if (!touches.has(event.pointerId)) return;
-    if(radioClick&&Math.hypot(event.clientX-radioClick.x,event.clientY-radioClick.y)>5)radioClick=null;
+    if(sceneClick&&Math.hypot(event.clientX-sceneClick.x,event.clientY-sceneClick.y)>5)sceneClick=null;
     touches.set(event.pointerId, {x: event.clientX, y: event.clientY});
     if (touches.size === 2) {
       const [a, b] = [...touches.values()];
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
-      if (lastPinchDistance) { camera.fov = THREE.MathUtils.clamp(camera.fov - (distance - lastPinchDistance) * .12, 38, 82); updateCameraProjection(); }
+      if (lastPinchDistance) { requestedFov = THREE.MathUtils.clamp(requestedFov - (distance - lastPinchDistance) * .12, MIN_ZOOM_FOV, MAX_ZOOM_FOV); updateCameraProjection(); }
       lastPinchDistance = distance;
       drag = null;
       return;
@@ -367,21 +368,38 @@ try {
     drag.y = event.clientY;
   });
   const stopDrag = (event: PointerEvent) => {
-    if(event.type==='pointerup'&&radioClick?.id===event.pointerId&&room.radio&&radioPanel){
+    if(event.type==='pointerup'&&sceneClick?.id===event.pointerId&&(room.radio||room.bath||room.neonClub||room.weatherStation||room.televisionFixture||room.windowFixture?.pickRoot||room.doorFixture?.pickRoot||room.plazaHolograms)){
       const rect=canvas.getBoundingClientRect(),pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
-      const ray=new THREE.Raycaster();ray.far=8;camera.updateMatrixWorld();ray.setFromCamera(pointer,camera);
-      const interior=room.radio.group.parent!;interior.updateWorldMatrix(true,true);
-      // Respect opaque room geometry so the stereo cannot be selected through a wall.
-      const hit=ray.intersectObject(interior,true).find(hit=>{
+      const ray=new THREE.Raycaster();ray.far=room.neonClub||room.plazaHolograms?180:room.windowFixture?.pickRoot||room.doorFixture?.pickRoot?25:room.televisionFixture?14:8;camera.updateMatrixWorld();ray.setFromCamera(pointer,camera);
+      // Transparent holograms render on layer 1 to exclude them from AO.
+      // Picking must see the same layers as the main camera, including the TV.
+      ray.layers.mask=camera.layers.mask;
+      room.scene.updateMatrixWorld(true);
+      const inRoot=(object:THREE.Object3D|null,root:THREE.Object3D|undefined)=>{if(!root)return false;for(;object;object=object.parent)if(object===root)return true;return false;};
+      const isWindowPart=(object:THREE.Object3D)=>inRoot(object,room.windowFixture?.pickRoot)||inRoot(object,room.doorFixture?.pickRoot);
+      const isPlazaHologram=(object:THREE.Object3D)=>inRoot(object,room.plazaHolograms?.pickRoot);
+      // Respect opaque scenery, including walls between the camera and the club.
+      const hit=ray.intersectObject(room.scene,true).find(hit=>{
         let object:THREE.Object3D|null=hit.object;while(object){if(!object.visible)return false;object=object.parent;}
+        if(isPlazaHologram(hit.object))return room.plazaHolograms!.isPickable(hit);
         const material=(hit.object as THREE.Mesh).material;
-        return !material|| (Array.isArray(material)?material:[material]).some(m=>m.visible&&(!m.transparent||m.opacity>.5));
+        // Window/door glass is intentionally almost clear, but still clickable.
+        return !material|| (Array.isArray(material)?material:[material]).some(m=>m.visible&&(isWindowPart(hit.object)||!m.transparent||m.opacity>.5));
       });
-      let object:THREE.Object3D|null=hit?.object??null;
-      while(object&&object!==room.radio.pickRoot)object=object.parent;
-      if(object)radioPanel.open();
+      const belongsTo=(root:THREE.Object3D|undefined)=>{
+        if(!root)return false;
+        for(let object:THREE.Object3D|null=hit?.object??null;object;object=object.parent)if(object===root)return true;
+        return false;
+      };
+      if(belongsTo(room.neonClub?.group))clubPanel?.open();
+      else if(hit&&isPlazaHologram(hit.object))plazaPanel?.open();
+      else if(hit&&isWindowPart(hit.object))windowPanel?.open();
+      else if(hit&&hit.distance<=8&&belongsTo(room.weatherStation?.pickRoot))weatherPanel?.open();
+      else if(hit&&hit.distance<=14&&room.televisionFixture?.pickRoots.some(belongsTo))tvPanel?.open();
+      else if(hit&&hit.distance<=8&&belongsTo(room.bath?.group))bathPanel?.open();
+      else if(hit&&hit.distance<=8&&belongsTo(room.radio?.pickRoot))radioPanel?.open();
     }
-    radioClick=null;
+    sceneClick=null;
     touches.delete(event.pointerId);
     if (drag?.id === event.pointerId) drag = null;
     lastPinchDistance = 0;
@@ -395,7 +413,7 @@ try {
   canvas.addEventListener('lostpointercapture', stopDrag);
   canvas.addEventListener('wheel', event => {
     event.preventDefault();
-    camera.fov = THREE.MathUtils.clamp(camera.fov + event.deltaY * .035, 38, 82);
+    requestedFov = THREE.MathUtils.clamp(requestedFov + event.deltaY * .035, MIN_ZOOM_FOV, MAX_ZOOM_FOV);
     updateCameraProjection();
   }, {passive: false});
 
@@ -467,6 +485,7 @@ try {
   function resize() {
     camera.aspect = innerWidth / innerHeight;
     updateCameraProjection();
+    renderer.setPixelRatio(roomPixelRatio());
     renderer.setSize(innerWidth, innerHeight);
     rendering.resize(innerWidth, innerHeight);
   }
@@ -489,15 +508,22 @@ try {
     floorHeight: room.floorHeight?.(camera.position.x, camera.position.z) ?? 0,
     celestial: sky?.getSnapshot(camera) ?? null,
     weather: room.environment?.getSnapshot(),
+    weatherStation: room.weatherStation?{...room.weatherStation.getSnapshot(),panelOpen:weatherPanel?.isOpen()}:undefined,
     windowFixture: room.windowFixture?.getSnapshot(),
+    windowControls:windowPanel?{panelOpen:windowPanel.isOpen()}:undefined,
     balconyDoor:room.doorFixture?.getSnapshot(),
     windowAppearance:room.windowAppearance?.getSettings(),
     plazaStreams:room.plazaStreams?{speed:room.plazaStreams.getSpeed()}:undefined,
+    parkStreams:room.parkStreams?{speed:room.parkStreams.getSpeed()}:undefined,
     mallSigns:room.mallSigns?.getLabels(),
     plazaHolograms:room.plazaHolograms?.getSnapshot(),
-    television:room.television?.getSnapshot(),
+    plazaControls:plazaPanel?{panelOpen:plazaPanel.isOpen()}:undefined,
+    neonClub:room.neonClub?{...room.neonClub.getSnapshot(),panelOpen:clubPanel?.isOpen()}:undefined,
+    television:room.television?{...room.television.getSnapshot(),panelOpen:tvPanel?.isOpen(),remote:room.televisionFixture?.remote.userData.remote}:undefined,
     holidays:room.holidays?.getSnapshot(),
     radio:room.radio?{...room.radio.audio.getSnapshot(),panelOpen:radioPanel?.isOpen(),position:room.radio.group.position.toArray()}:undefined,
+    bath:room.bath?{...room.bath.getSnapshot(),panelOpen:bathPanel?.isOpen()}:undefined,
+    toilet:isCity?room.scene.getObjectByName('Bathroom · wall-hung smart toilet')?.userData.toilet:undefined,
     cityAudio:citySound?.getSnapshot(),
     cityExterior: isCity ? room.scene.getObjectByName('North City · behind the island')?.userData.exterior : undefined,
     cityLife: isCity ? room.scene.getObjectByName('North City · behind the island')?.userData.life : undefined,
@@ -505,7 +531,7 @@ try {
     balconyExterior: isCity ? room.scene.getObjectByName('Balcony · rain-soaked Circuit Market and layered east skyline')?.userData.getSnapshot?.() : undefined,
     coordinateSystem: 'metres; Y up; north is negative Z; eye height 1.65 m',
     view: activeView, position: camera.position.toArray().map(value => +value.toFixed(3)),
-    look: {yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), fov: camera.fov,
+    look: {...perspectiveLensSnapshot(camera), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), fov: camera.fov,
       ...(isCity?{roll:camera.rotation.z,renderedPitch:camera.rotation.x,verticalCorrection:camera.userData.cityProjection?.correction,verticalShift:camera.userData.cityProjection?.verticalShift}:{})},
     menuOpen: !menu.hidden,
     animation: {clock: isCity ? 'visible-wall-time' : 'capped-frame-time', elapsedSeconds: elapsed,
@@ -518,7 +544,9 @@ try {
     materials: room.scene.userData.apartment?.design?.materials ?? (definition.kind === 'community' ? 'Embedded Blender-baked oak, boucle, wool and plaster; brass and opal glass' : 'Locally stored scanned PBR wood, leather, velvet, linen and plaster'),
     viewpoints: room.viewpoints.map(view => ({id: view.id, label: view.label})),
     controls: room.navigation?.controls ?? 'Drag to look; WASD/arrows to walk; scroll/pinch to zoom; F fullscreen; Room guide for viewpoints',
-    render: {calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures},
+    render: {calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures,
+      pixelRatio: renderer.getPixelRatio(), drawingBuffer: [canvas.width, canvas.height]},
+    ...(isCity ? { performance: { ...room.scene.userData.performance, ...rendering.getSnapshot(), loadingStages } } : {}),
   });
   window.advanceTime = milliseconds => {
     const total = THREE.MathUtils.clamp(milliseconds / 1000, 0, 30);

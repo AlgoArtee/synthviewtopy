@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CityRoundedBoxGeometry } from './osCityGeometry';
 import { createOsCityLife, CITY_BRIDGES } from './osCityLife';
 
-import { getCityWeatherPreset, getCityLeafMotion, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, getCityLeafMotion, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 import { createCityPrecipitation } from './osCityPrecipitation';
 import { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import { createCityDistantNeon } from './osCityDistantNeon';
@@ -14,7 +14,7 @@ import { CITY_RESIDENCE_ELEVATION, CITY_EXTERIOR_OFFSET } from './osCityLayout';
 export type { OsCityWeather } from './osCityWeather';
 export interface OsCityExterior {
   group: THREE.Group;
-  setWeather(mode: OsCityWeather,timeOfDay?:CityTimeOfDay): void;
+  setWeather(mode: OsCityWeather,timeOfDay?:CityTimeOfDay,season?:CitySeason): void;
   update(delta: number, elapsed: number): void;
   setWindowSettings(settings: CityWindowSettings): void;
 }
@@ -501,9 +501,10 @@ export function createOsCityExterior(): OsCityExterior {
   function updateLeaves(t:number){leafSeeds.forEach((l,i)=>{const fallHeight=29+CITY_RESIDENCE_ELEVATION,motion=getCityLeafMotion(group.userData.weather??'rain',t,l.phase,l.speed,fallHeight);leafDummy.position.set(l.x+motion.dx,20+CITY_RESIDENCE_ELEVATION-motion.age*fallHeight,l.z+motion.dz);leafDummy.rotation.set(motion.rx,motion.ry,motion.rz);leafDummy.scale.setScalar(.7+(i%7)*.08);leafDummy.updateMatrix();fallingLeaves.setMatrixAt(i,leafDummy.matrix);});fallingLeaves.instanceMatrix.needsUpdate=true;}
   updateLeaves(0);
   let timeOfDay:CityTimeOfDay='day';
-  function setWeather(mode: OsCityWeather,time:CityTimeOfDay='day') {
-    windowHolograms.setWeather(mode,time);
-    timeOfDay=time;life.setWeather(mode,time);precipitation.setWeather(mode,time);neonAtmosphere.setWeather(mode,time);skylineDetails.setWeather(mode,time);const p=getCityWeatherPreset(mode,time),raining=p.precipitation==='rain';
+  let season:CitySeason='summer';
+  function setWeather(mode: OsCityWeather,time:CityTimeOfDay='day',selectedSeason:CitySeason='summer') {season=selectedSeason;
+    windowHolograms.setWeather(mode,time,season);
+    timeOfDay=time;life.setWeather(mode,time,season);precipitation.setWeather(mode,time,season);neonAtmosphere.setWeather(mode,time,season);skylineDetails.setWeather(mode,time,season);const p=getCityWeatherPreset(mode,time,season),raining=p.precipitation==='rain';
     snowGroup.visible=mode==='snow';wetGroup.visible=p.wetness>.2;autumnGroup.visible=p.autumn;
     fallingLeaves.count=mode==='academic-rainy-dusk'?40:120;
     streetFill.color.set(p.color);streetFill.intensity=.75*p.ambient/.28;
@@ -513,7 +514,7 @@ export function createOsCityExterior(): OsCityExterior {
     group.userData.weather=mode;group.userData.timeOfDay=timeOfDay;group.userData.snowAccumulationVisible=snowGroup.visible;group.userData.rainWetness=raining;
     group.userData.weatherEffects={precipitation:p.precipitation,particleCount:precipitation.snapshot().particleCount,wetness:p.wetness,autumnLeaves:p.autumn,fallingLeafCount:p.autumn?fallingLeaves.count:0,settledLeafCount:p.autumn?320:0};
   }
-  group.userData.getWeatherSnapshot=()=>({...precipitation.snapshot(),timeOfDay,shelterDry:true,precipitationBoundaryZ:-4.8,wetness:getCityWeatherPreset(group.userData.weather as OsCityWeather,timeOfDay).wetness,autumnLeaves:autumnGroup.visible?fallingLeaves.count:0,lighting:neonAtmosphere.snapshot(),distantNeon:distantNeon.snapshot(),tvWindows:tvWindows.snapshot(),skylineDetails:skylineDetails.snapshot(),skyFill:{intensity:streetFill.intensity,color:streetFill.color.toArray()}});
+  group.userData.getWeatherSnapshot=()=>({...precipitation.snapshot(),timeOfDay,season,shelterDry:true,precipitationBoundaryZ:-4.8,wetness:getCityWeatherPreset(group.userData.weather as OsCityWeather,timeOfDay,season).wetness,autumnLeaves:autumnGroup.visible?fallingLeaves.count:0,lighting:neonAtmosphere.snapshot(),distantNeon:distantNeon.snapshot(),tvWindows:tvWindows.snapshot(),skylineDetails:skylineDetails.snapshot(),skyFill:{intensity:streetFill.intensity,color:streetFill.color.toArray()}});
   setWeather('rain');
   group.userData.exterior = { buildingCount: 34, panoramicLateralBlocks: 6, businessSignCount, windowLighting:{variants:glass.length,counts:windowCounts,emissiveRange:[Math.min(...glass.map(m=>m.emissiveIntensity)),Math.max(...glass.map(m=>m.emissiveIntensity))],independentRoomLayouts:4,variableCurtainsAndBlinds:true,seed:57431}, precipitationBoundaryZ: -4.8, seeded: true, features: ['Individually varied dark, warm, cool and occasional neon interiors','Variable curtains, blind depths and local room shadows','Six detailed lateral blocks for the full-wall panorama','Recessed multi-elevation glazing', 'Balconies and HVAC fans', 'Setback roofs, tanks and antennas', 'Framed typography and pictograms', 'Dimensional skybridges and conduits', 'Weather-dependent snow and wet materials','Moving lane traffic and reflected lights','Occupied pedestrian bridges','Cyan and pink dimensional human holograms','Dense anchored cable bundles','Rising vent steam'] };
   return { group, setWeather, setWindowSettings: tvWindows.setSettings, update(delta, elapsed) {

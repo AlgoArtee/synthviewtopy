@@ -1,0 +1,18 @@
+{
+  "errors": [],
+  "details": {
+    "meshes": 0,
+    "triangles": 0,
+    "invalid": 0,
+    "lights": 0,
+    "frameMedianMs": 16.700000000000728,
+    "render": {
+      "frame": 3236,
+      "calls": 908,
+      "triangles": 3405690,
+      "points": 672,
+      "lines": 8844
+    },
+    "ready": true
+  }
+}

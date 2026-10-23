@@ -1,3 +1,5 @@
+import { readLocalStorage, writeLocalStorage } from './browserStorage';
+
 export const PROJECT_SCHEMA_V2 = 'youtopy.lab-island/2.0' as const;
 export const PROJECT_STORAGE_KEY = 'youtopy_saved_project';
 export const LEGACY_PROJECT_BACKUP_KEY = 'youtopy_saved_project_v1_backup';
@@ -55,6 +57,8 @@ export interface ProjectPersistenceSnapshot {
   missingAssetIds: string[];
   persistentStorageGranted: boolean | null;
   lastError: string | null;
+  compatibilityWarning?: string | null;
+  saveState?: 'idle' | 'pending' | 'saving' | 'saved' | 'error';
   legacyBackupAvailable?: boolean;
   missingLegacyImportCount?: number;
 }
@@ -74,16 +78,26 @@ function transactionComplete(transaction: IDBTransaction): Promise<void> {
   });
 }
 
-function bytesToHex(bytes: ArrayBuffer) {
+function bytesToHex(bytes: ArrayBuffer | Uint8Array) {
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export async function sha256Blob(blob: Blob) {
-  return bytesToHex(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+  return sha256Bytes(new Uint8Array(await blob.arrayBuffer()));
 }
 
 export async function sha256Text(text: string) {
-  return bytesToHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return sha256Bytes(new TextEncoder().encode(text));
+}
+
+async function sha256Bytes(bytes: Uint8Array<ArrayBuffer>) {
+  // LAN HTTP is supported by the app, but Web Crypto digest requires a secure
+  // context. Keep the same SHA-256 format so existing saves/assets stay valid.
+  if (globalThis.crypto?.subtle) {
+    return bytesToHex(await globalThis.crypto.subtle.digest('SHA-256', bytes));
+  }
+  const { sha256 } = await import('@noble/hashes/sha2.js');
+  return bytesToHex(sha256(bytes));
 }
 
 function assetReferencesFromPayload(payload: any): PersistedAssetReference[] {
@@ -104,10 +118,12 @@ export class ProjectPersistenceStore {
   private missingAssetIds: string[] = [];
   private persistentStorageGranted: boolean | null = null;
   private lastError: string | null = null;
+  private writeQueue: Promise<void> = Promise.resolve();
 
   private openDatabase() {
     if (this.databasePromise) return this.databasePromise;
     this.databasePromise = new Promise<IDBDatabase>((resolve, reject) => {
+      let blocked = false;
       const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
       request.onupgradeneeded = () => {
         const database = request.result;
@@ -133,8 +149,23 @@ export class ProjectPersistenceStore {
           }
         }
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error('Project storage upgrade is blocked. Close other island tabs and retry.'));
+      };
+      request.onsuccess = () => {
+        const database = request.result;
+        if (blocked) { database.close(); return; }
+        database.onversionchange = () => {
+          database.close();
+          this.databasePromise = null;
+        };
+        resolve(database);
+      };
       request.onerror = () => reject(request.error ?? new Error('Unable to open project storage.'));
+    }).catch((error) => {
+      this.databasePromise = null;
+      throw error;
     });
     return this.databasePromise;
   }
@@ -210,7 +241,22 @@ export class ProjectPersistenceStore {
     return missing;
   }
 
+  private enqueueWrite<T>(write: () => Promise<T>): Promise<T> {
+    const result = this.writeQueue.then(write);
+    this.writeQueue = result.then(() => undefined, () => undefined);
+    return result.catch((error) => {
+      this.lastError = error instanceof Error ? error.message : String(error);
+      throw error;
+    });
+  }
+
   async saveProject(payload: any, options: { manual?: boolean } = {}) {
+    // Capture the requested state before an earlier save yields to rendering.
+    const document = structuredClone(payload);
+    return this.enqueueWrite(() => this.commitProject(document, options.manual === true));
+  }
+
+  private async commitProject(payload: any, manual: boolean) {
     if (payload?.schema !== PROJECT_SCHEMA_V2 || !Array.isArray(payload?.objects)) {
       throw new Error('Project validation failed: unsupported or incomplete project document.');
     }
@@ -225,30 +271,35 @@ export class ProjectPersistenceStore {
     }
     const database = await this.openDatabase();
     const savedAt = new Date().toISOString();
-    const previous = await this.getCurrentRecord();
-    const revision = Math.max(this.revision, previous?.revision ?? 0) + 1;
     const checksum = await sha256Text(JSON.stringify(payload));
-    const record: StoredProjectRecord = {
-      id: ACTIVE_PROJECT_ID,
-      revision,
-      savedAt,
-      checksum,
-      payload,
-    };
-    const recovery: StoredRevisionRecord = {
-      ...record,
-      revisionId: `${ACTIVE_PROJECT_ID}:${String(revision).padStart(12, '0')}`,
-    };
-    const storeNames = options.manual
+    const storeNames = manual
       ? ['projects', 'revisions', MANUAL_PROJECT_STORE]
       : ['projects', 'revisions'];
     const transaction = database.transaction(storeNames, 'readwrite');
     const completed = transactionComplete(transaction);
-    transaction.objectStore('projects').put(record);
-    transaction.objectStore('revisions').put(recovery);
-    if (options.manual) transaction.objectStore(MANUAL_PROJECT_STORE).put(record);
+    const projects = transaction.objectStore('projects');
+    const revisions = transaction.objectStore('revisions');
+    let revision = 0;
+    const previous = projects.get(ACTIVE_PROJECT_ID) as IDBRequest<StoredProjectRecord | undefined>;
+    previous.onsuccess = () => {
+      // Read and increment in the SAME write transaction, including across tabs.
+      revision = Math.max(this.revision, previous.result?.revision ?? 0) + 1;
+      const record: StoredProjectRecord = { id: ACTIVE_PROJECT_ID, revision, savedAt, checksum, payload };
+      projects.put(record);
+      revisions.put({ ...record, revisionId: `${ACTIVE_PROJECT_ID}:${String(revision).padStart(12, '0')}` });
+      if (manual) transaction.objectStore(MANUAL_PROJECT_STORE).put(record);
+      // Only inspect keys; cloning every recovery payload on every autosave
+      // needlessly copied megabytes onto the rendering thread.
+      let retained = 0;
+      const cursor = revisions.index('projectId').openKeyCursor(IDBKeyRange.only(ACTIVE_PROJECT_ID), 'prev');
+      cursor.onsuccess = () => {
+        const entry = cursor.result;
+        if (!entry) return;
+        if (++retained > MAX_RECOVERY_REVISIONS) revisions.delete(entry.primaryKey);
+        entry.continue();
+      };
+    };
     await completed;
-    await this.trimRecoveryRevisions();
     this.revision = revision;
     this.savedAt = savedAt;
     this.source = 'current';
@@ -257,7 +308,7 @@ export class ProjectPersistenceStore {
     return {
       revision,
       savedAt,
-      manual: options.manual === true,
+      manual,
       missingAssetIds: [...this.missingAssetIds],
     };
   }
@@ -295,26 +346,22 @@ export class ProjectPersistenceStore {
     return records.sort((a, b) => b.revision - a.revision);
   }
 
-  private async trimRecoveryRevisions() {
-    const records = await this.getRecoveryRecords();
-    const expired = records.slice(MAX_RECOVERY_REVISIONS);
-    if (!expired.length) return;
-    const database = await this.openDatabase();
-    const transaction = database.transaction('revisions', 'readwrite');
-    const completed = transactionComplete(transaction);
-    expired.forEach((record) => transaction.objectStore('revisions').delete(record.revisionId));
-    await completed;
+  async clearProjectDocuments() {
+    return this.enqueueWrite(() => this.clearWorkingDocuments());
   }
 
-  async clearProjectDocuments() {
-    const recoveries = await this.getRecoveryRecords();
+  private async clearWorkingDocuments() {
     const database = await this.openDatabase();
     const transaction = database.transaction(['projects', 'revisions'], 'readwrite');
     const completed = transactionComplete(transaction);
     transaction.objectStore('projects').delete(ACTIVE_PROJECT_ID);
-    recoveries.forEach((record) => {
-      transaction.objectStore('revisions').delete(record.revisionId);
-    });
+    const revisions = transaction.objectStore('revisions');
+    const cursor = revisions.index('projectId').openKeyCursor(IDBKeyRange.only(ACTIVE_PROJECT_ID));
+    cursor.onsuccess = () => {
+      if (!cursor.result) return;
+      revisions.delete(cursor.result.primaryKey);
+      cursor.result.continue();
+    };
     await completed;
     this.revision = 0;
     this.savedAt = null;
@@ -406,8 +453,10 @@ export class ProjectPersistenceStore {
 
   async backupLegacyPayload(payload: any) {
     if (!payload || payload.schema !== 'youtopy.lab-island/1.0') return;
-    if (!localStorage.getItem(LEGACY_PROJECT_BACKUP_KEY)) {
-      localStorage.setItem(LEGACY_PROJECT_BACKUP_KEY, JSON.stringify(payload));
+    if (!readLocalStorage(LEGACY_PROJECT_BACKUP_KEY)) {
+      // The original legacy key remains intact until the verified database
+      // migration commits, even if this optional extra copy cannot be written.
+      writeLocalStorage(LEGACY_PROJECT_BACKUP_KEY, JSON.stringify(payload));
     }
   }
 
@@ -425,12 +474,15 @@ export class ProjectPersistenceStore {
     let assetCount = 0;
     let manualRecord: StoredProjectRecord | null = null;
     try {
-      recoveryRevisionCount = (await this.getRecoveryRecords()).length;
-      manualRecord = await this.getManualRecord();
       const database = await this.openDatabase();
-      const transaction = database.transaction('assets', 'readonly');
+      const transaction = database.transaction(['assets', 'revisions', MANUAL_PROJECT_STORE], 'readonly');
       const completed = transactionComplete(transaction);
-      assetCount = await requestResult(transaction.objectStore('assets').count());
+      [recoveryRevisionCount, assetCount, manualRecord] = await Promise.all([
+        requestResult(transaction.objectStore('revisions').index('projectId').count(ACTIVE_PROJECT_ID)),
+        requestResult(transaction.objectStore('assets').count()),
+        requestResult(transaction.objectStore(MANUAL_PROJECT_STORE).get(ACTIVE_PROJECT_ID))
+          .then((record) => record ?? null),
+      ]);
       await completed;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : String(error);

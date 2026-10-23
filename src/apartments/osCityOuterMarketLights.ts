@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { getCityWeatherPreset, type OsCityWeather, type CityTimeOfDay } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type OsCityWeather, type CityTimeOfDay } from './osCityWeather';
 import type { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 
 interface Footprint {x:number;z:number;halfWidth:number;halfDepth:number}
@@ -140,15 +140,16 @@ export function createOsCityOuterMarketLights(neon:ReturnType<typeof createCityN
   const halos=glow('Outer market · light scattered through low haze',true,haloOpacity);
   const spills=glow('Outer market · soft ground light pools',false,spillOpacity);
   let weather:OsCityWeather='rain',timeOfDay:CityTimeOfDay='day';
-  function setWeather(mode:OsCityWeather,time:CityTimeOfDay){
-    weather=mode;timeOfDay=time;const p=getCityWeatherPreset(mode,time),haze=Math.min(1,p.fog/.018);
+  let season:CitySeason='summer';
+  function setWeather(mode:OsCityWeather,time:CityTimeOfDay,selectedSeason:CitySeason='summer'){season=selectedSeason;
+    weather=mode;timeOfDay=time;const p=getCityWeatherPreset(mode,time,season),haze=Math.min(1,p.fog/.018);
     fog.value=p.neonFogDensity;brightness.value=2.6*p.neonIntensity;
     haloOpacity.value=(.10+haze*.21)*(time==='night'?1.15:1);
     spillOpacity.value=.18+p.wetness*.17;
   }
   setWeather(weather,timeOfDay);
   return {group,setWeather,snapshot:()=>({clusterCount:clusters.length,vendorCount:vendors.length,clusters,vendors,palette,fixtures,
-    groundY:floorY,weather,timeOfDay,haloOpacity:haloOpacity.value,spillOpacity:spillOpacity.value,fogDensity:fog.value,
+    groundY:floorY,weather,timeOfDay,season,haloOpacity:haloOpacity.value,spillOpacity:spillOpacity.value,fogDensity:fog.value,
     drawCalls:group.children.length,additionalRealtimeLights:0,depthTest:true}),
     dispose:()=>{halos.dispose();spills.dispose();}};
 }

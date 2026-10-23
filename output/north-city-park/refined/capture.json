@@ -1,0 +1,73 @@
+{
+  "errors": [],
+  "details": {
+    "park": {
+      "name": "Circuit Garden",
+      "bounds": {
+        "minX": 16,
+        "maxX": 104,
+        "minZ": 60,
+        "maxZ": 118
+      },
+      "groundY": -14,
+      "treeCount": 17,
+      "pondCount": 2,
+      "bridgeCount": 3,
+      "benchCount": 6,
+      "stoneGardenCount": 6,
+      "ponds": [
+        {
+          "x": 44,
+          "z": 81,
+          "radiusX": 12,
+          "radiusZ": 8.8,
+          "waterY": -13.86
+        },
+        {
+          "x": 73,
+          "z": 98,
+          "radiusX": 13,
+          "radiusZ": 9.2,
+          "waterY": -13.86
+        }
+      ],
+      "drawCalls": 13,
+      "addedLights": 1,
+      "reflectionPasses": 1,
+      "weather": "rain",
+      "timeOfDay": "day",
+      "season": "summer",
+      "wetness": 1,
+      "animationTime": 7.199600000000014,
+      "disposed": false,
+      "plazaConnection": {
+        "x": 44,
+        "minZ": 52,
+        "maxZ": 63,
+        "width": 6
+      },
+      "features": [
+        "Cyan filament trees",
+        "Connected reflecting ponds",
+        "Three arched footbridges",
+        "Moss islands and stone cairns",
+        "Raked stone gardens",
+        "Wet circuit paths",
+        "Illuminated benches and bollards"
+      ]
+    },
+    "meshes": 13,
+    "triangles": 211870,
+    "invalid": 0,
+    "lights": 1,
+    "frameMedianMs": 16.700000000000728,
+    "render": {
+      "frame": 7184,
+      "calls": 1088,
+      "triangles": 4223780,
+      "points": 912,
+      "lines": 9404
+    },
+    "ready": true
+  }
+}

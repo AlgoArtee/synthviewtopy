@@ -77,6 +77,12 @@ function shell(nu:number,nv:number,point:(u:number,v:number,front:boolean)=>THRE
   return{geometry,seam};
 }
 export function createCityBedPillows(cotton:THREE.MeshPhysicalMaterial,seamMaterial:THREE.Material,support:Support,noise:Noise){
+  const builder = buildCityBedPillows(cotton, seamMaterial, support, noise);
+  let step = builder.next();
+  while (!step.done) step = builder.next();
+  return step.value;
+}
+export function* buildCityBedPillows(cotton:THREE.MeshPhysicalMaterial,seamMaterial:THREE.Material,support:Support,noise:Noise):Generator<string,THREE.Group,void>{
   const group=new THREE.Group();group.name='Bed · filled cotton pillows and staggered cat cushions';
   const specs:Record<string,unknown>[]=[],toeSamples:{z:number,depth:number}[]=[],wallBodies:THREE.Mesh[]=[];
   function add(name:string,geometry:THREE.BufferGeometry,seam:THREE.Vector3[],wall?:'east',compressedBase=!!wall){
@@ -103,6 +109,7 @@ export function createCityBedPillows(cotton:THREE.MeshPhysicalMaterial,seamMater
     return {p,body};
   }
   for(const spec of WALL_PILLOWS){
+    yield 'Arranging the pillows…';
     const {width:w,height:h,z,loft,pattern}=spec,creases=wrinkles(pattern);
     const point=(u:number,v:number,front:boolean)=>{
       const t=(v+1)/2,fill=Math.pow(Math.max(0,(1-u*u)*(1-v*v)),.51);
@@ -145,6 +152,7 @@ export function createCityBedPillows(cotton:THREE.MeshPhysicalMaterial,seamMater
     body.userData.pillow=metadata;wallBodies.push(body);specs.push({name:p.name,...metadata});
   }
   for(const spec of WINDOW_PILLOWS){
+    yield 'Arranging the pillows…';
     const creases=wrinkles(spec.pattern);
     // The geometry helper's winding expects vertical panels; map their axes to X/Y/Z.
     const point=(u:number,v:number,front:boolean)=>{
@@ -167,6 +175,7 @@ export function createCityBedPillows(cotton:THREE.MeshPhysicalMaterial,seamMater
   // actual large-pillow surfaces, while staying in front of their filled volume.
   const cellYZ=.018,frontField=new Map<string,number>();
   for(const body of wallBodies){
+    yield 'Arranging the cushions…';
     const pos=body.geometry.attributes.position,indices=body.geometry.index!;
     for(let k=0;k<indices.count;k+=3){
       const a=new THREE.Vector3().fromBufferAttribute(pos,indices.getX(k)),b=new THREE.Vector3().fromBufferAttribute(pos,indices.getX(k+1)),d=new THREE.Vector3().fromBufferAttribute(pos,indices.getX(k+2));
@@ -185,6 +194,7 @@ export function createCityBedPillows(cotton:THREE.MeshPhysicalMaterial,seamMater
   };
   const catCentres=WALL_PILLOWS.flatMap((p,i)=>i===WALL_PILLOWS.length-1?[p.z]:[p.z,(p.z+WALL_PILLOWS[i+1].z)*.5]);
   for(const [index,z] of catCentres.entries()){
+    yield 'Arranging the cushions…';
     const between=index%2===1,w=between?.80:.86,h=between?.69:.75,pattern=6+index,creases=wrinkles(pattern),seamDepth=between?.45:.61;
     const base=support(CITY_BED.maxX-.90,z)+.002,lean=.31;
     const point=(u:number,v:number,front:boolean)=>{

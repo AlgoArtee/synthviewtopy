@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
+import { ISLAND_WEATHER_OPTIONS, type IslandSeason, type IslandTimeOfDay } from './world/islandEnvironment';
 import { createIslandMenu } from './islandMenu';
 import { Zip, ZipPassThrough } from 'fflate';
 import { biomes, districts } from './data/districts';
@@ -25,6 +26,7 @@ import {
 } from './world/IslandWorld';
 import { EDITOR_ASSET_CATALOG, type EditorWorkspace } from './world/editorAssets';
 import { ENTRY_LOGISTICS_BUILDING_PROGRAM } from './world/entryLogisticsDistrict';
+import type { ProjectPersistenceSnapshot } from './persistence/ProjectPersistence';
 
 declare global {
   interface Window {
@@ -204,8 +206,34 @@ const visibilityInput = required<HTMLInputElement>('#object-visible');
 const collisionInput = required<HTMLInputElement>('#object-collision');
 const interactionOptionsContainer = required<HTMLElement>('#interaction-options');
 const saveProjectButton = required<HTMLButtonElement>('#save-project');
-const refreshProjectButton = required<HTMLButtonElement>('#refresh-project');
-const reloadCurrentBuildButton = required<HTMLButtonElement>('#reload-current-build');
+const restoreCheckpointButton = required<HTMLButtonElement>('#refresh-project');
+const resetAppDefaultsButton = required<HTMLButtonElement>('#reload-current-build');
+const projectSaveStatus = required<HTMLElement>('#project-save-status');
+const projectCheckpointStatus = required<HTMLElement>('#project-checkpoint-status');
+let projectActionBusy = false;
+
+function updateProjectControls(snapshot: ProjectPersistenceSnapshot) {
+  saveProjectButton.disabled = projectActionBusy;
+  restoreCheckpointButton.disabled = projectActionBusy || !snapshot.manualSaveAvailable;
+  resetAppDefaultsButton.disabled = projectActionBusy;
+  const checkpointDate = snapshot.manualSavedAt ? new Date(snapshot.manualSavedAt).toLocaleString() : null;
+  projectCheckpointStatus.textContent = checkpointDate
+    ? `Checkpoint saved: ${checkpointDate}` : 'No checkpoint saved in this browser.';
+  saveProjectButton.title = `Save this layout and environment as your checkpoint in this browser.${checkpointDate ? ` Replaces the checkpoint from ${checkpointDate}.` : ''}`;
+  restoreCheckpointButton.title = checkpointDate
+    ? `Restore the checkpoint from ${checkpointDate}, replacing the working layout. Newer autosaves will not be used.`
+    : 'Save a checkpoint first to enable Restore.';
+  const state = snapshot.saveState ?? 'idle';
+  projectSaveStatus.dataset.state = state;
+  projectSaveStatus.textContent = state === 'pending' ? 'Autosave pending…'
+    : state === 'saving' ? 'Saving layout…'
+    : state === 'error' ? 'Autosave needs attention'
+    : state === 'saved' ? 'Working layout saved in this browser'
+    : 'App defaults · autosave ready';
+  projectSaveStatus.title = snapshot.lastError ?? snapshot.compatibilityWarning
+    ?? (snapshot.savedAt ? `Working layout saved: ${new Date(snapshot.savedAt).toLocaleString()}` : 'Your next edit will autosave.');
+  saveProjectButton.dataset.persistenceStatus = snapshot.lastError || snapshot.compatibilityWarning ? 'warning' : 'ready';
+}
 const restoreWelcomeDistrictButton = required<HTMLButtonElement>('#restore-welcome-district');
 const projectBundleExportButton = required<HTMLButtonElement>('#project-bundle-export');
 const projectBundleImportButton = required<HTMLButtonElement>('#project-bundle-import');
@@ -213,9 +241,19 @@ const projectBundleInput = required<HTMLInputElement>('#project-bundle-file');
 const relinkMissingAssetsButton = required<HTMLButtonElement>('#relink-missing-assets');
 const themeToggleButton = required<HTMLButtonElement>('#toggle-theme');
 const undoActionButton = required<HTMLButtonElement>('#undo-action');
+const redoActionButton = required<HTMLButtonElement>('#redo-action');
 const envTimeSelect = required<HTMLSelectElement>('#env-time');
 const envWeatherSelect = required<HTMLSelectElement>('#env-weather');
 const envSeasonSelect = required<HTMLSelectElement>('#env-season');
+const academicWeatherGroup = document.createElement('optgroup');
+academicWeatherGroup.label = 'Academic';
+envWeatherSelect.replaceChildren();
+for (const option of ISLAND_WEATHER_OPTIONS) {
+  const element = new Option(option.label, option.id);
+  if (option.academic) academicWeatherGroup.append(element);
+  else envWeatherSelect.append(element);
+}
+envWeatherSelect.append(academicWeatherGroup);
 const corporatePlazaLightStrengthInput = required<HTMLInputElement>('#corporate-plaza-light-strength');
 const corporatePlazaLightStrengthOutput = required<HTMLOutputElement>('#corporate-plaza-light-strength-output');
 const envQualitySelect = required<HTMLSelectElement>('#env-quality');
@@ -1092,16 +1130,12 @@ const world = new IslandWorld(viewport, {
       sceneCardCopy.textContent = 'Interior Design · authored WALK geometry · isolated editable hierarchy';
     }
   },
-  onUndoStackChange: (canUndo) => {
+  onUndoStackChange: (canUndo, canRedo) => {
     undoActionButton.disabled = !canUndo;
+    redoActionButton.disabled = !canRedo;
   },
   onPersistenceChange: (snapshot) => {
-    const label = saveProjectButton.querySelector<HTMLElement>('.action-label');
-    if (label) label.textContent = snapshot.revision > 0 ? `Save · ${snapshot.revision}` : 'Save';
-    saveProjectButton.title = snapshot.savedAt
-      ? `Latest verified revision ${snapshot.revision} · ${new Date(snapshot.savedAt).toLocaleString()}`
-      : 'Save an atomic project revision';
-    saveProjectButton.dataset.persistenceStatus = snapshot.lastError ? 'warning' : 'ready';
+    updateProjectControls(snapshot);
     const missingCount = snapshot.missingAssetIds.length + Number(snapshot.missingLegacyImportCount ?? 0);
     relinkMissingAssetsButton.hidden = missingCount === 0;
     relinkMissingAssetsButton.title = missingCount
@@ -1200,10 +1234,10 @@ function applyWalkSpeed(value: number, persist = true) {
   const applied = world.setWalkSpeedKilometresPerHour(value);
   walkSpeedInput.value = applied.toFixed(1);
   walkSpeedInput.setAttribute('aria-valuetext', `${applied.toFixed(1)} kilometres per hour`);
-  if (persist) localStorage.setItem(walkSpeedStorageKey, String(applied));
+  if (persist) safeStorageWrite('local', walkSpeedStorageKey, String(applied));
   return applied;
 }
-applyWalkSpeed(Number(localStorage.getItem(walkSpeedStorageKey) ?? walkSpeedInput.value), false);
+applyWalkSpeed(Number(safeStorageRead('local', walkSpeedStorageKey) ?? walkSpeedInput.value), false);
 
 syncDefinitionCacheFromWorld();
 required<HTMLElement>('#district-count').textContent = String(districts.length).padStart(2, '0');
@@ -1426,61 +1460,70 @@ interactionOptionsContainer.querySelectorAll<HTMLInputElement>('input[type="chec
 });
 
 saveProjectButton.addEventListener('click', async () => {
+  if (projectActionBusy) return;
   if (currentSelection && !applyInspectorMetadata()) return;
-  saveProjectButton.disabled = true;
+  projectActionBusy = true;
+  updateProjectControls(world.getPersistenceSnapshot());
   try {
-    const snapshot = await world.saveProjectToLocalStorage(true);
-    toast(
-      'Layout Saved',
-      `Manual revision ${snapshot.manualSaveRevision} stores all moved building positions and scene edits.`,
-    );
+    await world.saveProjectToLocalStorage(true);
+    toast('Checkpoint saved', 'This layout and environment are saved in this browser. Later autosaves will keep this checkpoint intact.');
   } catch (error) {
-    toast('Save failed', error instanceof Error ? error.message : 'The previous recovery revision remains available.', 'error', 5600);
+    toast('Checkpoint save failed', error instanceof Error ? error.message : 'Your previous checkpoint remains available.', 'error', 5600);
   } finally {
-    saveProjectButton.disabled = false;
+    projectActionBusy = false;
+    updateProjectControls(world.getPersistenceSnapshot());
   }
 });
 
-refreshProjectButton.addEventListener('click', async () => {
-  refreshProjectButton.disabled = true;
+restoreCheckpointButton.addEventListener('click', async () => {
+  if (projectActionBusy) return;
+  if (!window.confirm('Restore your saved checkpoint? This replaces the working layout and environment, including edits made after the checkpoint.')) return;
+  projectActionBusy = true;
+  updateProjectControls(world.getPersistenceSnapshot());
+  loadingStatus.textContent = 'Restoring your saved checkpoint…';
+  loadingScreen.classList.remove('done');
   try {
-    if (await world.loadProjectFromPersistentStorage(true)) {
-      syncDefinitionCacheFromWorld();
-      if (currentSelection) {
-        updateInspector(world.getDefinition(currentSelection.id), world.getObjectState(currentSelection.id));
-      } else {
-        updateInspector(null);
-      }
-      syncEnvironmentUI();
-      syncFountainControlPanel();
-      toast('Saved Layout Restored', 'The latest working revision or protected manual Save was restored.');
+    await world.restoreSavedCheckpoint();
+    syncDefinitionCacheFromWorld();
+    if (currentSelection) {
+      updateInspector(world.getDefinition(currentSelection.id), world.getObjectState(currentSelection.id));
     } else {
-      toast('Load Failed', 'No verified project revision is available.', 'error');
+      updateInspector(null);
     }
+    syncEnvironmentUI();
+    syncFountainControlPanel();
+    toast('Checkpoint restored', 'Your saved checkpoint is now the working layout. Further edits will autosave separately.');
   } catch (error) {
-    toast('Refresh failed', error instanceof Error ? error.message : 'The project could not be restored.', 'error', 5600);
+    toast('Checkpoint restore failed', error instanceof Error ? error.message : 'The checkpoint could not be restored.', 'error', 5600);
   } finally {
-    refreshProjectButton.disabled = false;
+    projectActionBusy = false;
+    updateProjectControls(world.getPersistenceSnapshot());
+    loadingScreen.classList.add('done');
   }
 });
 
-reloadCurrentBuildButton.addEventListener('click', async () => {
+resetAppDefaultsButton.addEventListener('click', async () => {
+  if (projectActionBusy) return;
   const confirmed = window.confirm(
-    'Reload the current authored build? This clears working autosave overrides and recovery revisions. Your last manual Save and imported asset files are retained and can be restored with Refresh.',
+    'Reset the layout and environment to app defaults? This removes working autosaves and recovery history. Your saved checkpoint and imported files are kept. Use Restore checkpoint to return to your checkpoint.',
   );
   if (!confirmed) return;
-  reloadCurrentBuildButton.disabled = true;
-  reloadCurrentBuildButton.dataset.resetStatus = 'clearing';
+  projectActionBusy = true;
+  updateProjectControls(world.getPersistenceSnapshot());
+  resetAppDefaultsButton.dataset.resetStatus = 'clearing';
+  loadingStatus.textContent = 'Resetting to app defaults…';
+  loadingScreen.classList.remove('done');
   try {
     await world.clearPersistedProjectForCurrentBuild();
-    reloadCurrentBuildButton.dataset.resetStatus = 'reloading';
-    toast('Loading Current Build', 'Saved scene overrides were removed. Reloading the authored scene...');
-    window.setTimeout(() => window.location.reload(), 250);
+    resetAppDefaultsButton.dataset.resetStatus = 'reloading';
+    window.location.reload();
   } catch (error) {
-    reloadCurrentBuildButton.dataset.resetStatus = 'failed';
-    reloadCurrentBuildButton.disabled = false;
+    resetAppDefaultsButton.dataset.resetStatus = 'failed';
+    projectActionBusy = false;
+    updateProjectControls(world.getPersistenceSnapshot());
+    loadingScreen.classList.add('done');
     toast(
-      'Current build reload failed',
+      'Reset failed',
       error instanceof Error ? error.message : 'Saved scene overrides could not be cleared.',
       'error',
       5600,
@@ -1505,8 +1548,8 @@ restoreWelcomeDistrictButton.addEventListener('click', async () => {
   }
 });
 
-undoActionButton.addEventListener('click', () => {
-  if (world.undo()) {
+function restoreHistory(redo: boolean) {
+  if (redo ? world.redo() : world.undo()) {
     syncDefinitionCacheFromWorld();
     if (currentSelection) {
       updateInspector(world.getDefinition(currentSelection.id), world.getObjectState(currentSelection.id));
@@ -1515,11 +1558,13 @@ undoActionButton.addEventListener('click', () => {
     }
     syncEnvironmentUI();
     syncFountainControlPanel();
-    toast('Action Undone', 'The last customization or transformation step has been reverted.');
+    toast(redo ? 'Action Redone' : 'Action Undone', redo ? 'The previous action has been restored.' : 'The last customization or transformation step has been reverted.');
   } else {
-    toast('Cannot Undo', 'No remaining history steps in the undo stack.', 'error');
+    toast(redo ? 'Cannot Redo' : 'Cannot Undo', 'No remaining history steps.', 'error');
   }
-});
+}
+undoActionButton.addEventListener('click', () => restoreHistory(false));
+redoActionButton.addEventListener('click', () => restoreHistory(true));
 
 editStudioCollapseButton.addEventListener('click', () => {
   const collapsed = editWorkspacePanel.classList.toggle('collapsed');
@@ -1529,8 +1574,8 @@ editStudioCollapseButton.addEventListener('click', () => {
 saveInspectorChangesButton.addEventListener('click', async () => {
   if (!applyInspectorMetadata()) return;
   try {
-    const snapshot = await world.saveProjectToLocalStorage(true);
-    toast('Changes Saved', `Object changes are stored in verified revision ${snapshot.revision}.`);
+    await world.saveProjectToLocalStorage(false);
+    toast('Changes applied', 'The working layout is saved. Use Save checkpoint to replace your checkpoint.');
   } catch (error) {
     toast('Save failed', error instanceof Error ? error.message : 'Changes could not be persisted.', 'error', 5600);
   }
@@ -1617,7 +1662,7 @@ importInput.addEventListener('cancel', () => world.cancelImportPlacement());
 projectBundleExportButton.addEventListener('click', async () => {
   projectBundleExportButton.disabled = true;
   try {
-    await world.saveProjectToLocalStorage(true);
+    await world.saveProjectToLocalStorage(false);
     await world.exportProjectBundle();
     toast('Project Backup Ready', 'The ZIP contains project state and every persisted imported source asset.');
   } catch (error) {
@@ -1649,11 +1694,11 @@ projectBundleInput.addEventListener('change', async () => {
     syncDefinitionCacheFromWorld();
     updateInspector(null);
     toast(
-      'Project Restored',
-      `${integrity.entry.present}/${integrity.entry.expected} Welcome buildings and all verified assets were loaded.`,
+      'Backup imported',
+      `${integrity.entry.present}/${integrity.entry.expected} Welcome buildings and all verified assets were loaded. Your checkpoint is unchanged.`,
     );
   } catch (error) {
-    toast('Project restore failed', error instanceof Error ? error.message : 'The bundle is invalid.', 'error', 5600);
+    toast('Backup import failed', error instanceof Error ? error.message : 'The bundle is invalid.', 'error', 5600);
   } finally {
     projectBundleImportButton.disabled = false;
     loadingScreen.classList.add('done');
@@ -1769,6 +1814,11 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (editingText) return;
+  if ((event.ctrlKey || event.metaKey) && ['z', 'y'].includes(event.key.toLowerCase())) {
+    event.preventDefault();
+    restoreHistory(event.key.toLowerCase() === 'y' || event.shiftKey);
+    return;
+  }
   if (event.key.toLowerCase() === 'm') {
     event.preventDefault();
     void toggleAcademicAudio();
@@ -1861,7 +1911,7 @@ productionExportButton.addEventListener('click', async () => {
 let currentAcademicBuilding: AcademicCampusBuilding | null = null;
 
 function editableAcademicHistory(record: AcademicCampusBuilding) {
-  return localStorage.getItem(`blackwood-history:${record.id}`) ?? record.history;
+  return safeStorageRead('local', `blackwood-history:${record.id}`) ?? record.history;
 }
 
 function academicBuildingDisplayContent(record: AcademicCampusBuilding) {
@@ -1928,7 +1978,10 @@ academicMapClose.addEventListener('click', () => {
 });
 academicHistorySave.addEventListener('click', () => {
   if (!currentAcademicBuilding) return;
-  localStorage.setItem(`blackwood-history:${currentAcademicBuilding.id}`, academicHistoryEditor.value.trim());
+  if (!safeStorageWrite('local', `blackwood-history:${currentAcademicBuilding.id}`, academicHistoryEditor.value.trim())) {
+    toast('History not saved', 'Browser storage is unavailable. Keep a copy of your text and retry when storage is available.', 'error');
+    return;
+  }
   const display = academicBuildingDisplayContent(currentAcademicBuilding);
   toast('History saved', `${display.name}'s fictional history is stored in this browser.`);
 });
@@ -2153,7 +2206,7 @@ walkInteractionMenuCloseButton.addEventListener('click', () => {
 
 themeToggleButton.addEventListener('click', () => {
   const cleanTech = document.body.classList.toggle('theme-cleantech');
-  localStorage.setItem('youtopy_theme', cleanTech ? 'cleantech' : 'cybertech');
+  safeStorageWrite('local', 'youtopy_theme', cleanTech ? 'cleantech' : 'cybertech');
   updateThemeUI(cleanTech);
   world.setTimeOfDay(cleanTech ? 'noon' : 'night');
   syncEnvironmentUI();
@@ -2259,7 +2312,8 @@ fountainControlExit.addEventListener('click', () => {
 
 envTimeSelect.addEventListener('change', () => {
   world.saveUndoState();
-  world.setTimeOfDay(envTimeSelect.value as any);
+  world.setTimeOfDay(envTimeSelect.value as IslandTimeOfDay);
+  syncEnvironmentUI();
   toast('Time of Day Changed', `Atmospheric lighting morphing to ${envTimeSelect.options[envTimeSelect.selectedIndex].text}.`);
 });
 
@@ -2272,8 +2326,9 @@ envWeatherSelect.addEventListener('change', () => {
 
 envSeasonSelect.addEventListener('change', () => {
   world.saveUndoState();
-  world.setSeason(envSeasonSelect.value as any);
-  toast('Season Transition', `Foliage colors and ground conditions shifting to ${envSeasonSelect.options[envSeasonSelect.selectedIndex].text}.`);
+  world.setSeason(envSeasonSelect.value as IslandSeason);
+  syncEnvironmentUI();
+  toast('Season Transition', `Lighting, foliage and ground conditions shifting to ${envSeasonSelect.options[envSeasonSelect.selectedIndex].text}.`);
 });
 
 envQualitySelect.addEventListener('change', () => {
@@ -2786,7 +2841,7 @@ required<HTMLButtonElement>('#locate-synthetic-shore').addEventListener('click',
   toast('Synthetic Shore', 'Click the anchor pier to visit the beach, or approach its entrance in Walk.');
 });
 
-const savedTheme = localStorage.getItem('youtopy_theme');
+const savedTheme = safeStorageRead('local', 'youtopy_theme');
 if (savedTheme === 'cleantech') {
   document.body.classList.add('theme-cleantech');
   updateThemeUI(true);

@@ -1,4 +1,9 @@
-import { CITY_WEATHER_OPTIONS, CITY_TIME_OPTIONS, getCityWeatherPreset, getCityWeatherLightning, isCityWeather, isCityTimeOfDay, type OsCityWeather, type CityTimeOfDay } from './osCityWeather';
+import { CITY_WEATHER_OPTIONS, CITY_TIME_OPTIONS, CITY_SEASON_OPTIONS, getCityWeatherPreset, getCityWeatherLightning, isCityWeather, isCityTimeOfDay, isCitySeason, type OsCityWeather, type CityTimeOfDay, type CitySeason } from './osCityWeather';
+import { readLocalStorage, writeLocalStorage } from '../persistence/browserStorage';
+import { createOsCityBath } from './osCityBath';
+import { createOsCityToilet } from './osCityToilet';
+import { createOsCityTowel } from './osCityTowel';
+import { createOsCityBathShelves } from './osCityBathShelves';
 import * as THREE from 'three';
 import { CityRoundedBoxGeometry as RoundedBoxGeometry } from './osCityGeometry';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
@@ -6,6 +11,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { enableWorldSpaceUV } from './roomMaterials';
 import { createOsCityExterior } from './osCityExterior';
 import { createOsCityTV } from './osCityTV';
+import { createCityTVRemote } from './osCityTVRemote';
 import { createOsCityWindow } from './osCityWindow';
 import { createCityNavigation, cityFloorHeight } from './osCityNavigation';
 import { CITY_BED, CITY_WINDOW, CITY_EXTERIOR_OFFSET, CITY_RESIDENCE_ELEVATION, CITY_BALCONY, CITY_BALCONY_DOOR, CITY_KITCHEN_OFFSET_Z, insideCityFootprint } from './osCityLayout';
@@ -13,16 +19,37 @@ import { createOsCityBalcony } from './osCityBalcony';
 import { createOsCityBalconyDistrict } from './osCityBalconyDistrict';
 import { CITY_WINDOW_DEFAULTS, normalizeCityWindowSettings, type CityWindowSettings } from './osCityWindowTv';
 import type { LiminetteRoom } from './liminetteRoom';
-import { createOsCityFurnishings, OS_CITY_LOUNGE_OFFSET_Z } from './osCityFurnishings';
+import { buildOsCityFurnishings, OS_CITY_LOUNGE_OFFSET_Z } from './osCityFurnishings';
 import { createOsCityFridge } from './osCityFridge';
 import { createOsCityKettle } from './osCityKettle';
 import { createOsCityHolidays } from './osCityHolidays';
-import { createOsCityRadio } from './osCityRadio';
+import { CITY_RADIO_LAYOUT, createOsCityRadio } from './osCityRadio';
+import { createOsCityBookshelf } from './osCityBookshelf';
+import { yieldCityLoading } from './osCityPerformance';
 
 export const OS_CITY_APARTMENT_ID = 'os-city-apartment';
 
 /** Reference-authored North City residence. Dimensions in metres; north is negative Z. */
 export function createOsCityApartment(): LiminetteRoom {
+  const builder = buildOsCityApartment();
+  let step = builder.next();
+  while (!step.done) step = builder.next();
+  return step.value;
+}
+
+export async function loadOsCityApartment(onStage: (label: string) => void): Promise<LiminetteRoom> {
+  const builder = buildOsCityApartment();
+  let step = builder.next();
+  while (!step.done) {
+    onStage(step.value);
+    await yieldCityLoading();
+    step = builder.next();
+  }
+  return step.value;
+}
+
+function* buildOsCityApartment(): Generator<string, LiminetteRoom, void> {
+  yield 'Building the apartment…';
   RectAreaLightUniformsLib.init();
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#b8cfda');
   scene.userData.reflectionProbe = [-2, 1.7, .9];
@@ -130,9 +157,14 @@ export function createOsCityApartment(): LiminetteRoom {
   // Recessed three-sided cove gives the deep sleeping alcove a visible light source.
   for(const x of [CITY_BED.minX+.10,CITY_BED.maxX-.10])box('Alcove ceiling · recessed opal cove',whiteGlow,[x,3.46,CITY_BED.centerZ],[.025,.025,CITY_BED.depth-.12],.005);
   box('Alcove ceiling · north opal cove',whiteGlow,[CITY_BED.centerX,3.46,CITY_BED.minZ+.10],[CITY_BED.width-.2,.025,.025],.005);
-  const furnishings=createOsCityFurnishings(); interior.add(furnishings); materialReady.push(furnishings.userData.ready ?? Promise.resolve());
-  const radio=createOsCityRadio();interior.add(radio.group);block(1.91,5.68,.88,.43,1.1);
+  yield 'Furnishing the apartment…';
+  const furnishings=yield* buildOsCityFurnishings(); interior.add(furnishings); materialReady.push(furnishings.userData.ready ?? Promise.resolve());
+  const tvRemote=createCityTVRemote(television.controls,furnishings.userData.duvetHeightAt);interior.add(tvRemote.group);
+  const radio=createOsCityRadio();interior.add(radio.group);
+  block(CITY_RADIO_LAYOUT.x,CITY_RADIO_LAYOUT.z,CITY_RADIO_LAYOUT.depth,CITY_RADIO_LAYOUT.width,CITY_RADIO_LAYOUT.top);
+  interior.add(createOsCityBookshelf());
   const bedCollider=block(CITY_BED.centerX,CITY_BED.centerZ,CITY_BED.width,CITY_BED.depth,.66);block(-1.65,-.4,.52,.52,.7);block(-3.4,.4+OS_CITY_LOUNGE_OFFSET_Z,1.3,1.3,1.6);block(-.05,5.65,2.75,.64,.85);block(0,4.77,.4,.4,.5);
+  yield 'Fitting the bathroom and kitchen…';
   // Bathroom: tub north, sink west, WC east; lower doorway faces the main room.
   // The continuous alcove east wall also forms the bedroom/bathroom partition.
   wall('Bathroom south left panel',[-.58,1.75,-.15],[1.47,3.5,.13]);
@@ -158,12 +190,7 @@ export function createOsCityApartment(): LiminetteRoom {
   box('Bathroom porcelain floor',porcelain,[.11,.008,-1.57],[2.52,.016,2.8],0);
   for(let x=-1.12;x<1.35;x+=.5) box('Bathroom floor grout',floor,[x,.018,-1.57],[.005,.002,2.8],0);
   for(let z=-2.95;z<-.18;z+=.55) box('Bathroom floor grout',floor,[.11,.018,z],[2.52,.002,.005],0);
-  const tubProfile=[[0,0],[.7,0],[.83,.035],[.95,.22],[1,.5],[.995,.58],[.97,.605],[.92,.605],[.895,.57],[.86,.26],[.73,.13],[0,.13]];
-  const tubGeo=new THREE.LatheGeometry(tubProfile.map(([r,y])=>new THREE.Vector2(r,y)),128); tubGeo.scale(1.05,1,.44);
-  mesh(tubGeo,porcelain,'Continuous hollow soaking bathtub',v(.07,.025,-2.36));block(.07,-2.36,2.16,.93,.67);
-  mesh(new THREE.CylinderGeometry(.035,.035,.004,32),chrome,'Bath drain',v(.07,.158,-2.36));
-  tube('Bath wall-mounted mixer spout',[v(.75,.83,-2.94),v(.75,.83,-2.66),v(.75,.78,-2.58)],.018,chrome);
-  for(const x of [.59,.91])box('Bath mixer control',chrome,[x,.83,-2.91],[.065,.065,.06],.012);
+  const bath=createOsCityBath(porcelain,chrome);interior.add(bath.group);block(.07,-2.36,2.16,.93,.67);
   const basinGeo=new THREE.LatheGeometry([[0,0],[.22,0],[.32,.09],[.35,.17],[.345,.19],[.315,.19],[.29,.11],[.19,.045],[0,.045]].map(([r,y])=>new THREE.Vector2(r,y)),80);basinGeo.scale(.75,1,1.1);
   box('Floating vanity carcass',trim,[-.87,.5,-1.03],[.48,.42,.85],.025);box('Vanity underside shadow',dark,[-.94,.27,-1.03],[.34,.04,.67],.008);
   box('Vanity drawer reveal',floor,[-.618,.48,-1.03],[.007,.014,.73],.003);
@@ -172,30 +199,12 @@ export function createOsCityApartment(): LiminetteRoom {
   tube('Vanity gooseneck faucet',[v(-1.08,.78,-1.06),v(-1.08,1.15,-1.06),v(-.94,1.17,-1.06),v(-.9,1.1,-1.06)],.014,chrome);block(-.86,-1.03,.6,.95,1);
   const mirror=new Reflector(new THREE.CircleGeometry(.36,80),{color:0xcbd7e3,textureWidth:512,textureHeight:512,clipBias:.003});mirror.name='Round vanity planar mirror';mirror.position.set(-1.127,1.72,-1.03);mirror.rotation.y=Math.PI/2;interior.add(mirror);
   const mirrorRim=mesh(new THREE.TorusGeometry(.365,.012,8,96),whiteGlow,'Mirror edge diffuser',v(-1.12,1.72,-1.03));mirrorRim.rotation.y=Math.PI/2;
-  const wcGeo=new THREE.LatheGeometry([[0,0],[.17,0],[.19,.09],[.17,.28],[.25,.4],[.26,.44],[.22,.46],[.18,.37],[0,.3]].map(([r,y])=>new THREE.Vector2(r,y)),72);wcGeo.scale(1,1,1.25);
-  mesh(wcGeo,porcelain,'Porcelain WC bowl',v(.97,.025,-1.16));
-  const seat=mesh(new THREE.SphereGeometry(1,48,24),porcelain,'Soft-close WC seat',v(.97,.495,-1.16));seat.scale.set(.257,.038,.32);
-  box('Concealed WC support',porcelain,[1.15,.29,-1.25],[.42,.55,.45],.045);block(1.02,-1.16,.61,.75,.6);
-  box('Brushed dual flush panel',chrome,[1.327,1.02,-1.11],[.014,.14,.24],.01);
-  tube('Chrome towel rail',[v(1.29,1.54,-1.92),v(1.19,1.54,-1.92),v(1.19,1.54,-1.5),v(1.29,1.54,-1.5)],.013,chrome);
-  const towel = new THREE.MeshStandardMaterial({color:'#e4deea',roughness:.98,bumpMap:noise,bumpScale:.025});
-  box('Folded hand towel',towel,[1.18,1.37,-1.69],[.047,.33,.31],.02);
-  box('Small wall-mounted bath display',dark,[-.33,1.58,-2.916],[.61,.43,.022],.008);
-  const art=tex(c=>{const g=c.createLinearGradient(0,0,512,512);g.addColorStop(0,'#a7dbe9');g.addColorStop(.5,'#ded7ef');g.addColorStop(1,'#edacd7');c.fillStyle=g;c.fillRect(0,0,512,512);for(let i=0;i<140;i++){c.fillStyle='rgba(240,244,255,.12)';c.fillRect(random()*512,random()*512,1,180);}});
-  mesh(new THREE.PlaneGeometry(.57,.39),new THREE.MeshBasicMaterial({map:art}),'Pastel rain artwork',v(-.33,1.58,-2.901));
+  const toilet=createOsCityToilet();interior.add(toilet);block(1.02,-1.16,.61,.75,.95);
+  const towelRail = new THREE.CatmullRomCurve3([v(1.29,1.54,-1.92),v(1.19,1.54,-1.92),v(1.19,1.54,-1.5),v(1.29,1.54,-1.5)]);
+  mesh(new THREE.TubeGeometry(towelRail,64,.013,12,false),chrome,'Chrome towel rail',v(0,0,0));
+  interior.add(createOsCityTowel(towelRail));
+  interior.add(createOsCityBathShelves(chrome));
   for(const [x,z,w,d] of [[.1,-2.91,2.55,.019],[-1.12,-1.55,.019,2.7],[1.31,-1.55,.019,2.7]])box('Pink bathroom ceiling cove',pink,[x,3.4,z],[w,.016,d],.003);
-  // Small glass planter and a floating ceramic shelf echo the bathroom reference.
-  box('Bathroom display shelf',porcelain,[-.33,1.085,-2.82],[.43,.043,.29],.008);
-  const planterGlass=new THREE.MeshPhysicalMaterial({color:'#d5eaec',transmission:.6,thickness:.016,roughness:.12,transparent:true,opacity:.72,ior:1.46});
-  const potProfile=[[.05,0],[.073,.02],[.078,.065],[.06,.105],[.052,.105],[.065,.064],[.062,.026],[.045,.016]];
-  mesh(new THREE.LatheGeometry(potProfile.map(([r,y])=>new THREE.Vector2(r,y)),40),planterGlass,'Glass succulent planter',v(-.33,1.109,-2.79));
-  mesh(new THREE.CylinderGeometry(.055,.05,.04,32),new THREE.MeshStandardMaterial({color:'#b1aa9a',roughness:1}),'Pale planter gravel',v(-.33,1.144,-2.79));
-  const leafMaterial=new THREE.MeshStandardMaterial({color:'#a5c5bd',roughness:.55});
-  for(let i=0;i<24;i++){
-    const angle=i*2.39996, ring=i<10?1:i<19?.68:.39;
-    const leaf=mesh(new THREE.SphereGeometry(1,14,8),leafMaterial,'Succulent fleshy leaf',v(-.33+Math.sin(angle)*.032*ring,1.195+(1-ring)*.1,-2.79+Math.cos(angle)*.032*ring));
-    leaf.scale.set(.023*ring,.017,.085*ring);leaf.rotation.set(-.35-(1-ring)*.65,angle,0);
-  }
   // Right-hand kitchen: soft white cabinetry, quartz, sink, induction and cup.
   const kitchenStart=interior.children.length;
   const cabinet=new THREE.MeshStandardMaterial({color:'#dadcde',roughness:.38});
@@ -222,9 +231,12 @@ export function createOsCityApartment(): LiminetteRoom {
   kitchen.position.z=CITY_KITCHEN_OFFSET_Z;interior.add(kitchen);
   const fridge=createOsCityFridge();interior.add(fridge.group);colliders.push(fridge.collider);
   const balcony=createOsCityBalcony(colliders);interior.add(balcony);
+  yield 'Building the plaza…';
   const balconyDistrict=createOsCityBalconyDistrict();balconyDistrict.position.y=-CITY_RESIDENCE_ELEVATION;scene.add(balconyDistrict);materialReady.push(balconyDistrict.userData.ready ?? Promise.resolve());
   balconyDistrict.userData.placement={cityOffsetY:-CITY_RESIDENCE_ELEVATION,floorAbovePlaza:14+CITY_RESIDENCE_ELEVATION,coordinates:'District snapshots are local; world Y adds cityOffsetY'};
+  yield 'Building the city view…';
   const exterior = createOsCityExterior();exterior.group.position.set(CITY_EXTERIOR_OFFSET.x,-CITY_RESIDENCE_ELEVATION,CITY_EXTERIOR_OFFSET.z);scene.add(exterior.group);materialReady.push(exterior.group.userData.ready);
+  yield 'Preparing the room lighting…';
   const hemisphere = new THREE.HemisphereLight('#dceaff','#686b7f',.5); scene.add(hemisphere);
   const daylight=new THREE.DirectionalLight('#dcf0ff',.65);daylight.position.set(CITY_WINDOW.x-2,7,CITY_WINDOW.z-4);daylight.target.position.set(-1,0,2);daylight.castShadow=true;daylight.shadow.mapSize.set(2048,2048);Object.assign(daylight.shadow.camera,{left:-14,right:14,top:16,bottom:-16,near:.2,far:160});daylight.shadow.normalBias=.01;daylight.shadow.bias=-.00008;daylight.shadow.radius=5;daylight.shadow.blurSamples=12;scene.add(daylight,daylight.target);
   daylight.shadow.camera.updateProjectionMatrix();
@@ -256,25 +268,42 @@ export function createOsCityApartment(): LiminetteRoom {
   });
   // Seasonal colors reuse room fixtures; weather retains control of their intensity.
   const holidays=createOsCityHolidays(scene,[cyan,pink,whiteGlow],holiday=>balconyDistrict.userData.setHoliday(holiday));colliders.push(...holidays.colliders);
-  let weather: OsCityWeather = 'rain', timeOfDay:CityTimeOfDay='day', lastElapsed=0;
-  let weatherProfile=getCityWeatherPreset(weather,timeOfDay);
+  const environmentKey='north-city-environment-v1';
+  let weather: OsCityWeather = 'rain', timeOfDay:CityTimeOfDay='day', season:CitySeason='summer', lastElapsed=0;
+  try {
+    const saved=JSON.parse(readLocalStorage(environmentKey)??'null');
+    if(saved&&typeof saved==='object'){
+      if(typeof saved.weather==='string'&&isCityWeather(saved.weather))weather=saved.weather;
+      if(typeof saved.timeOfDay==='string'&&isCityTimeOfDay(saved.timeOfDay))timeOfDay=saved.timeOfDay;
+      if(typeof saved.season==='string'&&isCitySeason(saved.season))season=saved.season;
+    }
+  }catch{/* Invalid or unavailable preferences retain the room defaults. */}
+  const saveEnvironment=()=>writeLocalStorage(environmentKey,JSON.stringify({season,timeOfDay,weather}));
+  let weatherProfile=getCityWeatherPreset(weather,timeOfDay,season);
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const syncConditions = () => {
+    const conditions={season,timeOfDay,weather,holiday:holidays.controls.getSnapshot().holiday},now=Date.now();
+    balcony.userData.weatherStation.setConditions(conditions,now);furnishings.userData.setConditions(conditions,now);
+  };
+  const unsubscribeConditions=holidays.controls.subscribe(syncConditions);
   const applyWeather = () => {
-    const p=weatherProfile=getCityWeatherPreset(weather,timeOfDay);
+    const p=weatherProfile=getCityWeatherPreset(weather,timeOfDay,season);
     (scene.background as THREE.Color).set(p.sky); (scene.fog as THREE.FogExp2).color.set(p.sky); (scene.fog as THREE.FogExp2).density=p.fog;
     hemisphere.color.set(p.ambientColor);hemisphere.groundColor.set(p.groundColor);hemisphere.intensity=p.ambient;
     daylight.color.set(p.color);daylight.intensity=p.sun;daylight.position.fromArray(p.sunPosition);
     daylight.shadow.radius=weather==='clear'?timeOfDay==='day'?2.5:4:7;daylight.shadow.needsUpdate=true;
     windowLight.color.set(p.color);windowLight.intensity=p.window;windowBounce.color.set(p.color);windowBounce.intensity=p.window*.18;
     for(const fixture of interiorFixtures)fixture.light.intensity=fixture.intensity*p.fixtureIntensity;
-    exterior.setWeather(weather,timeOfDay);balcony.userData.setWetness(p.wetness);balconyDistrict.userData.setWeather?.(weather,timeOfDay);
+    exterior.setWeather(weather,timeOfDay,season);balcony.userData.setWetness(p.wetness);balconyDistrict.userData.setWeather?.(weather,timeOfDay,season);
+    syncConditions();
     scene.userData.cityRendering={environmentIntensity:p.environmentIntensity,exposure:p.exposure,bloomStrength:p.bloomStrength,bloomRadius:p.bloomRadius,bloomThreshold:p.bloomThreshold};
     scene.environmentIntensity=p.environmentIntensity;
-    scene.userData.weather={mode:weather,timeOfDay,sky:p.sky,daylightIntensity:p.sun,windowIntensity:p.window,fogDensity:p.fog,precipitation:p.precipitation,rainIntensity:p.rainIntensity,wetness:p.wetness,autumn:p.autumn,
+    scene.userData.weather={mode:weather,timeOfDay,season,sky:p.sky,daylightIntensity:p.sun,windowIntensity:p.window,fogDensity:p.fog,precipitation:p.precipitation,rainIntensity:p.rainIntensity,wetness:p.wetness,autumn:p.autumn,
       lighting:{sunColor:'#'+daylight.color.getHexString(),sunPosition:daylight.position.toArray(),sunTarget:daylight.target.position.toArray(),ambientColor:'#'+hemisphere.color.getHexString(),groundColor:'#'+hemisphere.groundColor.getHexString(),ambientIntensity:hemisphere.intensity,windowColor:'#'+windowLight.color.getHexString(),shadowRadius:daylight.shadow.radius,shadowFar:daylight.shadow.camera.far,neonIntensity:p.neonIntensity,windowGlow:p.windowGlow,fixtureIntensity:p.fixtureIntensity,neonFogDensity:p.neonFogDensity,...scene.userData.cityRendering}};
   };
-  const setWeather=(value:string)=>{if(isCityWeather(value)){weather=value;applyWeather();}};
-  const setTimeOfDay=(value:string)=>{if(isCityTimeOfDay(value)){timeOfDay=value;applyWeather();}};
+  const setWeather=(value:string)=>{if(isCityWeather(value)){weather=value;applyWeather();saveEnvironment();}};
+  const setTimeOfDay=(value:string)=>{if(isCityTimeOfDay(value)){timeOfDay=value;applyWeather();saveEnvironment();}};
+  const setSeason=(value:string)=>{if(isCitySeason(value)){season=value;applyWeather();saveEnvironment();}};
   const windowSettingsKey='north-city-window-appearance-v1';
   let windowSettings:CityWindowSettings={...CITY_WINDOW_DEFAULTS};
   try { windowSettings=normalizeCityWindowSettings(JSON.parse(localStorage.getItem(windowSettingsKey)??'{}')); } catch { /* Use defaults when storage is unavailable. */ }
@@ -290,21 +319,37 @@ export function createOsCityApartment(): LiminetteRoom {
     try {localStorage.setItem(streamSpeedKey,String(balconyDistrict.userData.getStreamSpeed()));} catch { /* Live control also works without storage. */ }
   };
   try {setStreamSpeed(Number(localStorage.getItem(streamSpeedKey)??'1'));} catch { /* Keep normal speed. */ }
+  const parkStreamSpeedKey='north-city-park-stream-speed-v1';
+  const setParkStreamSpeed=(value:number)=>{
+    balconyDistrict.userData.setParkStreamSpeed(value);
+    try {localStorage.setItem(parkStreamSpeedKey,String(balconyDistrict.userData.getParkStreamSpeed()));} catch { /* Live control also works without storage. */ }
+  };
+  try {setParkStreamSpeed(Number(localStorage.getItem(parkStreamSpeedKey)??'.2'));} catch { /* Keep the slow default. */ }
   const getWeatherSnapshot=()=>({...scene.userData.weather,actual:{sky:'#'+(scene.background as THREE.Color).getHexString(),fogColor:'#'+(scene.fog as THREE.FogExp2).color.getHexString(),fogDensity:(scene.fog as THREE.FogExp2).density,sunPosition:daylight.position.toArray(),sunTarget:daylight.target.position.toArray(),sunIntensity:daylight.intensity,sunColor:'#'+daylight.color.getHexString(),ambientColor:'#'+hemisphere.color.getHexString(),groundColor:'#'+hemisphere.groundColor.getHexString(),ambientIntensity:hemisphere.intensity,windowIntensity:windowLight.intensity,shadowEnabled:daylight.castShadow,shadowRadius:daylight.shadow.radius,shadowFar:daylight.shadow.camera.far,...scene.userData.actualCityRendering}});
   applyWeather();
   const viewpoints=[
     {id:'sleep',label:'Square bed & city alcove',position:v(-3.1,1.9,.2),target:v(-5.4,1.1,-5.4)},
-    {id:'lounge',label:'Clear chair & soft carpet',position:v(-1.72,1.4,2.36+OS_CITY_LOUNGE_OFFSET_Z),target:v(-3.2,1.15,-.45+OS_CITY_LOUNGE_OFFSET_Z)},
-    {id:'study',label:'Holographic workstation',position:v(-1.5,1.65,3.25),target:v(-.05,1.65,6.112)},
-    {id:'radio',label:'Desk radio · Nocturne 01',position:v(.84,1.46,4.28),target:v(1.91,.99,5.68)},
-    {id:'bathroom',label:'Pastel bathroom',position:v(.61,1.62,.08),target:v(.05,1.22,-2.18)},
+    {id:'lounge',label:'Clear chair, radio table & bookshelf',position:v(-1.2,1.58,4.05),target:v(-3.65,1.4,2.335)},
+    {id:'study',label:'Holographic workstation',position:v(-1.5,1.65,2.2),target:v(-.05,1.95,6.112)},
+    {id:'weather-station',label:'Balcony weather station',position:v(CITY_BALCONY.minX+1.5,1.55,-8.0),target:v(CITY_BALCONY.minX+.185,1.48,-8.1)},
+    {id:'radio',label:'Lounge radio · Nocturne 01',position:v(-1.86,1.35,3.52),target:v(CITY_RADIO_LAYOUT.x,1.01,CITY_RADIO_LAYOUT.z)},
+    {id:'bookshelf',label:'Liminality & systems bookshelf',position:v(-2.4,1.85,3.65),target:v(-4.61,2.39,2.335)},
+    {id:'bathroom',label:'Pastel bathroom',position:v(.61,1.62,.08),target:v(.05,.74,-2.18)},
+    {id:'bath-shower',label:'Bath shelves & shower',position:v(.61,1.75,-.38),target:v(.09,1.43,-2.66)},
+    {id:'bathtub',label:'Soaking tub · click to fill',position:v(.10,1.55,-1.23),target:v(.07,.32,-2.36)},
+    {id:'bathroom-toilet',label:'Wall-hung smart toilet',position:v(-.25,1.12,-.55),target:v(1.03,.48,-1.16)},
+    {id:'halloween-wall',label:'Halloween projection & bookshelf',position:v(-1.15,1.65,3.7),target:v(-4.78,1.9,3.6)},
     {id:'kitchen',label:'Kitchen',position:v(1.25,1.6,4.9),target:v(4.3,1.3,3.4)},
     {id:'balcony-door',label:'Door to the balcony',position:v(2.85,1.65,1),target:v(2.85,1.65,-3)},
     {id:'balcony',label:'Balcony · circuit city panorama',position:v(3.8,1.65,-5),target:v(55,-17,-5)},
     {id:'balcony-left',label:'Balcony · northern skyline',position:v(3.8,1.65,-5),target:v(80,2,-62)},
-    {id:'balcony-right',label:'Balcony · southern skyline',position:v(3.8,1.65,-5),target:v(80,2,56)},
+    {id:'balcony-right',label:'Balcony · garden & southern skyline',position:v(3.8,1.65,-5),target:v(70,-25,83)},
+    {id:'balcony-garden',label:'Balcony · Data Park',position:v(4.55,1.65,-5),target:v(63,-26,84)},
     {id:'balcony-transit',label:'City maglev through line',position:v(3.9,1.7,-3),target:v(102,37.5-CITY_RESIDENCE_ELEVATION,5)},
     {id:'balcony-plaza',label:'Balcony · main chip and mall alignment',position:v(4.775,1.65,-5),target:v(44,-28,-5)},
+    {id:'balcony-club',label:'Balcony · Neon Loop Club',position:v(4.775,1.65,-5),target:v(66.5,-27,-46.8)},
+    {id:'balcony-soma-clinic',label:'Balcony · SOMA:WERK clinic',position:v(4.775,1.65,-5),target:v(40.5,-26,-49)},
+    {id:'balcony-club-roof',label:'Balcony · Neon Loop rooftop lounge',position:v(4.775,1.65,-5),target:v(66.5,-18,-43)},
     {id:'balcony-mall',label:'Balcony · Data Mall facade',position:v(3.8,1.65,-5),target:v(88.6,-20,-5)},
       {id:'balcony-market-north',label:'Balcony · north market stalls',position:v(4.775,1.65,-5),target:v(48,-35,-39)},
       {id:'balcony-market-south',label:'Balcony · south market stalls',position:v(4.775,1.65,-5),target:v(46,-35,31)},
@@ -319,6 +364,7 @@ export function createOsCityApartment(): LiminetteRoom {
     {id:'city-reference',label:'Rainy neon city',position:v(wx,2.37,wz+2),target:v(wx,.2,-38+CITY_EXTERIOR_OFFSET.z)},
     {id:'city-detail',label:'Street life & holograms',position:v(wx,2.37,wz+.34),target:v(wx,-2.3,-42+CITY_EXTERIOR_OFFSET.z)},
     {id:'television',label:'Holographic TV',position:v(-5.8,2.0,-4.70),target:v(CITY_BED.minX+.16,2.12,CITY_BED.centerZ)},
+    {id:'tv-remote',label:'Bed TV remote',position:tvRemote.group.position.clone().add(v(.30,.66,.61)),target:tvRemote.group.position.clone().add(v(0,.02,0))},
     {id:'window',label:'Opening city window',position:v(-6.50,2.40,-6.25),target:v(-8.65,2.20,wz)},
     {id:'panorama',label:'Full-wall city window',position:v(wx,2.32,wz+4.10),target:v(wx,1.85,wz-13)},
     {id:'pillows',label:'Oversized cotton pillows',position:v(-5.20,2.55,-4.85),target:v(-1.8,1.32,-5.6)},
@@ -345,23 +391,28 @@ export function createOsCityApartment(): LiminetteRoom {
     {id:'ceiling-oblique-a',label:'Ceiling attachment A',position:v(-4.3,1.5,2.5),target:v(-2.7,3.35,.25)},
     {id:'ceiling-oblique-b',label:'Ceiling attachment B',position:v(-1.6,1.5,-2.4),target:v(-2.7,3.35,.25)}
   );
-  scene.userData.apartment={floorArea:143.833,location:{residence:'0.8.0',district:'North City',space:'City apartment'},design:{palette:'Pearl white, icy blue, pale pink, satin chrome',reference:'Six room references and rainy living-city reference; L-shaped floor plan',materials:'Microtextured plaster, porcelain, wrinkled cotton, acrylic, brushed chrome, shag wool'},outlook:{type:'Animated rainy North City with traffic, pedestrians, filigree ghosts in flowing long dresses, neon, cable bundles and steam'},northCity:{id:OS_CITY_APARTMENT_ID,level:'0.8.0',residenceElevation:CITY_RESIDENCE_ELEVATION,floorAbovePlaza:14+CITY_RESIDENCE_ELEVATION,cityOffsetY:-CITY_RESIDENCE_ELEVATION,livingArea:60.48,previousLivingArea:30.24,livingAreaRatio:2,referenceCount:10,balcony:{...CITY_BALCONY,door:CITY_BALCONY_DOOR,ceiling:balcony.userData.layout.ceiling},kitchen:{offsetZ:CITY_KITCHEN_OFFSET_Z},bed:{...CITY_BED,previousWidth:2.85,widthRatio:3,wallFittedSides:3},window:cityWindow.snapshot(),features:['Covered walkable wraparound balcony','Upper-floor slab and illuminated soffit','Weather-responsive circuit plaza','Walking plaza residents and elevated trains','Circuit plaza city panorama','Balcony sliding glass door','Relocated east-wall kitchen','Blanket beneath north-window pillows','Tilt-and-turn left window','Uninterrupted large panorama','Centred left-wall television','Varied illuminated city interiors','Expanded city-facing sleeping alcove','Full-wall modern glazing','Left-wall holographic TV','Large down-filled white duvet','Six oversized pillows, four opposite the TV','Seven puffy blue and magenta cat cushions in a staggered east-wall row','Pastel bathroom','Holographic desk','Helix night light','Concentric ceiling lights','Floating transparent chair','Circular luminous white rug','Kitchen','Walkable bed','Four times of day with six weather conditions and four Dark Academia presets','Moving city traffic','Occupied skybridges','Cyan and pink filigree ghosts with wind-blown gowns','Rising vent steam']}};
+  scene.userData.apartment={floorArea:143.833,location:{residence:'0.8.0',district:'North City',space:'City apartment'},design:{palette:'Pearl white, icy blue, pale pink, satin chrome',reference:'Six room references and rainy living-city reference; L-shaped floor plan',materials:'Microtextured plaster, porcelain, wrinkled cotton, acrylic, brushed chrome, shag wool'},outlook:{type:'Animated rainy North City with traffic, pedestrians, filigree ghosts in flowing long dresses, neon, cable bundles and steam'},northCity:{id:OS_CITY_APARTMENT_ID,level:'0.8.0',residenceElevation:CITY_RESIDENCE_ELEVATION,floorAbovePlaza:14+CITY_RESIDENCE_ELEVATION,cityOffsetY:-CITY_RESIDENCE_ELEVATION,livingArea:60.48,previousLivingArea:30.24,livingAreaRatio:2,referenceCount:10,balcony:{...CITY_BALCONY,door:CITY_BALCONY_DOOR,ceiling:balcony.userData.layout.ceiling},kitchen:{offsetZ:CITY_KITCHEN_OFFSET_Z},bed:{...CITY_BED,previousWidth:2.85,widthRatio:3,wallFittedSides:3},window:cityWindow.snapshot(),features:['Covered walkable wraparound balcony','Upper-floor slab and illuminated soffit','Weather-responsive circuit plaza','Walking plaza residents and elevated trains','Circuit plaza city panorama','Balcony sliding glass door','Relocated east-wall kitchen','Blanket beneath north-window pillows','Tilt-and-turn left window','Uninterrupted large panorama','Centred left-wall television','Varied illuminated city interiors','Expanded city-facing sleeping alcove','Full-wall modern glazing','Left-wall holographic TV','Large down-filled white duvet','Six oversized pillows, four opposite the TV','Seven puffy blue and magenta cat cushions in a staggered east-wall row','Pastel bathroom','Holographic desk','Helix night light','Concentric ceiling lights','Floating transparent chair','Circular luminous white rug','Kitchen','Walkable bed','Four independent seasons and times of day with six weather conditions and four Dark Academia presets','Moving city traffic','Occupied skybridges','Cyan and pink filigree ghosts with wind-blown gowns','Rising vent steam']}};
   scene.userData.apartment.workstation=furnishings.getObjectByName('Southern living-room workstation')?.userData.projections;
   scene.userData.apartment.northCity.kitchen.fridge=fridge.group.userData.appliance;
   scene.userData.apartment.northCity.kitchen.kettle=kettle.userData.appliance;
-  return {scene,spawn:v(-2.18,1.65,3.7),lookAt:v(-3,1.47,-1.5),bounds:{minX:CITY_BED.minX+.18,maxX:CITY_BALCONY.maxX,minZ:CITY_BALCONY.minZ,maxZ:5.97},colliders,viewpoints,fieldOfView:62,ready:Promise.all(materialReady).then(()=>undefined),navigation:createCityNavigation(colliders.filter(box=>box!==bedCollider),balcony.userData.guardrailColliders),floorHeight:cityFloorHeight,environment:{weatherOptions:CITY_WEATHER_OPTIONS,timeOptions:CITY_TIME_OPTIONS,setWeather,setTimeOfDay,getSnapshot:getWeatherSnapshot},
-    windowFixture:{options:cityWindow.options,setMode:cityWindow.setMode,getSnapshot:cityWindow.snapshot},
+  return {scene,spawn:v(-2.18,1.65,3.7),lookAt:v(-3,1.47,-1.5),bounds:{minX:CITY_BED.minX+.18,maxX:CITY_BALCONY.maxX,minZ:CITY_BALCONY.minZ,maxZ:5.97},colliders,viewpoints,fieldOfView:62,ready:Promise.all(materialReady).then(()=>undefined),navigation:createCityNavigation(colliders.filter(box=>box!==bedCollider),balcony.userData.guardrailColliders),floorHeight:cityFloorHeight,environment:{weatherOptions:CITY_WEATHER_OPTIONS,timeOptions:CITY_TIME_OPTIONS,seasonOptions:CITY_SEASON_OPTIONS,setWeather,setTimeOfDay,setSeason,getSnapshot:getWeatherSnapshot},
+    windowFixture:{pickRoot:cityWindow.group,options:cityWindow.options,setMode:cityWindow.setMode,getSnapshot:cityWindow.snapshot},
     television:television.controls,
+    televisionFixture:{pickRoots:[television.group,tvRemote.group],remote:tvRemote.group},
     radio,
+    weatherStation:balcony.userData.weatherStation,
+    neonClub:balconyDistrict.userData.clubControls,
+    bath,
     holidays:holidays.controls,
     doorFixture:balcony.userData.doorFixture,
     windowAppearance:{getSettings:()=>({...windowSettings}),setSettings:setWindowSettings},
     plazaStreams:{getSpeed:()=>balconyDistrict.userData.getStreamSpeed(),setSpeed:setStreamSpeed},
+    parkStreams:{getSpeed:()=>balconyDistrict.userData.getParkStreamSpeed(),setSpeed:setParkStreamSpeed},
     mallSigns:balconyDistrict.userData.mallSigns,
     plazaHolograms:balconyDistrict.userData.plazaHolograms,
     canWalk:(x,z,r)=>insideCityFootprint(x,z,r),
-    update:(t)=>{radio.update(t);cityWindow.update(t);television.update(t);holidays.update(t);balconyDistrict.userData.update?.(Math.min(.05,Math.max(0,t-lastElapsed)),t);exterior.update(Math.min(.05,Math.max(0,t-lastElapsed)),t);lastElapsed=t;daylight.intensity=weatherProfile.sun+getCityWeatherLightning(weather,t,reducedMotion.matches)*7;},
-    dispose:()=>{radio.dispose();holidays.dispose();television.dispose();balconyDistrict.userData.dispose?.();mirror.getRenderTarget().dispose();const gs=new Set<THREE.BufferGeometry>(),ms=new Set<THREE.Material>(),ts=new Set<THREE.Texture>();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points||o instanceof THREE.Line){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);Object.values(m).forEach(a=>{if(a instanceof THREE.Texture)ts.add(a);});if(m instanceof THREE.ShaderMaterial)Object.values(m.uniforms).forEach(u=>{if(u.value instanceof THREE.Texture)ts.add(u.value);});}}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());scene.clear();}
+    update:(t)=>{const now=Date.now();balcony.userData.weatherStation.updateClock(now);furnishings.userData.updateClock(now);furnishings.userData.update(t);bath.update(t);radio.update(t);cityWindow.update(t);television.update(t);holidays.update(t);balconyDistrict.userData.update?.(Math.min(.05,Math.max(0,t-lastElapsed)),t);exterior.update(Math.min(.05,Math.max(0,t-lastElapsed)),t);lastElapsed=t;daylight.intensity=weatherProfile.sun+getCityWeatherLightning(weather,t,reducedMotion.matches)*7;},
+    dispose:()=>{unsubscribeConditions();tvRemote.dispose();bath.dispose();radio.dispose();holidays.dispose();television.dispose();balconyDistrict.userData.dispose?.();mirror.getRenderTarget().dispose();const gs=new Set<THREE.BufferGeometry>(),ms=new Set<THREE.Material>(),ts=new Set<THREE.Texture>();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points||o instanceof THREE.Line){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);Object.values(m).forEach(a=>{if(a instanceof THREE.Texture)ts.add(a);});if(m instanceof THREE.ShaderMaterial)Object.values(m.uniforms).forEach(u=>{if(u.value instanceof THREE.Texture)ts.add(u.value);});}}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());scene.clear();}
   };
 }
 

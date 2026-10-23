@@ -1,0 +1,394 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Tub starts empty with tap off"
+    },
+    {
+      "pass": true,
+      "name": "Three stocked bath shelves replace the panel, artwork and plant",
+      "evidence": {
+        "shelves": 3,
+        "products": [
+          "Shampoo",
+          "Conditioner",
+          "Body wash",
+          "Hair cream",
+          "Peeling cream",
+          "Face cleanser",
+          "Bath cleaner",
+          "Hand soap"
+        ],
+        "wall": "north bathtub wall",
+        "width": 0.77,
+        "depth": 0.23,
+        "oldDisplay": false,
+        "oldArt": false,
+        "oldPlant": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Both shower outlets start off"
+    },
+    {
+      "pass": true,
+      "name": "Clicking the shower mixer opens shared bath controls"
+    },
+    {
+      "pass": true,
+      "name": "Rain shower runs into the bathtub and raises its water level",
+      "evidence": {
+        "level": 0.1083,
+        "percent": 11,
+        "flow": "filling",
+        "outlet": "rain",
+        "color": "#b2e0e8",
+        "waterVisible": true,
+        "waterHeight": 0.20562443181818157,
+        "waterRadius": [
+          0.8133556534090906,
+          0.3408347499999998
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "shower": {
+          "outlet": "rain",
+          "running": true,
+          "dropletsVisible": true,
+          "dropletCount": 288,
+          "rainHead": [
+            0.48,
+            2.245,
+            0
+          ],
+          "handHead": [
+            0.37,
+            1.48,
+            -0.43
+          ]
+        },
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Active outlet is accessible and tap can replace the shower"
+    },
+    {
+      "pass": true,
+      "name": "Hand shower replaces rainfall with a spray directed into the tub"
+    },
+    {
+      "pass": true,
+      "name": "Stop removes every shower jet and holds the water level"
+    },
+    {
+      "pass": true,
+      "name": "Selecting Fill tub turns off the shower and runs only the tap"
+    },
+    {
+      "pass": true,
+      "name": "Drain turns off the shower and empties the basin"
+    },
+    {
+      "pass": true,
+      "name": "Rain shower stops automatically below the rim"
+    },
+    {
+      "pass": true,
+      "name": "Full state disables both shower outlets and reports completion"
+    },
+    {
+      "pass": true,
+      "name": "Reduced-motion hand spray stays inside the actual water boundary",
+      "evidence": {
+        "count": 8,
+        "inside": true,
+        "finite": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Bath and shower controls fit a phone viewport"
+    },
+    {
+      "pass": true,
+      "name": "Hand shower also stops automatically when the tub is full"
+    },
+    {
+      "pass": true,
+      "name": "WC has a real cavity, separate seat, raised lid and human-scale seat height",
+      "evidence": {
+        "style": "Wall-hung smart washdown WC",
+        "width": 0.422,
+        "projection": 0.577,
+        "seatHeight": 0.48,
+        "floorClearance": 0.17,
+        "hollowBowl": true,
+        "openSeat": true,
+        "raisedLid": true,
+        "concealedConnections": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking the empty tub opens its controls"
+    },
+    {
+      "pass": true,
+      "name": "Empty state disables drain and stop"
+    },
+    {
+      "pass": true,
+      "name": "Modal controls suppress walking"
+    },
+    {
+      "pass": true,
+      "name": "Fill rises gradually; Stop holds a partial bath",
+      "evidence": {
+        "level": 0.3708,
+        "percent": 37,
+        "flow": "idle",
+        "outlet": "tap",
+        "color": "#b2e0e8",
+        "waterVisible": true,
+        "waterHeight": 0.30405937499999264,
+        "waterRadius": [
+          0.8989594581653217,
+          0.37670682056451577
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "shower": {
+          "outlet": null,
+          "running": false,
+          "dropletsVisible": false,
+          "dropletCount": 0,
+          "rainHead": [
+            0.48,
+            2.245,
+            0
+          ],
+          "handHead": [
+            0.37,
+            1.48,
+            -0.43
+          ]
+        },
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Stopped water level stays constant"
+    },
+    {
+      "pass": true,
+      "name": "Preset color immediately updates the water"
+    },
+    {
+      "pass": true,
+      "name": "Escape closes bathtub controls"
+    },
+    {
+      "pass": true,
+      "name": "Filling finishes automatically below the overflow/rim",
+      "evidence": {
+        "level": 1,
+        "percent": 100,
+        "flow": "idle",
+        "outlet": "tap",
+        "color": "#45bfbd",
+        "waterVisible": true,
+        "waterHeight": 0.54,
+        "waterRadius": [
+          0.9269298387096776,
+          0.3884277419354839
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "shower": {
+          "outlet": null,
+          "running": false,
+          "dropletsVisible": false,
+          "dropletCount": 0,
+          "rainHead": [
+            0.48,
+            2.245,
+            0
+          ],
+          "handHead": [
+            0.37,
+            1.48,
+            -0.43
+          ]
+        },
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking filled water opens color and drain controls"
+    },
+    {
+      "pass": true,
+      "name": "Custom color updates and is remembered"
+    },
+    {
+      "pass": true,
+      "name": "Drain lowers water without running tap",
+      "evidence": {
+        "level": 0.645,
+        "percent": 64,
+        "flow": "draining",
+        "outlet": "tap",
+        "color": "#729fcd",
+        "waterVisible": true,
+        "waterHeight": 0.4068749999998917,
+        "waterRadius": [
+          0.9111480846774066,
+          0.3818144354838656
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "shower": {
+          "outlet": null,
+          "running": false,
+          "dropletsVisible": false,
+          "dropletCount": 0,
+          "rainHead": [
+            0.48,
+            2.245,
+            0
+          ],
+          "handHead": [
+            0.37,
+            1.48,
+            -0.43
+          ]
+        },
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Fill reverses a running drain"
+    },
+    {
+      "pass": true,
+      "name": "Draining finishes empty, with no floating water or running tap"
+    },
+    {
+      "pass": true,
+      "name": "Open panel reflects automatic drain completion"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion still permits filling"
+    },
+    {
+      "pass": true,
+      "name": "Open panel reflects automatic fill completion"
+    },
+    {
+      "pass": true,
+      "name": "Drag-look never opens bathtub controls"
+    },
+    {
+      "pass": true,
+      "name": "Mobile panel fits viewport with all controls accessible"
+    },
+    {
+      "pass": true,
+      "name": "Mobile color button works"
+    },
+    {
+      "pass": true,
+      "name": "Closing returns keyboard focus to room"
+    },
+    {
+      "pass": true,
+      "name": "Entire Halloween sign is beside the shelf with over 30 cm clearance",
+      "evidence": {
+        "gap": 0.3650000357627867,
+        "intersects": false,
+        "shelf": [
+          [
+            -4.79999999961257,
+            2.1780000006705524,
+            1.510000011920929
+          ],
+          [
+            -4.429999992847443,
+            2.6269999946355815,
+            3.159999988079071
+          ]
+        ],
+        "sign": [
+          [
+            -4.755,
+            1.5300000059604644,
+            3.5250000238418577
+          ],
+          [
+            -4.755,
+            2.2299999940395354,
+            5.574999976158142
+          ]
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Shared picking still opens the lounge radio"
+    },
+    {
+      "pass": true,
+      "name": "New fixture geometry is finite",
+      "evidence": {
+        "vertices": 73151,
+        "invalid": 0
+      }
+    },
+    {
+      "pass": true,
+      "name": "Invalid colors ignored; denied persistence does not block live color changes"
+    },
+    {
+      "pass": true,
+      "name": "Reload remembers color and starts with an empty tub, tap and shower off"
+    },
+    {
+      "pass": true,
+      "name": "No browser errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "shelves-and-shower-off",
+    "rain-shower-running",
+    "hand-shower-running",
+    "shower-controls-mobile",
+    "bathroom-overview",
+    "smart-toilet",
+    "tub-empty",
+    "tub-full-lagoon",
+    "tub-rose",
+    "bath-controls-desktop",
+    "tub-drained",
+    "bath-controls-mobile",
+    "halloween-shelf-clearance",
+    "halloween-lounge"
+  ],
+  "pass": true
+}

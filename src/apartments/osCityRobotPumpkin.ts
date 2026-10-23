@@ -30,7 +30,7 @@ export function createCityRobotPumpkin() {
         float facet=.6+.4*max(0.0,dot(normalize(vNormal),normalize(vec3(-.4,.8,1.0))));
         vec3 light=mix(vec3(.30,.045,.006),vec3(1.0,.30,.025),rim)*facet;
         light+=vec3(.08,.65,.9)*sweep*.35;
-        gl_FragColor=vec4(light*uPower*scan,(.43+rim*.40)*exp(-uFog*length(vView)));
+        gl_FragColor=vec4(light*uPower*scan,(.18+rim*.34)*exp(-uFog*length(vView)));
         #include <colorspace_fragment>
       }`
   }));
@@ -40,7 +40,7 @@ export function createCityRobotPumpkin() {
   }));
   const amber = glow('#ff6a12'), cyan = glow('#48eaff'), hot = glow('#ffcc71');
   const recess = material(new THREE.MeshBasicMaterial({ color: '#100615', transparent: true,
-    opacity: .82, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    opacity: .32, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   const mesh = (parent: THREE.Object3D, name: string, g: THREE.BufferGeometry, m: THREE.Material, p = [0, 0, 0]) => {
     const object = new THREE.Mesh(geometry(g), m); object.name = name;
     object.position.set(p[0], p[1], p[2]); parent.add(object); return object;
@@ -149,6 +149,7 @@ export function createCityRobotPumpkin() {
   let elapsed = 0, disposed = false;
   return {
     group,
+    pickRoot:head,
     update(delta: number, reducedMotion: boolean, fog: number, power: number) {
       if (disposed || !group.visible) return;
       if (!reducedMotion) elapsed += Math.min(.1, Math.max(0, delta));

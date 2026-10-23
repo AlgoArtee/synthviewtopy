@@ -1,0 +1,158 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Tub starts empty with tap off"
+    },
+    {
+      "pass": true,
+      "name": "WC has a real cavity, separate seat, raised lid and human-scale seat height",
+      "evidence": {
+        "style": "Wall-hung smart washdown WC",
+        "width": 0.422,
+        "projection": 0.577,
+        "seatHeight": 0.48,
+        "floorClearance": 0.17,
+        "hollowBowl": true,
+        "openSeat": true,
+        "raisedLid": true,
+        "concealedConnections": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking the empty tub opens its controls"
+    },
+    {
+      "pass": true,
+      "name": "Empty state disables drain and stop"
+    },
+    {
+      "pass": true,
+      "name": "Modal controls suppress walking"
+    },
+    {
+      "pass": true,
+      "name": "Fill rises gradually; Stop holds a partial bath",
+      "evidence": {
+        "level": 0.3931,
+        "percent": 39,
+        "flow": "idle",
+        "color": "#b2e0e8",
+        "waterVisible": true,
+        "waterHeight": 0.31239375000000336,
+        "waterRadius": [
+          0.8999474848790326,
+          0.3771208508064518
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Stopped water level stays constant"
+    },
+    {
+      "pass": true,
+      "name": "Preset color immediately updates the water"
+    },
+    {
+      "pass": true,
+      "name": "Escape closes bathtub controls"
+    },
+    {
+      "pass": true,
+      "name": "Filling finishes automatically below the overflow/rim",
+      "evidence": {
+        "level": 1,
+        "percent": 100,
+        "flow": "idle",
+        "color": "#45bfbd",
+        "waterVisible": true,
+        "waterHeight": 0.54,
+        "waterRadius": [
+          0.9269298387096776,
+          0.3884277419354839
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking filled water opens color and drain controls"
+    },
+    {
+      "pass": true,
+      "name": "Custom color updates and is remembered"
+    },
+    {
+      "pass": true,
+      "name": "Drain lowers water without running tap",
+      "evidence": {
+        "level": 0.6467,
+        "percent": 65,
+        "flow": "draining",
+        "color": "#729fcd",
+        "waterVisible": true,
+        "waterHeight": 0.4075012500000055,
+        "waterRadius": [
+          0.9112223256048394,
+          0.3818455459677422
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Fill reverses a running drain"
+    },
+    {
+      "pass": true,
+      "name": "Draining finishes empty, with no floating water or running tap"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion still permits filling"
+    },
+    {
+      "pass": true,
+      "name": "Drag-look never opens bathtub controls"
+    },
+    {
+      "pass": true,
+      "name": "Mobile panel fits viewport with all controls accessible"
+    },
+    {
+      "pass": true,
+      "name": "Mobile color button works"
+    },
+    {
+      "pass": false,
+      "name": "Closing returns keyboard focus to room"
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "bathroom-overview",
+    "smart-toilet",
+    "tub-empty",
+    "tub-full-lagoon",
+    "tub-rose",
+    "bath-controls-desktop",
+    "tub-drained",
+    "bath-controls-mobile"
+  ],
+  "failure": "AssertionError [ERR_ASSERTION]: Closing returns keyboard focus to room\n    at check (file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-bathroom-check.mjs:7:91)\n    at file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-bathroom-check.mjs:63:50"
+}

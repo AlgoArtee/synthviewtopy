@@ -1,0 +1,6326 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Clinic identity and city metadata use SOMA:WERK",
+      "evidence": {
+        "name": "SOMA:WERK",
+        "type": "Ripperdoc clinic",
+        "width": 24,
+        "depth": 13,
+        "height": 23.5,
+        "footprint": {
+          "minX": -12.25,
+          "maxX": 12.25,
+          "minZ": -6.75,
+          "maxZ": 9.65
+        },
+        "record": {
+          "center": [
+            0,
+            11,
+            6.3
+          ],
+          "radius": 11.4,
+          "grooves": 49,
+          "depth": 12.6,
+          "flatBase": 0.12
+        },
+        "entrance": {
+          "halfWidth": 2.6,
+          "archCenter": 3.3,
+          "archTop": 5.9,
+          "threshold": 0.24,
+          "front": 5.95,
+          "back": 0.65,
+          "clearWidth": 4.4,
+          "glazed": true
+        },
+        "roboticArm": {
+          "base": [
+            8,
+            19.05,
+            1.7
+          ],
+          "shoulder": [
+            8,
+            20.1,
+            1.7
+          ],
+          "elbow": [
+            9.65,
+            22.1,
+            5.55
+          ],
+          "barrel": [
+            8.65,
+            20.6,
+            7.75
+          ],
+          "tip": [
+            2.65,
+            13.1,
+            8.15
+          ],
+          "baseAttached": true,
+          "barrelLength": 9.613012014972208,
+          "structuralLinks": [
+            [
+              [
+                8,
+                19.05,
+                1.7
+              ],
+              [
+                8,
+                20.1,
+                1.7
+              ]
+            ],
+            [
+              [
+                8,
+                20.1,
+                1.7
+              ],
+              [
+                9.65,
+                22.1,
+                5.55
+              ]
+            ],
+            [
+              [
+                9.65,
+                22.1,
+                5.55
+              ],
+              [
+                8.65,
+                20.6,
+                7.75
+              ]
+            ],
+            [
+              [
+                8.65,
+                20.6,
+                7.75
+              ],
+              [
+                2.65,
+                13.1,
+                8.15
+              ]
+            ]
+          ],
+          "clearOfEntrance": true
+        },
+        "display": {
+          "centerY": 17.35,
+          "radius": 3.58
+        },
+        "signs": [
+          "SOMA:WERK",
+          "RIPPERDOC CLINIC",
+          "CYBERNETIC IMPLANTS · NEUROWARE · SOMA THERAPY"
+        ],
+        "center": [
+          40.5,
+          -14,
+          -53.300000000000004
+        ],
+        "disposed": false,
+        "drawCalls": 29,
+        "lightIntensities": [
+          33.800000000000004,
+          23.92
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual circular body has a continuous front and 12.6 m of depth",
+      "evidence": [
+        {
+          "point": [
+            -8,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -8,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -8,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -4,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -4,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -4,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            0,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            0,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            0,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            4,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            4,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            4,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            8,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            8,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            8,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Real arched entry cuts through the record shell instead of painting a door onto it",
+      "evidence": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Treatment bay and door approach have continuous supported flooring",
+      "evidence": [
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            1
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            3.3999999999999986
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            5.5
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            1
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            3.3999999999999986
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            5.5
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            1
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            3.3999999999999986
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            5.5
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Entrance steps rise continuously from the base to the treatment floor",
+      "evidence": [
+        {
+          "point": [
+            0,
+            0.07999999821186066,
+            8.649999999999999
+          ],
+          "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+          "distance": 0.7200000017881365
+        },
+        {
+          "point": [
+            0,
+            0.1599999964237213,
+            7.950000000000003
+          ],
+          "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+          "distance": 0.6400000035762758
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            7.350000000000001
+          ],
+          "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+          "distance": 0.5600000053644152
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.5600000053644152
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Clinic components are visible inside open shelves without opaque cabinet faces hiding them",
+      "evidence": [
+        {
+          "point": [
+            -1.9799999999999969,
+            0.7899999999999991,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            -1.9799999999999969,
+            1.2800000000000011,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            -1.9799999999999969,
+            1.7700000000000031,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            -1.9799999999999969,
+            2.259999999999998,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            0.7899999999999991,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            1.2800000000000011,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            1.7700000000000031,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            2.259999999999998,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "The full 4.4 m clinic entrance and its 11 m approach remain free of market structures",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Robotic precision arm is physically seated on the shell with connected structural links",
+      "evidence": {
+        "anchor": {
+          "point": [
+            8,
+            19.184286491291246,
+            1.7000000000000028
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.815713508708754
+        },
+        "base": [
+          8,
+          19.05,
+          1.7
+        ],
+        "links": [
+          {
+            "length": 1.0500000000000007,
+            "hits": 8
+          },
+          {
+            "length": 4.64165918611007,
+            "hits": 1
+          },
+          {
+            "length": 2.844292530665579,
+            "hits": 2
+          },
+          {
+            "length": 9.613012014972208,
+            "hits": 7
+          }
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Record, entrance and complete robotic arm fit inside the pedestrian reservation",
+      "evidence": {
+        "footprint": {
+          "minX": -12.25,
+          "maxX": 12.25,
+          "minZ": -6.75,
+          "maxZ": 9.65
+        },
+        "bounds": {
+          "min": [
+            -11.850000381469727,
+            4.4703796220346703e-10,
+            -6.599999904632568
+          ],
+          "max": [
+            11.850000381469727,
+            22.91309356689453,
+            9.399999618530273
+          ]
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Merged clinic geometry stays finite and within its rendering budget",
+      "evidence": {
+        "fronts": [
+          {
+            "point": [
+              -8,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -8,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -8,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -4,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -4,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -4,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              0,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              0,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              0,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              4,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              4,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              4,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              8,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              8,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              8,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          }
+        ],
+        "entrance": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "floors": [
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              1
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              3.3999999999999986
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              5.5
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              1
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              3.3999999999999986
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              5.5
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              1
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              3.3999999999999986
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              5.5
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          }
+        ],
+        "steps": [
+          {
+            "point": [
+              0,
+              0.07999999821186066,
+              8.649999999999999
+            ],
+            "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+            "distance": 0.7200000017881365
+          },
+          {
+            "point": [
+              0,
+              0.1599999964237213,
+              7.950000000000003
+            ],
+            "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+            "distance": 0.6400000035762758
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              7.350000000000001
+            ],
+            "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+            "distance": 0.5600000053644152
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.5600000053644152
+          }
+        ],
+        "anchor": {
+          "point": [
+            8,
+            19.184286491291246,
+            1.7000000000000028
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.815713508708754
+        },
+        "links": [
+          {
+            "length": 1.0500000000000007,
+            "hits": 8
+          },
+          {
+            "length": 4.64165918611007,
+            "hits": 1
+          },
+          {
+            "length": 2.844292530665579,
+            "hits": 2
+          },
+          {
+            "length": 9.613012014972208,
+            "hits": 7
+          }
+        ],
+        "visibleStock": [
+          {
+            "point": [
+              -1.9799999999999969,
+              0.7899999999999991,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              -1.9799999999999969,
+              1.2800000000000011,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              -1.9799999999999969,
+              1.7700000000000031,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              -1.9799999999999969,
+              2.259999999999998,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              0.7899999999999991,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              1.2800000000000011,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              1.7700000000000031,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              2.259999999999998,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          }
+        ],
+        "entryObstructions": [],
+        "bounds": {
+          "min": [
+            -11.850000381469727,
+            4.4703796220346703e-10,
+            -6.599999904632568
+          ],
+          "max": [
+            11.850000381469727,
+            22.91309356689453,
+            9.399999618530273
+          ]
+        },
+        "triangles": 131100,
+        "drawCalls": 29,
+        "invalid": 0,
+        "worldPosition": [
+          40.5,
+          -38,
+          -53.300000000000004
+        ],
+        "base": [
+          8,
+          19.05,
+          1.7
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Plaza routes reserve the full clinic and projecting equipment footprint",
+      "evidence": {
+        "x": 40.5,
+        "z": -51.85,
+        "halfWidth": 12.25,
+        "halfDepth": 8.2
+      }
+    },
+    {
+      "pass": true,
+      "name": "Existing plaza population and quarter-club attendance remain intact"
+    },
+    {
+      "pass": true,
+      "name": "Relocated food/fish stands sit beyond the left plaza edge with clearance from existing back-market clusters",
+      "evidence": {
+        "backStalls": [
+          {
+            "name": "NOODLES",
+            "type": "noodles",
+            "x": 89,
+            "z": -111,
+            "width": 5.4,
+            "depth": 3.2,
+            "rotation": -1.5707963267948966,
+            "reference": "image_20261014_152320.jpg"
+          },
+          {
+            "name": "HOLO FISH",
+            "type": "fish",
+            "x": 89,
+            "z": -120,
+            "width": 5.4,
+            "depth": 2.8,
+            "rotation": -1.5707963267948966,
+            "reference": "image_20261014_152321_1.jpg"
+          }
+        ],
+        "minClusterClearance": 6.3999999999999995
+      }
+    },
+    {
+      "pass": true,
+      "name": "Complete clinic and arm remain clear of the elevated rail route",
+      "evidence": {
+        "railClearance": 59.36406603015212
+      }
+    },
+    {
+      "pass": true,
+      "name": "Room guide includes the new SOMA:WERK balcony viewpoint"
+    },
+    {
+      "pass": true,
+      "name": "Clinic bay and precision-arm lamps follow the shared day/night lighting profile",
+      "evidence": {
+        "day": [
+          33.800000000000004,
+          23.92
+        ],
+        "night": [
+          84.5,
+          59.800000000000004
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Room guide shortcut actually selects the clinic view",
+      "evidence": {
+        "view": "balcony-soma-clinic"
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clinic lighting remains valid in shared rainy weather"
+    },
+    {
+      "pass": true,
+      "name": "Clinic geometry, materials and textures dispose exactly once",
+      "evidence": {
+        "resources": 62,
+        "disposed": 62,
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "snapshot": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "snapshot": {
+    "name": "SOMA:WERK",
+    "type": "Ripperdoc clinic",
+    "width": 24,
+    "depth": 13,
+    "height": 23.5,
+    "footprint": {
+      "minX": -12.25,
+      "maxX": 12.25,
+      "minZ": -6.75,
+      "maxZ": 9.65
+    },
+    "record": {
+      "center": [
+        0,
+        11,
+        6.3
+      ],
+      "radius": 11.4,
+      "grooves": 49,
+      "depth": 12.6,
+      "flatBase": 0.12
+    },
+    "entrance": {
+      "halfWidth": 2.6,
+      "archCenter": 3.3,
+      "archTop": 5.9,
+      "threshold": 0.24,
+      "front": 5.95,
+      "back": 0.65,
+      "clearWidth": 4.4,
+      "glazed": true
+    },
+    "roboticArm": {
+      "base": [
+        8,
+        19.05,
+        1.7
+      ],
+      "shoulder": [
+        8,
+        20.1,
+        1.7
+      ],
+      "elbow": [
+        9.65,
+        22.1,
+        5.55
+      ],
+      "barrel": [
+        8.65,
+        20.6,
+        7.75
+      ],
+      "tip": [
+        2.65,
+        13.1,
+        8.15
+      ],
+      "baseAttached": true,
+      "barrelLength": 9.613012014972208,
+      "structuralLinks": [
+        [
+          [
+            8,
+            19.05,
+            1.7
+          ],
+          [
+            8,
+            20.1,
+            1.7
+          ]
+        ],
+        [
+          [
+            8,
+            20.1,
+            1.7
+          ],
+          [
+            9.65,
+            22.1,
+            5.55
+          ]
+        ],
+        [
+          [
+            9.65,
+            22.1,
+            5.55
+          ],
+          [
+            8.65,
+            20.6,
+            7.75
+          ]
+        ],
+        [
+          [
+            8.65,
+            20.6,
+            7.75
+          ],
+          [
+            2.65,
+            13.1,
+            8.15
+          ]
+        ]
+      ],
+      "clearOfEntrance": true
+    },
+    "display": {
+      "centerY": 17.35,
+      "radius": 3.58
+    },
+    "signs": [
+      "SOMA:WERK",
+      "RIPPERDOC CLINIC",
+      "CYBERNETIC IMPLANTS · NEUROWARE · SOMA THERAPY"
+    ],
+    "center": [
+      40.5,
+      -14,
+      -53.300000000000004
+    ],
+    "disposed": false,
+    "drawCalls": 29,
+    "lightIntensities": [
+      33.800000000000004,
+      23.92
+    ]
+  },
+  "geometry": {
+    "fronts": [
+      {
+        "point": [
+          -8,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -8,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -8,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -4,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -4,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -4,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          0,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          0,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          0,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          4,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          4,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          4,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          8,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          8,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          8,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      }
+    ],
+    "entrance": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "floors": [
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          1
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          3.3999999999999986
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          5.5
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          1
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          3.3999999999999986
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          5.5
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          1
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          3.3999999999999986
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          5.5
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      }
+    ],
+    "steps": [
+      {
+        "point": [
+          0,
+          0.07999999821186066,
+          8.649999999999999
+        ],
+        "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+        "distance": 0.7200000017881365
+      },
+      {
+        "point": [
+          0,
+          0.1599999964237213,
+          7.950000000000003
+        ],
+        "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+        "distance": 0.6400000035762758
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          7.350000000000001
+        ],
+        "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+        "distance": 0.5600000053644152
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.5600000053644152
+      }
+    ],
+    "anchor": {
+      "point": [
+        8,
+        19.184286491291246,
+        1.7000000000000028
+      ],
+      "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+      "distance": 3.815713508708754
+    },
+    "links": [
+      {
+        "length": 1.0500000000000007,
+        "hits": 8
+      },
+      {
+        "length": 4.64165918611007,
+        "hits": 1
+      },
+      {
+        "length": 2.844292530665579,
+        "hits": 2
+      },
+      {
+        "length": 9.613012014972208,
+        "hits": 7
+      }
+    ],
+    "visibleStock": [
+      {
+        "point": [
+          -1.9799999999999969,
+          0.7899999999999991,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          -1.9799999999999969,
+          1.2800000000000011,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          -1.9799999999999969,
+          1.7700000000000031,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          -1.9799999999999969,
+          2.259999999999998,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          0.7899999999999991,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          1.2800000000000011,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          1.7700000000000031,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          2.259999999999998,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      }
+    ],
+    "entryObstructions": [],
+    "bounds": {
+      "min": [
+        -11.850000381469727,
+        4.4703796220346703e-10,
+        -6.599999904632568
+      ],
+      "max": [
+        11.850000381469727,
+        22.91309356689453,
+        9.399999618530273
+      ]
+    },
+    "triangles": 131100,
+    "drawCalls": 29,
+    "invalid": 0,
+    "worldPosition": [
+      40.5,
+      -38,
+      -53.300000000000004
+    ],
+    "base": [
+      8,
+      19.05,
+      1.7
+    ]
+  },
+  "integration": {
+    "reservation": {
+      "x": 40.5,
+      "z": -51.85,
+      "halfWidth": 12.25,
+      "halfDepth": 8.2
+    },
+    "traffic": {
+      "active": false,
+      "elapsedSeconds": 0,
+      "plazaPopulation": 133,
+      "targetFraction": 0.25,
+      "targetCount": 33,
+      "insideCount": 0,
+      "hiddenCount": 0,
+      "arrivingCount": 0,
+      "leavingCount": 0,
+      "nextDepartureIn": null,
+      "departureIntervalRange": [
+        95,
+        185
+      ],
+      "doorRequested": false,
+      "events": [],
+      "visitors": [
+        {
+          "id": 0,
+          "state": "plaza",
+          "position": [
+            30.605277494534068,
+            -14.018,
+            -13.183284558849746
+          ],
+          "dueAt": 3,
+          "route": []
+        },
+        {
+          "id": 1,
+          "state": "plaza",
+          "position": [
+            39.117930096510776,
+            -14.018,
+            -37.32472367071826
+          ],
+          "dueAt": 8.870000000000001,
+          "route": []
+        },
+        {
+          "id": 3,
+          "state": "plaza",
+          "position": [
+            69.98164706766225,
+            -14.018,
+            -24.61909882840774
+          ],
+          "dueAt": 11.950000000000001,
+          "route": []
+        },
+        {
+          "id": 4,
+          "state": "plaza",
+          "position": [
+            55.922730376405696,
+            -14.018,
+            -63.12768419588579
+          ],
+          "dueAt": 15.030000000000001,
+          "route": []
+        },
+        {
+          "id": 5,
+          "state": "plaza",
+          "position": [
+            13.249232918743921,
+            -14.018,
+            52.63380734615058
+          ],
+          "dueAt": 18.11,
+          "route": []
+        },
+        {
+          "id": 7,
+          "state": "plaza",
+          "position": [
+            45.12460602414328,
+            -14.018,
+            -37.54368884247311
+          ],
+          "dueAt": 23.98,
+          "route": []
+        },
+        {
+          "id": 8,
+          "state": "plaza",
+          "position": [
+            22.32192879084056,
+            -14.018,
+            25.095594663810203
+          ],
+          "dueAt": 27.060000000000002,
+          "route": []
+        },
+        {
+          "id": 9,
+          "state": "plaza",
+          "position": [
+            73.8370643817636,
+            -14.018,
+            -11.044654767101399
+          ],
+          "dueAt": 30.14,
+          "route": []
+        },
+        {
+          "id": 10,
+          "state": "plaza",
+          "position": [
+            42.68566441243606,
+            -14.018,
+            -64.79279460189584
+          ],
+          "dueAt": 33.22,
+          "route": []
+        },
+        {
+          "id": 12,
+          "state": "plaza",
+          "position": [
+            53.7945295589978,
+            -14.018,
+            -8.985145383884898
+          ],
+          "dueAt": 36.300000000000004,
+          "route": []
+        },
+        {
+          "id": 13,
+          "state": "plaza",
+          "position": [
+            39.79270358134436,
+            -14.018,
+            -36.52437285682951
+          ],
+          "dueAt": 42.17,
+          "route": []
+        },
+        {
+          "id": 14,
+          "state": "plaza",
+          "position": [
+            26.29372043360149,
+            -14.018,
+            40.44488156536695
+          ],
+          "dueAt": 45.25,
+          "route": []
+        },
+        {
+          "id": 15,
+          "state": "plaza",
+          "position": [
+            74.07757587115596,
+            -14.018,
+            4.450788546799663
+          ],
+          "dueAt": 48.330000000000005,
+          "route": []
+        },
+        {
+          "id": 17,
+          "state": "plaza",
+          "position": [
+            50.0540782716905,
+            -14.018,
+            58.88400028503712
+          ],
+          "dueAt": 51.410000000000004,
+          "route": []
+        },
+        {
+          "id": 18,
+          "state": "plaza",
+          "position": [
+            52.99740313656785,
+            -14.018,
+            -8.898767860664137
+          ],
+          "dueAt": 57.28,
+          "route": []
+        },
+        {
+          "id": 19,
+          "state": "plaza",
+          "position": [
+            45.26108224329132,
+            -14.018,
+            -30.177487797020394
+          ],
+          "dueAt": 60.36,
+          "route": []
+        },
+        {
+          "id": 21,
+          "state": "plaza",
+          "position": [
+            73.03599880506675,
+            -14.018,
+            6.216497549938452
+          ],
+          "dueAt": 63.440000000000005,
+          "route": []
+        },
+        {
+          "id": 22,
+          "state": "plaza",
+          "position": [
+            56.41401927557392,
+            -14.018,
+            -74.5635077014865
+          ],
+          "dueAt": 66.52000000000001,
+          "route": []
+        },
+        {
+          "id": 23,
+          "state": "plaza",
+          "position": [
+            76.06583558600167,
+            -14.018,
+            56.060831684674625
+          ],
+          "dueAt": 69.60000000000001,
+          "route": []
+        },
+        {
+          "id": 24,
+          "state": "plaza",
+          "position": [
+            40.64074534925456,
+            -14.018,
+            7.274128071845271
+          ],
+          "dueAt": 75.47,
+          "route": []
+        },
+        {
+          "id": 26,
+          "state": "plaza",
+          "position": [
+            25.249695110464238,
+            -14.018,
+            45.92249872036507
+          ],
+          "dueAt": 78.55,
+          "route": []
+        },
+        {
+          "id": 27,
+          "state": "plaza",
+          "position": [
+            68.67954047216952,
+            -14.018,
+            10.361809057992872
+          ],
+          "dueAt": 81.63000000000001,
+          "route": []
+        },
+        {
+          "id": 28,
+          "state": "plaza",
+          "position": [
+            78.06398421988871,
+            -14.018,
+            -66.65177829512344
+          ],
+          "dueAt": 84.71000000000001,
+          "route": []
+        },
+        {
+          "id": 29,
+          "state": "plaza",
+          "position": [
+            78.79079153008792,
+            -14.018,
+            49.37289917485807
+          ],
+          "dueAt": 90.58000000000001,
+          "route": []
+        },
+        {
+          "id": 31,
+          "state": "plaza",
+          "position": [
+            43.91032296723761,
+            -14.018,
+            -31.44791601338918
+          ],
+          "dueAt": 93.66000000000001,
+          "route": []
+        },
+        {
+          "id": 32,
+          "state": "plaza",
+          "position": [
+            12.779858277387925,
+            -14.018,
+            39.87090034991933
+          ],
+          "dueAt": 96.74,
+          "route": []
+        },
+        {
+          "id": 33,
+          "state": "plaza",
+          "position": [
+            68.90962593444924,
+            -14.018,
+            -2.8466668074312964
+          ],
+          "dueAt": 99.82000000000001,
+          "route": []
+        },
+        {
+          "id": 35,
+          "state": "plaza",
+          "position": [
+            56.94796142708692,
+            -14.018,
+            32.011281491227955
+          ],
+          "dueAt": 102.9,
+          "route": []
+        },
+        {
+          "id": 36,
+          "state": "plaza",
+          "position": [
+            31.07433736803261,
+            -14.018,
+            6.540902431747122
+          ],
+          "dueAt": 108.77000000000001,
+          "route": []
+        },
+        {
+          "id": 37,
+          "state": "plaza",
+          "position": [
+            29.48317766339216,
+            -14.018,
+            -33.383880720856546
+          ],
+          "dueAt": 111.85000000000001,
+          "route": []
+        },
+        {
+          "id": 38,
+          "state": "plaza",
+          "position": [
+            12.546651998910544,
+            -14.018,
+            32.85930688445059
+          ],
+          "dueAt": 114.93,
+          "route": []
+        },
+        {
+          "id": 40,
+          "state": "plaza",
+          "position": [
+            65.61139317123728,
+            -14.018,
+            -30.589999999999996
+          ],
+          "dueAt": 118.01,
+          "route": []
+        },
+        {
+          "id": 41,
+          "state": "plaza",
+          "position": [
+            44.4296347783897,
+            -14.018,
+            31.77820483704416
+          ],
+          "dueAt": 123.88000000000001,
+          "route": []
+        }
+      ]
+    },
+    "rail": {
+      "closed": false,
+      "length": 782.5236234121737,
+      "routePoints": [
+        [
+          300,
+          45,
+          -330
+        ],
+        [
+          298.8359948107576,
+          44.985577767114115,
+          -328.54527758451286
+        ],
+        [
+          297.6717199646202,
+          44.97139988130491,
+          -327.0907685818801
+        ],
+        [
+          296.50718841197664,
+          44.95745465467103,
+          -325.6364628472404
+        ],
+        [
+          295.3424129981251,
+          44.9437304867376,
+          -324.18235030156984
+        ],
+        [
+          294.1774064694942,
+          44.930215859743036,
+          -322.7284209288108
+        ],
+        [
+          293.01218147966694,
+          44.916899334010985,
+          -321.2746647729507
+        ],
+        [
+          291.84675064392025,
+          44.90376954394746,
+          -319.8210719957858
+        ],
+        [
+          290.6811264180726,
+          44.890815192132216,
+          -318.36763271571584
+        ],
+        [
+          289.5153211889147,
+          44.87802504590113,
+          -316.914337110676
+        ],
+        [
+          288.3493473361562,
+          44.86538793361236,
+          -315.46117548555173
+        ],
+        [
+          287.18321711528614,
+          44.852892739027446,
+          -314.0081381165218
+        ],
+        [
+          286.016942707363,
+          44.84052839760008,
+          -312.55521530366605
+        ],
+        [
+          284.85053632834877,
+          44.828283893405526,
+          -311.10239749777185
+        ],
+        [
+          283.6840100099207,
+          44.81614825265741,
+          -309.6496750180307
+        ],
+        [
+          282.51737585732553,
+          44.804110542293564,
+          -308.19703836405034
+        ],
+        [
+          281.3506458434897,
+          44.7921598637415,
+          -306.7444779503574
+        ],
+        [
+          280.1838319704783,
+          44.78028535054206,
+          -305.29198429845576
+        ],
+        [
+          279.0169461562141,
+          44.76847616316955,
+          -303.83954788686066
+        ],
+        [
+          277.85000033319386,
+          44.75672148605039,
+          -302.3871592651267
+        ],
+        [
+          276.68300637264963,
+          44.745010522830306,
+          -300.9348089506391
+        ],
+        [
+          275.5159761615306,
+          44.73333249320637,
+          -299.48248751566257
+        ],
+        [
+          274.348921542534,
+          44.72167662839622,
+          -298.0301855039776
+        ],
+        [
+          273.18185437238236,
+          44.71003216780552,
+          -296.5778934947017
+        ],
+        [
+          272.0147864887109,
+          44.69838835478844,
+          -295.12560205239885
+        ],
+        [
+          270.8477297313943,
+          44.686734432956555,
+          -293.6733017449409
+        ],
+        [
+          269.68069595296186,
+          44.67505964237888,
+          -292.22098314779527
+        ],
+        [
+          268.51369699974157,
+          44.66335321548572,
+          -290.7686368118746
+        ],
+        [
+          267.34674474993653,
+          44.65160437353473,
+          -289.31625330222187
+        ],
+        [
+          266.179851080875,
+          44.63980232235551,
+          -287.8638231485262
+        ],
+        [
+          265.01302791135464,
+          44.62793624883402,
+          -286.41133688906467
+        ],
+        [
+          263.8462871683365,
+          44.61599531661388,
+          -284.9587850204421
+        ],
+        [
+          262.679640834605,
+          44.603968662597055,
+          -283.50615804806614
+        ],
+        [
+          261.51310089575617,
+          44.59184539238668,
+          -282.053446411228
+        ],
+        [
+          260.34667943425944,
+          44.57961457721752,
+          -280.6006405912449
+        ],
+        [
+          259.18038849016114,
+          44.567265248420114,
+          -279.14773092890823
+        ],
+        [
+          258.01424027054605,
+          44.55478639550469,
+          -277.6947078762334
+        ],
+        [
+          256.8482469297551,
+          44.54216695967085,
+          -276.24156171341366
+        ],
+        [
+          255.68242074766536,
+          44.52939583148975,
+          -274.7882827615683
+        ],
+        [
+          254.51677408011932,
+          44.51646184612476,
+          -273.33486131153415
+        ],
+        [
+          253.3513192816744,
+          44.50335377813951,
+          -271.881287517912
+        ],
+        [
+          252.18606884297614,
+          44.49006033862998,
+          -270.42755156059303
+        ],
+        [
+          251.02103534750452,
+          44.47657017031077,
+          -268.9736435809739
+        ],
+        [
+          249.85623143779134,
+          44.4628718425967,
+          -267.51955362973763
+        ],
+        [
+          248.69166984848565,
+          44.4489538473687,
+          -266.0652716978573
+        ],
+        [
+          247.5273633922719,
+          44.43480459410953,
+          -264.6107876885757
+        ],
+        [
+          246.36332502507014,
+          44.420412405915236,
+          -263.1560914882307
+        ],
+        [
+          245.19956781038243,
+          44.40576551421042,
+          -261.70117291093504
+        ],
+        [
+          244.03610491617093,
+          44.39085205373244,
+          -260.2460216836143
+        ],
+        [
+          242.87294963472345,
+          44.37566005769986,
+          -258.79062745955054
+        ],
+        [
+          241.71011534310426,
+          44.36017745209049,
+          -257.3349797573285
+        ],
+        [
+          240.54761561670563,
+          44.34439205182757,
+          -255.8790680911459
+        ],
+        [
+          239.38546416841766,
+          44.328291554574406,
+          -254.4228818826758
+        ],
+        [
+          238.2236748581112,
+          44.311863535294485,
+          -252.96641046056806
+        ],
+        [
+          237.0622616168601,
+          44.2950954394333,
+          -251.50964295268076
+        ],
+        [
+          235.9012386144262,
+          44.27797457942328,
+          -250.05256848301704
+        ],
+        [
+          234.7406202468604,
+          44.26048812859387,
+          -248.59517614303797
+        ],
+        [
+          233.58042088380557,
+          44.242623111151076,
+          -247.13745466054252
+        ],
+        [
+          232.4206553279143,
+          44.22436640278528,
+          -245.67939296252922
+        ],
+        [
+          231.26133843935114,
+          44.20570471844997,
+          -244.2209796890958
+        ],
+        [
+          230.10248517972,
+          44.186624606120176,
+          -242.76220323325816
+        ],
+        [
+          228.9441109455824,
+          44.16711244534285,
+          -241.30305214536256
+        ],
+        [
+          227.78623121701168,
+          44.14715443439124,
+          -239.8435146749948
+        ],
+        [
+          226.62886170767868,
+          44.12673658530285,
+          -238.38357894339134
+        ],
+        [
+          225.47201837654828,
+          44.10584471648852,
+          -236.92323294131126
+        ],
+        [
+          224.31571744012015,
+          44.0844644451134,
+          -235.46246452706552
+        ],
+        [
+          223.15997538524192,
+          44.06258117923912,
+          -234.00126142471598
+        ],
+        [
+          222.0048087892236,
+          44.04018010592222,
+          -232.5396109777671
+        ],
+        [
+          220.85023480629627,
+          44.017246191879345,
+          -231.07750074520507
+        ],
+        [
+          219.69621258648624,
+          43.993776173475716,
+          -229.61496371441206
+        ],
+        [
+          218.54160938276394,
+          43.969998854997876,
+          -228.15289013535474
+        ],
+        [
+          217.3860387625411,
+          43.94600583556329,
+          -226.69158449488287
+        ],
+        [
+          216.22957328850228,
+          43.92179585527662,
+          -225.2309905165284
+        ],
+        [
+          215.07228346314744,
+          43.89736750924006,
+          -223.77105314343947
+        ],
+        [
+          213.9142381407989,
+          43.87271925260363,
+          -222.31171870798437
+        ],
+        [
+          212.755504501466,
+          43.847849396184316,
+          -220.85293456860524
+        ],
+        [
+          211.59614824245216,
+          43.82275610636212,
+          -219.39464903998052
+        ],
+        [
+          210.4362337542866,
+          43.79743740440412,
+          -217.93681131917052
+        ],
+        [
+          209.27582429624903,
+          43.77189116552856,
+          -216.4793714251215
+        ],
+        [
+          208.11498228653682,
+          43.746115120266296,
+          -215.02228029416557
+        ],
+        [
+          206.9537689063337,
+          43.72010684025271,
+          -213.56548902512318
+        ],
+        [
+          205.7922449810599,
+          43.69386375204805,
+          -212.1089497366805
+        ],
+        [
+          204.6304703792835,
+          43.66738311755319,
+          -210.65261457226143
+        ],
+        [
+          203.46850467581456,
+          43.64066204237044,
+          -209.19643629729862
+        ],
+        [
+          202.30640698208487,
+          43.61369746500227,
+          -207.74036785724485
+        ],
+        [
+          201.14423612667585,
+          43.58648615348423,
+          -206.28436237866322
+        ],
+        [
+          199.98205081501314,
+          43.55902470112148,
+          -204.82837314688288
+        ],
+        [
+          198.81990967997464,
+          43.53130951915095,
+          -203.37235344862674
+        ],
+        [
+          197.6578714471107,
+          43.503336831529765,
+          -201.91625655874427
+        ],
+        [
+          196.49599502552795,
+          43.475102667369406,
+          -200.4600356332135
+        ],
+        [
+          195.33433954783155,
+          43.446602851422774,
+          -199.00364353650627
+        ],
+        [
+          194.17296471008703,
+          43.41783300121474,
+          -197.54703304220544
+        ],
+        [
+          193.0119305646542,
+          43.388788509962936,
+          -196.09015634360154
+        ],
+        [
+          191.85129799249344,
+          43.359464545423016,
+          -194.63296541113561
+        ],
+        [
+          190.69112843952317,
+          43.32985602945962,
+          -193.17541141993055
+        ],
+        [
+          189.53148450927807,
+          43.29995763819802,
+          -191.71744524447212
+        ],
+        [
+          188.3724296796837,
+          43.26976377886951,
+          -190.25901684407853
+        ],
+        [
+          187.21402859633355,
+          43.23926858003402,
+          -188.8000753613861
+        ],
+        [
+          186.05634726165363,
+          43.20846587793853,
+          -187.34056907799012
+        ],
+        [
+          184.89945315940517,
+          43.177349199745485,
+          -185.8804452745479
+        ],
+        [
+          183.74341549964987,
+          43.14591174840562,
+          -184.41965022680012
+        ],
+        [
+          182.58830532557135,
+          43.1141463821012,
+          -182.95812900923076
+        ],
+        [
+          181.4341953142003,
+          43.08204558306784,
+          -181.4958248894007
+        ],
+        [
+          180.28116079383534,
+          43.04960145795261,
+          -180.0326802396791
+        ],
+        [
+          179.12927931155164,
+          43.0168056958802,
+          -178.56863558813168
+        ],
+        [
+          177.97863109648665,
+          42.983649548573105,
+          -177.10362977380697
+        ],
+        [
+          176.8292989004437,
+          42.95012378974764,
+          -175.63759927705993
+        ],
+        [
+          175.6813693074812,
+          42.916218714016495,
+          -174.17047938605273
+        ],
+        [
+          174.53493165100474,
+          42.8819240624641,
+          -172.70220227054267
+        ],
+        [
+          173.39007924207644,
+          42.84722901151774,
+          -171.2326979565354
+        ],
+        [
+          172.24690984132656,
+          42.81212213599631,
+          -169.7618942891111
+        ],
+        [
+          171.1055248337884,
+          42.7765913267605,
+          -168.28971516379417
+        ],
+        [
+          169.96603136935707,
+          42.740623793761266,
+          -166.81608250697562
+        ],
+        [
+          168.82854092987995,
+          42.704205951909856,
+          -165.34091357542667
+        ],
+        [
+          167.69317186202645,
+          42.66732342418052,
+          -163.8641232938058
+        ],
+        [
+          166.56004810860887,
+          42.629960915835206,
+          -162.38562157343574
+        ],
+        [
+          165.4293007945212,
+          42.592102170081766,
+          -160.90531421763816
+        ],
+        [
+          164.30106863713956,
+          42.55372987545512,
+          -159.42310217643833
+        ],
+        [
+          163.17549909550493,
+          42.514825585608826,
+          -157.9388816229796
+        ],
+        [
+          162.05274806306912,
+          42.47536957448938,
+          -156.4525419409761
+        ],
+        [
+          160.9329821029247,
+          42.43534076245524,
+          -154.96396686614634
+        ],
+        [
+          159.81637964789053,
+          42.39471658982841,
+          -153.47303405820182
+        ],
+        [
+          158.70313083742448,
+          42.353472817855746,
+          -151.97961258368343
+        ],
+        [
+          157.59343981700025,
+          42.31158339180189,
+          -150.48356336644605
+        ],
+        [
+          156.4875265302564,
+          42.269020257482296,
+          -148.9847386235704
+        ],
+        [
+          155.38562815786554,
+          42.22575312884705,
+          -147.4829804045569
+        ],
+        [
+          154.28800054366812,
+          42.18174921074859,
+          -145.97811859439685
+        ],
+        [
+          153.19492235878988,
+          42.13697298082032,
+          -144.4699720732854
+        ],
+        [
+          152.1066964629545,
+          42.091385801387155,
+          -142.95834534949296
+        ],
+        [
+          151.02365289212133,
+          42.04494552104706,
+          -141.44302653706885
+        ],
+        [
+          149.9461372831647,
+          41.997605981008824,
+          -139.9238005921806
+        ],
+        [
+          148.86700489810954,
+          41.94926889401607,
+          -138.4057548190326
+        ],
+        [
+          147.78067372088748,
+          41.89987723866226,
+          -136.89288588109537
+        ],
+        [
+          146.68790578786695,
+          41.849429229132404,
+          -135.3846943163368
+        ],
+        [
+          145.58951271237,
+          41.79792408896457,
+          -133.88063000483433
+        ],
+        [
+          144.48635801225248,
+          41.74536213881016,
+          -132.3800908059912
+        ],
+        [
+          143.37935986943117,
+          41.69174490996194,
+          -130.8824217432497
+        ],
+        [
+          142.26949411950034,
+          41.63707527692476,
+          -129.38691449239184
+        ],
+        [
+          141.15779712966318,
+          41.58135759448419,
+          -127.89280677529196
+        ],
+        [
+          140.04536890089614,
+          41.52459785771062,
+          -126.3992821952927
+        ],
+        [
+          138.9333776153307,
+          41.466803952720994,
+          -124.90547225308244
+        ],
+        [
+          137.8230622396544,
+          41.407985830367686,
+          -123.41045613917589
+        ],
+        [
+          136.71573752192228,
+          41.34815583047111,
+          -121.91326431753781
+        ],
+        [
+          135.61279691977853,
+          41.28732893179746,
+          -120.41288013488702
+        ],
+        [
+          134.51571776516894,
+          41.22552316472709,
+          -118.90824556237551
+        ],
+        [
+          133.4260641529848,
+          41.16275995285926,
+          -117.39826533410832
+        ],
+        [
+          132.3454905838513,
+          41.09906455760843,
+          -115.88181401350627
+        ],
+        [
+          131.27574488408905,
+          41.03446655883576,
+          -114.35774451826842
+        ],
+        [
+          130.21867008267654,
+          40.96900036540373,
+          -112.82489825539099
+        ],
+        [
+          129.17620475197612,
+          40.90270573860385,
+          -111.28211682086037
+        ],
+        [
+          128.15038170021532,
+          40.83562833439614,
+          -109.72825581066043
+        ],
+        [
+          127.14332506638199,
+          40.76782028446041,
+          -108.16220164610132
+        ],
+        [
+          126.15724331917697,
+          40.69934066306265,
+          -106.58288836840323
+        ],
+        [
+          125.1944204238663,
+          40.63025599472562,
+          -104.98931850442162
+        ],
+        [
+          124.25720190264745,
+          40.560640582505975,
+          -103.3805834043684
+        ],
+        [
+          123.34797746844637,
+          40.4905767600226,
+          -101.75588586028013
+        ],
+        [
+          122.46915849493405,
+          40.420154920922045,
+          -100.11456192366714
+        ],
+        [
+          121.62315116666849,
+          40.34947334639973,
+          -98.45610249694738
+        ],
+        [
+          120.81232500880407,
+          40.2786377495845,
+          -96.78017265004242
+        ],
+        [
+          120.03897768886077,
+          40.20776052671835,
+          -95.08662792772952
+        ],
+        [
+          119.30529694124928,
+          40.13695968425495,
+          -93.37552605260765
+        ],
+        [
+          118.6133211609475,
+          40.06635745511358,
+          -91.64713308068953
+        ],
+        [
+          117.96490829000422,
+          39.99607473215058,
+          -89.90192042787544
+        ],
+        [
+          117.3639502543511,
+          39.92487550189214,
+          -88.13985180975035
+        ],
+        [
+          116.81171992933088,
+          39.851849299411924,
+          -86.3619788656286
+        ],
+        [
+          116.30657720157397,
+          39.77721190042762,
+          -84.57021953016945
+        ],
+        [
+          115.84664161824446,
+          39.70118022109864,
+          -82.76637960933476
+        ],
+        [
+          115.42982813519201,
+          39.62397008812126,
+          -80.95213497656675
+        ],
+        [
+          115.05388262070035,
+          39.545794403063574,
+          -79.12901949935987
+        ],
+        [
+          114.71641575874742,
+          39.4668617308386,
+          -77.29841860319665
+        ],
+        [
+          114.41493421805184,
+          39.38737529923607,
+          -75.4615677335651
+        ],
+        [
+          114.14686832420345,
+          39.30753237696018,
+          -73.61955485058921
+        ],
+        [
+          113.90959582469776,
+          39.2275239906708,
+          -71.77332618309649
+        ],
+        [
+          113.7004616008185,
+          39.147534933988844,
+          -69.92369447570447
+        ],
+        [
+          113.51679338713615,
+          39.06774401710116,
+          -68.07134898030898
+        ],
+        [
+          113.35591371961908,
+          38.98832450783785,
+          -66.21686655672265
+        ],
+        [
+          113.21514844762557,
+          38.909444726024645,
+          -64.36072352052041
+        ],
+        [
+          113.09183217757611,
+          38.831268748750624,
+          -62.50330777151241
+        ],
+        [
+          112.98331105570318,
+          38.75395719619319,
+          -60.64493098780929
+        ],
+        [
+          112.88694328943927,
+          38.677668069811176,
+          -58.78584068542532
+        ],
+        [
+          112.80009779830034,
+          38.60255762416529,
+          -56.92623213210001
+        ],
+        [
+          112.720151353292,
+          38.52878125115166,
+          -55.06626001333502
+        ],
+        [
+          112.64448454689493,
+          38.45649436293647,
+          -53.206049904785964
+        ],
+        [
+          112.57047691278441,
+          38.38585326151783,
+          -51.34570963808663
+        ],
+        [
+          112.49550149711754,
+          38.31701598199473,
+          -49.48534063116035
+        ],
+        [
+          112.4169191763485,
+          38.2501430969702,
+          -47.6250492816731
+        ],
+        [
+          112.33207302000606,
+          38.185398469908094,
+          -45.76495857372526
+        ],
+        [
+          112.23828300383947,
+          38.122949939001835,
+          -43.905219933068544
+        ],
+        [
+          112.1328414189923,
+          38.062969921960445,
+          -42.04602571024412
+        ],
+        [
+          112.01300931275296,
+          38.00563589927003,
+          -40.18762179581472
+        ],
+        [
+          111.88674783706891,
+          37.95098544535388,
+          -38.32955844607122
+        ],
+        [
+          111.76856368594497,
+          37.89880648737482,
+          -36.47089299539067
+        ],
+        [
+          111.65846279433778,
+          37.848972603199705,
+          -34.61166680961739
+        ],
+        [
+          111.55631212677021,
+          37.80135553870057,
+          -32.7519287318418
+        ],
+        [
+          111.4619708076108,
+          37.75582415139675,
+          -30.891725872863127
+        ],
+        [
+          111.37529040220598,
+          37.7122446748382,
+          -29.03110347369169
+        ],
+        [
+          111.29611523180904,
+          37.67048099586613,
+          -27.170104910022562
+        ],
+        [
+          111.22428270451223,
+          37.63039493524591,
+          -25.308771505420513
+        ],
+        [
+          111.15962367923736,
+          37.591846539678215,
+          -23.44714256680501
+        ],
+        [
+          111.10196284428898,
+          37.554694375174186,
+          -21.585255280817282
+        ],
+        [
+          111.05111911830178,
+          37.518795825538255,
+          -19.723144714820073
+        ],
+        [
+          111.0069060654513,
+          37.48400739110307,
+          -17.86084377579033
+        ],
+        [
+          110.96913232609853,
+          37.45018498858322,
+          -15.998383255615058
+        ],
+        [
+          110.93760205541861,
+          37.41718424667165,
+          -14.135791763111827
+        ],
+        [
+          110.91211537385077,
+          37.38486080125586,
+          -12.273095838251725
+        ],
+        [
+          110.89246882003789,
+          37.35307058299152,
+          -10.410319933246571
+        ],
+        [
+          110.87845580804952,
+          37.32167009940489,
+          -8.54748645462658
+        ],
+        [
+          110.86986708531828,
+          37.29051671055227,
+          -6.684615893694399
+        ],
+        [
+          110.8664911872062,
+          37.25946889212547,
+          -4.821726751677788
+        ],
+        [
+          110.86811488880028,
+          37.228386494149206,
+          -2.958835809716799
+        ],
+        [
+          110.87452364889337,
+          37.19713098214019,
+          -1.0959580166005325
+        ],
+        [
+          110.88550204575625,
+          37.16556567252015,
+          0.766893250197741
+        ],
+        [
+          110.90083420310748,
+          37.133555949710626,
+          2.6297062580828854
+        ],
+        [
+          110.92030420193518,
+          37.10096947631432,
+          4.492470616936358
+        ],
+        [
+          110.9436964815548,
+          37.067676382528646,
+          6.355177386922198
+        ],
+        [
+          110.97079622312673,
+          37.03354944710755,
+          8.217818855296413
+        ],
+        [
+          111.00136690440725,
+          36.99846175758521,
+          10.080388814029835
+        ],
+        [
+          111.02249780339699,
+          36.96093777488839,
+          11.943033595802122
+        ],
+        [
+          111.02536585599285,
+          36.920096117796405,
+          13.805728586988256
+        ],
+        [
+          111.01279038349163,
+          36.8763631203745,
+          15.668319714834743
+        ],
+        [
+          110.98754483445987,
+          36.83015654653128,
+          17.53072406354336
+        ],
+        [
+          110.95235717321735,
+          36.781885864827146,
+          19.392916004760025
+        ],
+        [
+          110.90991193482581,
+          36.731952790018994,
+          21.254913687735357
+        ],
+        [
+          110.86285346909456,
+          36.680752000343965,
+          23.116766662866066
+        ],
+        [
+          110.81378997438014,
+          36.62867199025377,
+          24.97854372404118
+        ],
+        [
+          110.76529793395501,
+          36.57609598119245,
+          26.840321740659814
+        ],
+        [
+          110.7199266391036,
+          36.523402858633645,
+          28.702174767822044
+        ],
+        [
+          110.68020249529971,
+          36.470968087450885,
+          30.56416351237892
+        ],
+        [
+          110.64863283104705,
+          36.41916456441176,
+          32.42632510052766
+        ],
+        [
+          110.62770894433683,
+          36.36836336794372,
+          34.28866313730104
+        ],
+        [
+          110.61990813532603,
+          36.31893437305046,
+          36.15113783348327
+        ],
+        [
+          110.62769447210383,
+          36.27124669226998,
+          38.01365625411414
+        ],
+        [
+          110.65351804298223,
+          36.225668904921754,
+          39.8760627255413
+        ],
+        [
+          110.69981245953942,
+          36.18256903520909,
+          41.738129557905104
+        ],
+        [
+          110.76899038100332,
+          36.14231424948772,
+          43.59954790461506
+        ],
+        [
+          110.86343686248965,
+          36.10527022848674,
+          45.45991929473852
+        ],
+        [
+          110.98550035564355,
+          36.07180019026145,
+          47.318747749354834
+        ],
+        [
+          111.13748127123483,
+          36.042263531106975,
+          49.17543312930028
+        ],
+        [
+          111.32161804829329,
+          36.017014077383436,
+          51.02926558539606
+        ],
+        [
+          111.54007085539958,
+          35.99639793461386,
+          52.87942215218762
+        ],
+        [
+          111.79490304239937,
+          35.980750961430644,
+          54.72496498399837
+        ],
+        [
+          112.08806082224625,
+          35.970395888580924,
+          56.56484284385884
+        ],
+        [
+          112.42135159282361,
+          35.96563915666836,
+          58.39789517391007
+        ],
+        [
+          112.79642158601145,
+          35.9667675507135,
+          60.22285935165125
+        ],
+        [
+          113.21473385230885,
+          35.97404474421171,
+          62.03838211592346
+        ],
+        [
+          113.67754718984652,
+          35.987707886613634,
+          63.84303343942961
+        ],
+        [
+          114.1854973069222,
+          36.00799755745904,
+          65.63544216822237
+        ],
+        [
+          114.73398342695323,
+          36.0353013397191,
+          67.41578250084135
+        ],
+        [
+          115.31997892451281,
+          36.069363020422934,
+          69.18401754453895
+        ],
+        [
+          115.94156927473888,
+          36.10977135493297,
+          70.93992477450779
+        ],
+        [
+          116.59683640665081,
+          36.15611264554725,
+          72.68340002898523
+        ],
+        [
+          117.28387549627021,
+          36.207974287408845,
+          74.41444790354598
+        ],
+        [
+          118.00080896975615,
+          36.2649477789823,
+          76.13317113986953
+        ],
+        [
+          118.74579790881742,
+          36.32663121249622,
+          77.83975977217827
+        ],
+        [
+          119.51705121346419,
+          36.392631288823,
+          79.53448076855334
+        ],
+        [
+          120.3128322416766,
+          36.46256485520691,
+          81.21766728366472
+        ],
+        [
+          121.13146361487527,
+          36.5360600477155,
+          82.88970877894599
+        ],
+        [
+          121.97133066238835,
+          36.612757110971806,
+          84.55104247107897
+        ],
+        [
+          122.83088270917202,
+          36.692308850590734,
+          86.20214406218719
+        ],
+        [
+          123.70863386180453,
+          36.77438089370114,
+          87.84352067442833
+        ],
+        [
+          124.60316246257143,
+          36.85865170842544,
+          89.47570383186059
+        ],
+        [
+          125.51310998282415,
+          36.944812475102886,
+          91.09924360413635
+        ],
+        [
+          126.43717896569231,
+          37.03256679247116,
+          92.7147028357685
+        ],
+        [
+          127.37413126531173,
+          37.12163035401291,
+          94.3226533618627
+        ],
+        [
+          128.32278487685025,
+          37.21173044742293,
+          95.92367092748032
+        ],
+        [
+          129.28201194034082,
+          37.30260553473436,
+          97.51833305668342
+        ],
+        [
+          130.2507351376074,
+          37.39400465939166,
+          99.1072148972866
+        ],
+        [
+          131.22792537170594,
+          37.48568696300486,
+          100.69088776330112
+        ],
+        [
+          132.21259849842545,
+          37.57742110715993,
+          102.26991648539243
+        ],
+        [
+          133.20381248104522,
+          37.66898473599585,
+          103.84485774196018
+        ],
+        [
+          134.2006648752576,
+          37.76016397389614,
+          105.41625908005632
+        ],
+        [
+          135.20228979014152,
+          37.85075288297398,
+          106.98465719807692
+        ],
+        [
+          136.2078553755316,
+          37.940552980693674,
+          108.55057710270496
+        ],
+        [
+          137.21656180889067,
+          38.02937281429003,
+          110.11453201683592
+        ],
+        [
+          138.2276382606926,
+          38.11702745875204,
+          111.67702164224715
+        ],
+        [
+          139.24034125536195,
+          38.20333815474527,
+          113.23853250584042
+        ],
+        [
+          140.25395247040484,
+          38.28813191218633,
+          114.79953731785368
+        ],
+        [
+          141.26777658683747,
+          38.37124113673485,
+          116.36049428385402
+        ],
+        [
+          142.2811399362523,
+          38.45250333977511,
+          117.92184750019993
+        ],
+        [
+          143.29338876787364,
+          38.53176083230021,
+          119.48402661344102
+        ],
+        [
+          144.30388737115024,
+          38.60886042655213,
+          121.04744609847687
+        ],
+        [
+          145.31201727582123,
+          38.683653238671916,
+          122.61250603858805
+        ],
+        [
+          146.31717536491308,
+          38.755994424232554,
+          124.17959106147366
+        ],
+        [
+          147.3187732761386,
+          38.82574302745376,
+          125.74907110826182
+        ],
+        [
+          148.3162361199523,
+          38.89276179440122,
+          127.32130098343823
+        ],
+        [
+          149.30900153563465,
+          38.95691702740209,
+          128.8966202679741
+        ],
+        [
+          150.2969804212857,
+          39.01818098836338,
+          130.47506077461998
+        ],
+        [
+          151.28697568030867,
+          39.07808126458115,
+          132.05229017751162
+        ],
+        [
+          152.28126306457332,
+          39.13719246107483,
+          133.62684720870863
+        ],
+        [
+          153.2796656001495,
+          39.195546509721346,
+          135.19882637418246
+        ],
+        [
+          154.28201857101325,
+          39.253173311747574,
+          136.76831707412066
+        ],
+        [
+          155.28816719818218,
+          39.31010084675563,
+          138.33540211642617
+        ],
+        [
+          156.2979673979412,
+          39.36635543204434,
+          139.90016081467118
+        ],
+        [
+          157.31128415394235,
+          39.42196182013568,
+          141.46266813137956
+        ],
+        [
+          158.32799053219108,
+          39.47694331499529,
+          143.02299466652536
+        ],
+        [
+          159.34796649493674,
+          39.53132186127532,
+          144.58120619513673
+        ],
+        [
+          160.37110026505803,
+          39.5851182536699,
+          146.1373669605855
+        ],
+        [
+          161.3972852565631,
+          39.63835209599906,
+          147.69153607108922
+        ],
+        [
+          162.42642190910763,
+          39.69104200862271,
+          149.24377127137288
+        ],
+        [
+          163.45841538941994,
+          39.74320560850814,
+          150.79412633927421
+        ],
+        [
+          164.4931764038226,
+          39.79485964175692,
+          152.34265311507306
+        ],
+        [
+          165.53061975364682,
+          39.84601999278478,
+          153.8894000575943
+        ],
+        [
+          166.5706653676322,
+          39.89670181015103,
+          155.43441444518191
+        ],
+        [
+          167.6132366505143,
+          39.94691949270879,
+          156.97774051002853
+        ],
+        [
+          168.6582613846853,
+          39.99668679546756,
+          158.51942132388197
+        ],
+        [
+          169.7056702746895,
+          40.04601681608633,
+          160.05949714246069
+        ],
+        [
+          170.75539786754874,
+          40.094922090614304,
+          161.59800722056158
+        ],
+        [
+          171.80738151783396,
+          40.143414591927474,
+          163.13498870549134
+        ],
+        [
+          172.86156137130445,
+          40.191505773103884,
+          164.6704770015621
+        ],
+        [
+          173.9178807555716,
+          40.239206625165934,
+          166.20450668976974
+        ],
+        [
+          174.97628516213433,
+          40.286527667577694,
+          167.73711036922083
+        ],
+        [
+          176.03672253080586,
+          40.33347899565471,
+          169.26831937347336
+        ],
+        [
+          177.09914317172232,
+          40.38007030848936,
+          170.7981639325203
+        ],
+        [
+          178.16349959410894,
+          40.42631093043072,
+          172.3266731794728
+        ],
+        [
+          179.22974606070215,
+          40.472209818858126,
+          173.85387474747955
+        ],
+        [
+          180.29783906990824,
+          40.51777561022827,
+          175.37979568074906
+        ],
+        [
+          181.36773646713345,
+          40.56301660533101,
+          176.904461366174
+        ],
+        [
+          182.43939826461272,
+          40.607940826039936,
+          178.4278968934311
+        ],
+        [
+          183.5127858420455,
+          40.65255600161644,
+          179.9501260895881
+        ],
+        [
+          184.5878621342154,
+          40.69686959573602,
+          181.47117195129306
+        ],
+        [
+          185.6645915374423,
+          40.740888820288745,
+          182.99105666417051
+        ],
+        [
+          186.74293967719254,
+          40.78462064250224,
+          184.50980141725415
+        ],
+        [
+          187.82287375925867,
+          40.82807181474353,
+          186.02742703038842
+        ],
+        [
+          188.9043620756827,
+          40.871248868982924,
+          187.5439533814582
+        ],
+        [
+          189.98737399071396,
+          40.914158130155705,
+          189.0593995046642
+        ],
+        [
+          191.07188023693456,
+          40.956805740790095,
+          190.57378411329574
+        ],
+        [
+          192.15785238790397,
+          40.99919765226811,
+          192.0871249633666
+        ],
+        [
+          193.24526319317846,
+          41.04133964953839,
+          193.59943941728142
+        ],
+        [
+          194.3340863313199,
+          41.083237352247686,
+          195.11074418825206
+        ],
+        [
+          195.424296351948,
+          41.12489622283903,
+          196.62105534431743
+        ],
+        [
+          196.51586880460897,
+          41.16632158121171,
+          198.13038856563838
+        ],
+        [
+          197.6087800254874,
+          41.20751860578387,
+          199.6387589227165
+        ],
+        [
+          198.70300718254072,
+          41.24849234402664,
+          201.14618100866872
+        ],
+        [
+          199.7985282364033,
+          41.28924771934538,
+          202.65266895048254
+        ],
+        [
+          200.8953218781856,
+          41.32978953674519,
+          204.1582363848783
+        ],
+        [
+          201.99336755707273,
+          41.37012249148531,
+          205.6628965540066
+        ],
+        [
+          203.09264540297838,
+          41.410251173522504,
+          207.16666225355726
+        ],
+        [
+          204.19313614870967,
+          41.450180071719245,
+          208.66954577776852
+        ],
+        [
+          205.29482134572,
+          41.48991358841533,
+          210.17155926211706
+        ],
+        [
+          206.39768290301515,
+          41.52945602926099,
+          211.67271409945783
+        ],
+        [
+          207.50170362906803,
+          41.56881162904253,
+          213.17302172130596
+        ],
+        [
+          208.6068665932184,
+          41.60798453489946,
+          214.6724927687989
+        ],
+        [
+          209.71315568080507,
+          41.64697883208208,
+          216.17113788513086
+        ],
+        [
+          210.82055522631023,
+          41.685798536653785,
+          217.66896725234065
+        ],
+        [
+          211.92905000886483,
+          41.72444760107911,
+          219.16599061937802
+        ],
+        [
+          213.03862538874847,
+          41.762929924567764,
+          220.6622175179311
+        ],
+        [
+          214.14926719596284,
+          41.801249354638834,
+          222.15765714088118
+        ],
+        [
+          215.260961699077,
+          41.83940969147945,
+          223.65231832790792
+        ],
+        [
+          216.37369584599332,
+          41.87741470154584,
+          225.14620991429555
+        ],
+        [
+          217.48745664632534,
+          41.91526810179044,
+          226.63933992513387
+        ],
+        [
+          218.60223189649426,
+          41.95297358980235,
+          228.13171657103373
+        ],
+        [
+          219.71800953840747,
+          41.99053482736582,
+          229.62334740842277
+        ],
+        [
+          220.83529463768184,
+          42.02785603871322,
+          231.11385502481403
+        ],
+        [
+          221.9553187427185,
+          42.064699889790674,
+          232.60231764062527
+        ],
+        [
+          223.0780690005705,
+          42.10106677496915,
+          234.088736750262
+        ],
+        [
+          224.20347373861156,
+          42.1369684733691,
+          235.5731584723025
+        ],
+        [
+          225.33146191526362,
+          42.17241670044418,
+          237.0556289197054
+        ],
+        [
+          226.46196322328896,
+          42.2074231128251,
+          238.53619435153993
+        ],
+        [
+          227.59490796376974,
+          42.24199930592624,
+          240.01490102303217
+        ],
+        [
+          228.7302270561571,
+          42.276156815947154,
+          241.49179521562866
+        ],
+        [
+          229.8678521122274,
+          42.30990712371609,
+          242.96692334938828
+        ],
+        [
+          231.0077152388106,
+          42.34326165046272,
+          244.44033174343775
+        ],
+        [
+          232.1497491947409,
+          42.3762317642122,
+          245.9120668368628
+        ],
+        [
+          233.29388731110615,
+          42.408828779098364,
+          247.38217510208975
+        ],
+        [
+          234.44006344047236,
+          42.441063955662614,
+          248.85070299709855
+        ],
+        [
+          235.58821194176016,
+          42.47294850223345,
+          250.3176969640947
+        ],
+        [
+          236.7382677416041,
+          42.504493578405615,
+          251.7832035256602
+        ],
+        [
+          237.89016625763725,
+          42.535710294665144,
+          253.24726920428867
+        ],
+        [
+          239.04384337869803,
+          42.56660971367171,
+          254.7099405154151
+        ],
+        [
+          240.1992354614876,
+          42.5972028519968,
+          256.1712639814556
+        ],
+        [
+          241.35627931415522,
+          42.6275006815141,
+          257.63128612929614
+        ],
+        [
+          242.5149121799498,
+          42.65751413080761,
+          259.09005348802583
+        ],
+        [
+          243.6750717209389,
+          42.68725408659666,
+          260.54761258690553
+        ],
+        [
+          244.83669600179505,
+          42.716731395176446,
+          262.00400995355943
+        ],
+        [
+          245.99972347365127,
+          42.74595686387311,
+          263.45929211238246
+        ],
+        [
+          247.1640929580207,
+          42.77494126251244,
+          264.91350558314514
+        ],
+        [
+          248.3297436307894,
+          42.803695324901156,
+          266.366696879801
+        ],
+        [
+          249.49661500627286,
+          42.832229750319904,
+          267.81891250947194
+        ],
+        [
+          250.66464692134014,
+          42.860555205027204,
+          269.2701989716122
+        ],
+        [
+          251.83377951960233,
+          42.888682323773416,
+          270.7206027573365
+        ],
+        [
+          253.00395323566295,
+          42.916621711324034,
+          272.1701703489034
+        ],
+        [
+          254.17510877943306,
+          42.94438394399164,
+          273.6189482193495
+        ],
+        [
+          255.3471871077866,
+          42.97197957087731,
+          275.0669828165597
+        ],
+        [
+          256.5201294436271,
+          42.999419116234854,
+          276.51432060597574
+        ],
+        [
+          257.6938772340439,
+          43.02671308039807,
+          277.9610080380246
+        ],
+        [
+          258.86837213481897,
+          43.05387194134374,
+          279.40709154825646
+        ],
+        [
+          260.04355599943506,
+          43.08090615636172,
+          280.85261756305226
+        ],
+        [
+          261.21937085609386,
+          43.10782616345165,
+          282.29763249061034
+        ],
+        [
+          262.3957589092087,
+          43.13464238328441,
+          283.7421827420528
+        ],
+        [
+          263.5726625221087,
+          43.16136522073129,
+          285.1863147294216
+        ],
+        [
+          264.7500241860681,
+          43.18800506608926,
+          286.6300748469607
+        ],
+        [
+          265.9277865110198,
+          43.21457229680451,
+          288.07350947906497
+        ],
+        [
+          267.1058922121986,
+          43.241077279103365,
+          289.51666500323216
+        ],
+        [
+          268.2842841085357,
+          43.26753036988776,
+          290.9595878074133
+        ],
+        [
+          269.4629050854523,
+          43.29394191783225,
+          292.4023242637748
+        ],
+        [
+          270.64169808760886,
+          43.32032226515743,
+          293.84492073918307
+        ],
+        [
+          271.82060610823186,
+          43.34668174932583,
+          295.28742360149016
+        ],
+        [
+          272.9995721729875,
+          43.373030704616426,
+          296.7298792191519
+        ],
+        [
+          274.17853931936475,
+          43.399379463599594,
+          298.17233395536067
+        ],
+        [
+          275.3574505874506,
+          43.425738358867,
+          299.6148341761206
+        ],
+        [
+          276.5362490023804,
+          43.45211772457543,
+          301.0574262481346
+        ],
+        [
+          277.7148775565208,
+          43.47852789798416,
+          302.5001565363624
+        ],
+        [
+          278.89327919797137,
+          43.504979221133134,
+          303.94307140930266
+        ],
+        [
+          280.0713968233153,
+          43.53148204261677,
+          305.386217249483
+        ],
+        [
+          281.249173241984,
+          43.55804671871876,
+          306.82964042917155
+        ],
+        [
+          282.42655117454683,
+          43.584683615306446,
+          308.2733873276113
+        ],
+        [
+          283.6034732378908,
+          43.61140310943062,
+          309.717504332197
+        ],
+        [
+          284.77988193920413,
+          43.638215591124776,
+          311.1620378504519
+        ],
+        [
+          285.95571963484616,
+          43.66513146440262,
+          312.6070342788723
+        ],
+        [
+          287.13092852927196,
+          43.692161149160675,
+          314.0525400208787
+        ],
+        [
+          288.3054506650064,
+          43.71931508287881,
+          315.4986014937945
+        ],
+        [
+          289.4792279028291,
+          43.746603722093504,
+          316.9452651237641
+        ],
+        [
+          290.65220192154527,
+          43.774037544323825,
+          318.3925773647836
+        ],
+        [
+          291.8243141609942,
+          43.80162704866707,
+          319.8405846476649
+        ],
+        [
+          292.9955058410346,
+          43.82938275815792,
+          321.28933342261394
+        ],
+        [
+          294.1657179409299,
+          43.85731522120627,
+          322.7388701529926
+        ],
+        [
+          295.33489118086044,
+          43.88543501307657,
+          324.18924131162606
+        ],
+        [
+          296.5029660063003,
+          43.91375273742805,
+          325.64049338058084
+        ],
+        [
+          297.66988257233186,
+          43.94227902784699,
+          327.0926728508017
+        ],
+        [
+          298.83558072789924,
+          43.97102454937031,
+          328.54582622160234
+        ],
+        [
+          300,
+          44.00000000000001,
+          330
+        ]
+      ],
+      "distantFade": {
+        "start": 165,
+        "end": 245
+      },
+      "deckWidth": 2.8,
+      "elevationLift": 34,
+      "groundY": -14.02,
+      "nearTowerFootprints": [
+        [
+          129,
+          -43,
+          11,
+          14,
+          43
+        ],
+        [
+          130,
+          -26,
+          9,
+          11,
+          36
+        ],
+        [
+          145,
+          -6,
+          13,
+          12,
+          49
+        ],
+        [
+          130,
+          18,
+          10,
+          10,
+          39
+        ],
+        [
+          124,
+          42,
+          12,
+          12,
+          41
+        ],
+        [
+          99,
+          -58,
+          11,
+          12,
+          32
+        ],
+        [
+          93,
+          56,
+          10,
+          12,
+          34
+        ],
+        [
+          88,
+          126,
+          10,
+          13,
+          48
+        ],
+        [
+          110,
+          -102,
+          10,
+          12,
+          55
+        ]
+      ],
+      "rendering": "open through railway with shared distance fade for deck, rails, lights, supports and vehicles"
+    }
+  },
+  "market": {
+    "count": 10,
+    "stalls": [
+      {
+        "name": "NOODLES",
+        "type": "noodles",
+        "x": 89,
+        "z": -111,
+        "width": 5.4,
+        "depth": 3.2,
+        "rotation": -1.5707963267948966,
+        "reference": "image_20261014_152320.jpg"
+      },
+      {
+        "name": "RE:BOT · PARTS",
+        "type": "cyberware",
+        "x": 48.4,
+        "z": -40.5,
+        "width": 5.8,
+        "depth": 3,
+        "rotation": -0.1,
+        "reference": "image_20261014_152321.jpg"
+      },
+      {
+        "name": "HOLO FISH",
+        "type": "fish",
+        "x": 89,
+        "z": -120,
+        "width": 5.4,
+        "depth": 2.8,
+        "rotation": -1.5707963267948966,
+        "reference": "image_20261014_152321_1.jpg"
+      },
+      {
+        "name": "MYCO · NEO",
+        "type": "myco",
+        "x": 96,
+        "z": 37,
+        "width": 5,
+        "depth": 2.8,
+        "rotation": -2.041592653589793,
+        "reference": "image_20261014_152322.jpg"
+      },
+      {
+        "name": "BIO · SPICE",
+        "type": "spice",
+        "x": 105,
+        "z": 33,
+        "width": 5.6,
+        "depth": 3,
+        "rotation": -2.141592653589793,
+        "reference": "image_20261014_152322_1.jpg"
+      },
+      {
+        "name": "SMART FABRIC",
+        "type": "fabric",
+        "x": 30,
+        "z": 28.3,
+        "width": 5.6,
+        "depth": 3,
+        "rotation": 3.221592653589793,
+        "reference": "image_20261014_152322_2.jpg"
+      },
+      {
+        "name": "MEMORY DREAM",
+        "type": "memory",
+        "x": 38.3,
+        "z": 28.3,
+        "width": 5.5,
+        "depth": 2.8,
+        "rotation": 3.221592653589793,
+        "reference": "image_20261014_152324.jpg"
+      },
+      {
+        "name": "RETRO / VINYL",
+        "type": "vinyl",
+        "x": 48,
+        "z": 28.3,
+        "width": 5.5,
+        "depth": 2.8,
+        "rotation": 3.221592653589793,
+        "reference": "image_20261014_152324_1.jpg"
+      },
+      {
+        "name": "SYNTH FRUIT",
+        "type": "fruit",
+        "x": 60,
+        "z": 38,
+        "width": 6.2,
+        "depth": 3.4,
+        "rotation": 3.4215926535897934,
+        "reference": "image_20261014_152326.jpg"
+      },
+      {
+        "name": "KURO · MECH",
+        "type": "repair",
+        "x": 70,
+        "z": 43,
+        "width": 5.8,
+        "depth": 3,
+        "rotation": 3.691592653589793,
+        "reference": "image_20261014_152341.jpg"
+      }
+    ],
+    "footprints": [
+      {
+        "x": 89,
+        "z": -111,
+        "halfWidth": 1.8000000000000003,
+        "halfDepth": 2.85
+      },
+      {
+        "x": 48.4,
+        "z": -40.5,
+        "halfWidth": 3.2044795123975867,
+        "halfDepth": 1.9959990017454696
+      },
+      {
+        "x": 89,
+        "z": -120,
+        "halfWidth": 1.6,
+        "halfDepth": 2.85
+      },
+      {
+        "x": 96,
+        "z": 37,
+        "halfWidth": 2.6279614978760764,
+        "halfDepth": 3.087453298443727
+      },
+      {
+        "x": 105,
+        "z": 33,
+        "halfWidth": 3.024392476484436,
+        "halfDepth": 3.400853325159132
+      },
+      {
+        "x": 30,
+        "z": 28.3,
+        "halfWidth": 3.0764200133403206,
+        "halfDepth": 1.9303112479235123
+      },
+      {
+        "x": 38.3,
+        "z": 28.3,
+        "halfWidth": 3.0185884586282725,
+        "halfDepth": 1.8266353425947917
+      },
+      {
+        "x": 48,
+        "z": 28.3,
+        "halfWidth": 3.0185884586282725,
+        "halfDepth": 1.8266353425947917
+      },
+      {
+        "x": 60,
+        "z": 38,
+        "halfWidth": 3.6485059067818217,
+        "halfDepth": 2.7241611906238345
+      },
+      {
+        "x": 70,
+        "z": 43,
+        "halfWidth": 3.488768081463613,
+        "halfDepth": 3.04348773573967
+      }
+    ],
+    "partCount": 2437,
+    "drawCalls": 31,
+    "triangles": 88302,
+    "snowVisible": false,
+    "referenceUse": "Recessed merchandise panels behind dimensional shelves, counters and products"
+  },
+  "outerMarket": {
+    "clusterCount": 20,
+    "vendorCount": 53,
+    "clusters": [
+      {
+        "x": 70,
+        "z": -82,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 0
+      },
+      {
+        "x": 89,
+        "z": -79,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 1
+      },
+      {
+        "x": 104,
+        "z": -83,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 2
+      },
+      {
+        "x": 122,
+        "z": -72,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 3
+      },
+      {
+        "x": 144,
+        "z": -58,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 4
+      },
+      {
+        "x": 152,
+        "z": -90,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 5
+      },
+      {
+        "x": 130,
+        "z": -117,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 6
+      },
+      {
+        "x": 160,
+        "z": -128,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 7
+      },
+      {
+        "x": 107,
+        "z": -134,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 8
+      },
+      {
+        "x": 77,
+        "z": -118,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 9
+      },
+      {
+        "x": 133,
+        "z": 67,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 12
+      },
+      {
+        "x": 150,
+        "z": 84,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 13
+      },
+      {
+        "x": 122,
+        "z": 109,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 15
+      },
+      {
+        "x": 153,
+        "z": 121,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 16
+      },
+      {
+        "x": 110,
+        "z": 140,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 18
+      },
+      {
+        "x": 157,
+        "z": 146,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 19
+      },
+      {
+        "x": 204,
+        "z": -116,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 20
+      },
+      {
+        "x": 215,
+        "z": -59,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 21
+      },
+      {
+        "x": 202,
+        "z": 35,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 22
+      },
+      {
+        "x": 211,
+        "z": 88,
+        "halfWidth": 3.8,
+        "halfDepth": 6.8,
+        "seed": 23
+      }
+    ],
+    "vendors": [
+      {
+        "x": 69.86078408132308,
+        "z": -85.82888707029633,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.868168340495322,
+        "angle": -0.2115232301875949,
+        "form": "lantern"
+      },
+      {
+        "x": 69.24552319017239,
+        "z": -81.85748776467517,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.2477299024234525,
+        "angle": 0.13640158222988247,
+        "form": "awning"
+      },
+      {
+        "x": 70.03619970600121,
+        "z": -77.84099052730016,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.960481855517719,
+        "angle": -0.15232742708176375,
+        "form": "awning"
+      },
+      {
+        "x": 88.55002701277844,
+        "z": -82.86284904326313,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 3.0317380276159382,
+        "angle": 0.26473645213991404,
+        "form": "festoon"
+      },
+      {
+        "x": 89.16865994818508,
+        "z": -78.90967357449699,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 3.1190331999445333,
+        "angle": 0.09143374054692685,
+        "form": "festoon"
+      },
+      {
+        "x": 89.7762561944779,
+        "z": -74.96898343642242,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.9016826937091538,
+        "angle": -0.19507565684616565,
+        "form": "lantern"
+      },
+      {
+        "x": 104.68334393859841,
+        "z": -84.86428553750739,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 3.0685988338082097,
+        "angle": 0.28383770389482377,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 104.07495756885037,
+        "z": -81.00612255174201,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.7251524263992906,
+        "angle": -0.019757913937792183,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 121.16401105434633,
+        "z": -75.9088882541284,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.1849196543334983,
+        "angle": -0.2797138069756329,
+        "form": "lantern"
+      },
+      {
+        "x": 122.51928868908435,
+        "z": -71.88052208872978,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.8604112161090596,
+        "angle": -0.2557912547606975,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 122.68443884481675,
+        "z": -68.28048698017373,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 3.005881895858329,
+        "angle": -0.17967145359143613,
+        "form": "ring"
+      },
+      {
+        "x": 143.11910114488563,
+        "z": -61.63424861957319,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.6631485045072623,
+        "angle": -0.2929506730288267,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 144.01179113332182,
+        "z": -58.038579206564464,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.8098772722994907,
+        "angle": 0.022597532300278545,
+        "form": "festoon"
+      },
+      {
+        "x": 144.6728396126535,
+        "z": -54.07706040502526,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.858837796852458,
+        "angle": 0.1752441197633743,
+        "form": "lightbox"
+      },
+      {
+        "x": 151.6915993078146,
+        "z": -91.9815734746866,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 3.0395619894727135,
+        "angle": 0.2819419655017555,
+        "form": "ring"
+      },
+      {
+        "x": 152.70772024304605,
+        "z": -88.17808178523555,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.445984739565756,
+        "angle": 0.040855463873595,
+        "form": "lightbox"
+      },
+      {
+        "x": 129.70075874063187,
+        "z": -120.93309408924543,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.1882357516908084,
+        "angle": 0.2499740084633231,
+        "form": "lantern"
+      },
+      {
+        "x": 129.12252679099328,
+        "z": -116.96341654052958,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 3.0969088770332744,
+        "angle": 0.18366581881418823,
+        "form": "lantern"
+      },
+      {
+        "x": 130.02925239405596,
+        "z": -113.0575139854569,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.805864836287219,
+        "angle": 0.16542420275509356,
+        "form": "festoon"
+      },
+      {
+        "x": 159.8480660708621,
+        "z": -131.50685004827102,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.1778153454652056,
+        "angle": 0.20616105305962265,
+        "form": "lantern"
+      },
+      {
+        "x": 159.23136865478008,
+        "z": -127.9624943943927,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.961035680095665,
+        "angle": -0.17812422369606792,
+        "form": "ring"
+      },
+      {
+        "x": 159.86023415680975,
+        "z": -124.41361933846493,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 3.0254184837220235,
+        "angle": 0.18542215595953165,
+        "form": "ring"
+      },
+      {
+        "x": 107.31110875895247,
+        "z": -136.0781440417515,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.295512354187667,
+        "angle": -0.04329965799115598,
+        "form": "lantern"
+      },
+      {
+        "x": 107.29909435142763,
+        "z": -132.26014758734965,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.764978247124236,
+        "angle": 0.19409476602450013,
+        "form": "festoon"
+      },
+      {
+        "x": 77.5836008662358,
+        "z": -122.03006130431314,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.907541536143981,
+        "angle": 0.2847551036160439,
+        "form": "lantern"
+      },
+      {
+        "x": 76.92068133531139,
+        "z": -117.79872735252138,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.615314498450607,
+        "angle": 0.05051706754602492,
+        "form": "festoon"
+      },
+      {
+        "x": 76.16024121544324,
+        "z": -113.97247994798235,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.9844492025789804,
+        "angle": 0.16102522797882557,
+        "form": "awning"
+      },
+      {
+        "x": 133.77710481858813,
+        "z": 65.0422526975628,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.5775097878766244,
+        "angle": -0.16997902281582355,
+        "form": "festoon"
+      },
+      {
+        "x": 133.00613325899468,
+        "z": 68.9607843019301,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.557552906870842,
+        "angle": -0.09989682300947607,
+        "form": "lightbox"
+      },
+      {
+        "x": 149.39929411187768,
+        "z": 80.05082308256533,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.9514096771599725,
+        "angle": -0.019573671603575347,
+        "form": "festoon"
+      },
+      {
+        "x": 150.66963897035458,
+        "z": 83.78668105416,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.4643902830197475,
+        "angle": -0.1950201046653092,
+        "form": "ring"
+      },
+      {
+        "x": 150.71849868656136,
+        "z": 87.81241759704426,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.248010084161069,
+        "angle": 0.2332626144401729,
+        "form": "lightbox"
+      },
+      {
+        "x": 122.07188263121061,
+        "z": 106.9960603246931,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.2881109749549067,
+        "angle": -0.1180238926783204,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 122.56110362857581,
+        "z": 110.86613847527187,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.4184063269989564,
+        "angle": 0.036753891175612806,
+        "form": "lantern"
+      },
+      {
+        "x": 153.76092597269454,
+        "z": 117.24614590033889,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.564672395994421,
+        "angle": 0.053036563005298375,
+        "form": "awning"
+      },
+      {
+        "x": 152.59723997837864,
+        "z": 121.24998140404932,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.495679286692757,
+        "angle": -0.03568363822996616,
+        "form": "lightbox"
+      },
+      {
+        "x": 153.10733187398873,
+        "z": 124.68221386685036,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.318179786216933,
+        "angle": -0.15341479294002056,
+        "form": "ring"
+      },
+      {
+        "x": 110.48860179432668,
+        "z": 136.29178894944488,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.4298454316682183,
+        "angle": 0.022867949958890677,
+        "form": "awning"
+      },
+      {
+        "x": 110.55113298050128,
+        "z": 139.90258090081625,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.8681268144515344,
+        "angle": -0.10931639336049556,
+        "form": "awning"
+      },
+      {
+        "x": 109.99255297114141,
+        "z": 143.53760979389773,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.246748256671708,
+        "angle": 0.03703305507078767,
+        "form": "festoon"
+      },
+      {
+        "x": 157.03283147970214,
+        "z": 143.99473942776677,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.7704907898325475,
+        "angle": 0.08846708131022751,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 157.1278043958824,
+        "z": 147.6387750411406,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.385103867354337,
+        "angle": -0.03561180029064417,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 203.60906709143893,
+        "z": -119.73079025109764,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.3474514820147303,
+        "angle": 0.02912682336755097,
+        "form": "lightbox"
+      },
+      {
+        "x": 203.55072376811876,
+        "z": -115.85970826528501,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 3.132296964013949,
+        "angle": -0.18463046285323798,
+        "form": "awning"
+      },
+      {
+        "x": 203.51297313719988,
+        "z": -112.08548205515835,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 3.161092660506256,
+        "angle": 0.24777174121700227,
+        "form": "ring"
+      },
+      {
+        "x": 214.2603806101717,
+        "z": -62.55752688196954,
+        "y": -14.02,
+        "color": "#b794ff",
+        "height": 2.2046768485102803,
+        "angle": -0.08334974530152976,
+        "form": "awning"
+      },
+      {
+        "x": 214.3639174848795,
+        "z": -59.117655169335194,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.984322277759202,
+        "angle": 0.03557628965936601,
+        "form": "lantern"
+      },
+      {
+        "x": 215.20986710749565,
+        "z": -55.23911340052727,
+        "y": -14.02,
+        "color": "#ff77bf",
+        "height": 2.2419975890079513,
+        "angle": 0.00555133237503469,
+        "form": "lantern"
+      },
+      {
+        "x": 201.83397156582214,
+        "z": 30.882643864862622,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 3.12833129161736,
+        "angle": 0.037743290048092605,
+        "form": "lantern"
+      },
+      {
+        "x": 201.62983516845853,
+        "z": 35.22463910316583,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.71958528009709,
+        "angle": -0.2507285830099136,
+        "form": "lantern"
+      },
+      {
+        "x": 201.133142819209,
+        "z": 39.04001966291107,
+        "y": -14.02,
+        "color": "#66cfff",
+        "height": 2.7354032153845766,
+        "angle": 0.09140536207705736,
+        "form": "awning"
+      },
+      {
+        "x": 211.40818667109124,
+        "z": 86.16319846254774,
+        "y": -14.02,
+        "color": "#ffc889",
+        "height": 2.175298141373787,
+        "angle": -0.05049052890390158,
+        "form": "lightbox"
+      },
+      {
+        "x": 211.5763515270781,
+        "z": 90.0851772293914,
+        "y": -14.02,
+        "color": "#ffe3bb",
+        "height": 2.7225571139366367,
+        "angle": -0.1697447134181857,
+        "form": "lightbox"
+      }
+    ],
+    "palette": [
+      "#66cfff",
+      "#ff77bf",
+      "#ffc889",
+      "#b794ff",
+      "#ffe3bb"
+    ],
+    "fixtures": [
+      {
+        "x": 68.75982188388897,
+        "y": -11.742025188447442,
+        "z": -86.06530262029709,
+        "color": "#ff77bf",
+        "width": 3.0601657542958853,
+        "height": 3.4601657542958857,
+        "intensity": 0.7471913687884808,
+        "form": "lantern"
+      },
+      {
+        "x": 68.11951744103504,
+        "y": -11.902270097576547,
+        "z": -81.99705416956031,
+        "color": "#ffc889",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.9728522416437044,
+        "form": "awning"
+      },
+      {
+        "x": 69.17558752601536,
+        "y": -11.18951814448228,
+        "z": -78.30638650987433,
+        "color": "#ffc889",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.9679611753672361,
+        "form": "awning"
+      },
+      {
+        "x": 87.14269295147895,
+        "y": -11.258261972384062,
+        "z": -83.84202482161501,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.24087324712147,
+        "y": -11.45510803131513,
+        "z": -83.47986903266028,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.33905354276398,
+        "y": -11.612966314116417,
+        "z": -83.11771324370555,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.4372338384065,
+        "y": -11.700571051874338,
+        "z": -82.75555745475083,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.53541413404902,
+        "y": -11.700571051874338,
+        "z": -82.39340166579609,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.63359442969154,
+        "y": -11.612966314116417,
+        "z": -82.03124587684137,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.73177472533406,
+        "y": -11.45510803131513,
+        "z": -81.66909008788664,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.82995502097658,
+        "y": -11.258261972384062,
+        "z": -81.3069342989319,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.43595664793625477,
+        "form": "festoon"
+      },
+      {
+        "x": 87.9613018541418,
+        "y": -11.170966800055467,
+        "z": -80.16276754899252,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.00263623208383,
+        "y": -11.400430046620663,
+        "z": -79.71195883727977,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.04397061002587,
+        "y": -11.56840880157609,
+        "z": -79.26115012556701,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.08530498796789,
+        "y": -11.629893293185859,
+        "z": -78.81034141385426,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.12663936590992,
+        "y": -11.56840880157609,
+        "z": -78.35953270214151,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.16797374385196,
+        "y": -11.400430046620663,
+        "z": -77.90872399042875,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.209308121794,
+        "y": -11.170966800055467,
+        "z": -77.457915278716,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6963493610580918,
+        "form": "festoon"
+      },
+      {
+        "x": 88.7937894044352,
+        "y": -11.823717932912986,
+        "z": -76.02954113354734,
+        "color": "#ffe3bb",
+        "width": 3.3789525823295117,
+        "height": 3.778952582329512,
+        "intensity": 1.2180449388455599,
+        "form": "lantern"
+      },
+      {
+        "x": 88.62902476066185,
+        "y": -11.501656557794194,
+        "z": -75.19566307761694,
+        "color": "#ffe3bb",
+        "width": 3.0209980077017096,
+        "height": 3.42099800770171,
+        "intensity": 1.2180449388455599,
+        "form": "lantern"
+      },
+      {
+        "x": 88.4642601168885,
+        "y": -11.500592044580262,
+        "z": -74.36178502168656,
+        "color": "#66cfff",
+        "width": 3.2930691349320114,
+        "height": 3.6930691349320117,
+        "intensity": 1.2180449388455599,
+        "form": "lantern"
+      },
+      {
+        "x": 103.64821646881757,
+        "y": -10.80140116619179,
+        "z": -84.4587612741286,
+        "color": "#ffe3bb",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 0.5607508276356384,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 103.09491942275461,
+        "y": -11.144847573600709,
+        "z": -80.99862497514319,
+        "color": "#66cfff",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 0.7070278063765727,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 120.32376001200886,
+        "y": -12.289488198144827,
+        "z": -76.59243151498393,
+        "color": "#ffe3bb",
+        "width": 3.479289037454873,
+        "height": 3.8792890374548734,
+        "intensity": 1.053890981595032,
+        "form": "lantern"
+      },
+      {
+        "x": 120.08909151060428,
+        "y": -12.166665340012404,
+        "z": -75.77546719847523,
+        "color": "#ffe3bb",
+        "width": 3.3515284286346283,
+        "height": 3.7515284286346287,
+        "intensity": 1.053890981595032,
+        "form": "lantern"
+      },
+      {
+        "x": 121.55805934712028,
+        "y": -11.00958878389094,
+        "z": -71.79717395877806,
+        "color": "#b794ff",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 0.740901180182118,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 121.59877512067176,
+        "y": -10.81411810414167,
+        "z": -68.63585164588896,
+        "color": "#ffc889",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 1.3568646437721328,
+        "form": "ring"
+      },
+      {
+        "x": 142.1377375647487,
+        "y": -11.206851495492737,
+        "z": -61.82527609937087,
+        "color": "#ffe3bb",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 0.792109235888347,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 142.86587176567673,
+        "y": -11.48012272770051,
+        "z": -59.37563702236131,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.7879615079320501,
+        "form": "festoon"
+      },
+      {
+        "x": 142.8812662580307,
+        "y": -11.805005955743699,
+        "z": -58.69450637194598,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.7879615079320501,
+        "form": "festoon"
+      },
+      {
+        "x": 142.8966607503847,
+        "y": -11.939576994986739,
+        "z": -58.01337572153064,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.7879615079320501,
+        "form": "festoon"
+      },
+      {
+        "x": 142.9120552427387,
+        "y": -11.805005955743699,
+        "z": -57.33224507111531,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.7879615079320501,
+        "form": "festoon"
+      },
+      {
+        "x": 142.92744973509267,
+        "y": -11.48012272770051,
+        "z": -56.65111442069997,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.7879615079320501,
+        "form": "festoon"
+      },
+      {
+        "x": 143.55318135605677,
+        "y": -11.581162203147542,
+        "z": -53.878813289468816,
+        "color": "#ffe3bb",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 0.8786017036531121,
+        "form": "lightbox"
+      },
+      {
+        "x": 150.7598948502775,
+        "y": -10.780438010527286,
+        "z": -91.62446272783465,
+        "color": "#ff77bf",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 1.0902464522747324,
+        "form": "ring"
+      },
+      {
+        "x": 151.67707426241648,
+        "y": -11.994015260434244,
+        "z": -88.13595082176685,
+        "color": "#ffc889",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 0.6611974813742564,
+        "form": "lightbox"
+      },
+      {
+        "x": 128.73424164555175,
+        "y": -12.500099165251013,
+        "z": -120.68632851627544,
+        "color": "#ff77bf",
+        "width": 3.3785131468996403,
+        "height": 3.7785131468996407,
+        "intensity": 0.7060426975600422,
+        "form": "lantern"
+      },
+      {
+        "x": 128.08802248538584,
+        "y": -11.459990242619533,
+        "z": -116.77124776683021,
+        "color": "#ff77bf",
+        "width": 3.453823776450008,
+        "height": 3.8538237764500085,
+        "intensity": 0.71434235193301,
+        "form": "lantern"
+      },
+      {
+        "x": 128.8540898694003,
+        "y": -11.48413516371278,
+        "z": -114.2269065153568,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 128.92802394246056,
+        "y": -11.7129456921308,
+        "z": -113.78405454935718,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 129.0019580155208,
+        "y": -11.880446624239474,
+        "z": -113.34120258335757,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 129.07589208858107,
+        "y": -11.941756220548822,
+        "z": -112.89835061735796,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 129.14982616164133,
+        "y": -11.880446624239474,
+        "z": -112.45549865135835,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 129.2237602347016,
+        "y": -11.7129456921308,
+        "z": -112.01264668535875,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 129.29769430776184,
+        "y": -11.48413516371278,
+        "z": -111.56979471935912,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9313055556872859,
+        "form": "festoon"
+      },
+      {
+        "x": 158.74782577001406,
+        "y": -12.250231921509839,
+        "z": -132.1451432312371,
+        "color": "#ffe3bb",
+        "width": 3.2695721194241196,
+        "height": 3.66957211942412,
+        "intensity": 0.9174783511203715,
+        "form": "lantern"
+      },
+      {
+        "x": 158.92182396957747,
+        "y": -12.274615883775986,
+        "z": -131.31314285470552,
+        "color": "#ff77bf",
+        "width": 3.133929099533707,
+        "height": 3.533929099533707,
+        "intensity": 0.9174783511203715,
+        "form": "lantern"
+      },
+      {
+        "x": 159.09582216914092,
+        "y": -12.45552308073733,
+        "z": -130.48114247817395,
+        "color": "#66cfff",
+        "width": 3.0386196861322965,
+        "height": 3.438619686132297,
+        "intensity": 0.9174783511203715,
+        "form": "lantern"
+      },
+      {
+        "x": 158.19902293694426,
+        "y": -10.858964319904334,
+        "z": -128.34094258971547,
+        "color": "#66cfff",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 1.2477966704522259,
+        "form": "ring"
+      },
+      {
+        "x": 158.97508714940162,
+        "y": -10.794581516277976,
+        "z": -124.06264096333933,
+        "color": "#ffe3bb",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 1.3475620175828227,
+        "form": "ring"
+      },
+      {
+        "x": 106.20696803760616,
+        "y": -12.425026600845158,
+        "z": -136.5513815774329,
+        "color": "#ffe3bb",
+        "width": 3.3205585275124756,
+        "height": 3.720558527512476,
+        "intensity": 1.0704576898715459,
+        "form": "lantern"
+      },
+      {
+        "x": 106.17017482785084,
+        "y": -12.302756315767764,
+        "z": -135.7021782686099,
+        "color": "#ff77bf",
+        "width": 3.2921010425314305,
+        "height": 3.692101042531431,
+        "intensity": 1.0704576898715459,
+        "form": "lantern"
+      },
+      {
+        "x": 106.19118536295822,
+        "y": -11.525021752875764,
+        "z": -133.18207883660483,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.25281339565146,
+        "y": -11.711967609500453,
+        "z": -132.8685609425338,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.3144414283447,
+        "y": -11.861886546480152,
+        "z": -132.5550430484628,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.37606946103793,
+        "y": -11.94508527971093,
+        "z": -132.24152515439178,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.43769749373116,
+        "y": -11.94508527971093,
+        "z": -131.92800726032078,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.4993255264244,
+        "y": -11.861886546480152,
+        "z": -131.61448936624976,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.56095355911764,
+        "y": -11.711967609500453,
+        "z": -131.30097147217876,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 106.62258159181087,
+        "y": -11.525021752875764,
+        "z": -130.98745357810773,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6865016879397444,
+        "form": "festoon"
+      },
+      {
+        "x": 76.54785353920515,
+        "y": -11.740548112713732,
+        "z": -121.72688800975403,
+        "color": "#b794ff",
+        "width": 3.405750637212768,
+        "height": 3.8057506372127685,
+        "intensity": 1.0588336002198049,
+        "form": "lantern"
+      },
+      {
+        "x": 75.69292078369739,
+        "y": -11.674685501549392,
+        "z": -118.99936952677936,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.7111151646798,
+        "y": -11.868881601381613,
+        "z": -118.63951290731858,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.7293095456622,
+        "y": -12.024614781983194,
+        "z": -118.2796562878578,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.74750392664463,
+        "y": -12.111040176993873,
+        "z": -117.91979966839702,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.76569830762703,
+        "y": -12.111040176993873,
+        "z": -117.55994304893625,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.78389268860944,
+        "y": -12.024614781983194,
+        "z": -117.20008642947546,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.80208706959185,
+        "y": -11.868881601381613,
+        "z": -116.84022981001469,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.82028145057426,
+        "y": -11.674685501549392,
+        "z": -116.4803731905539,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.8405120035784786,
+        "form": "festoon"
+      },
+      {
+        "x": 75.11559408636283,
+        "y": -11.16555079742102,
+        "z": -114.10623842918031,
+        "color": "#ff77bf",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.8173947130795569,
+        "form": "awning"
+      },
+      {
+        "x": 132.87196645488828,
+        "y": -11.712490212123376,
+        "z": 63.631310727774945,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9493261618586257,
+        "form": "festoon"
+      },
+      {
+        "x": 132.76729824423256,
+        "y": -12.02702052472932,
+        "z": 64.24114014634189,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9493261618586257,
+        "form": "festoon"
+      },
+      {
+        "x": 132.66263003357687,
+        "y": -12.15730324598815,
+        "z": 64.85096956490884,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9493261618586257,
+        "form": "festoon"
+      },
+      {
+        "x": 132.55796182292116,
+        "y": -12.02702052472932,
+        "z": 65.46079898347578,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9493261618586257,
+        "form": "festoon"
+      },
+      {
+        "x": 132.45329361226544,
+        "y": -11.712490212123376,
+        "z": 66.07062840204271,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.9493261618586257,
+        "form": "festoon"
+      },
+      {
+        "x": 131.9246389921687,
+        "y": -11.882447093129159,
+        "z": 68.8523856367978,
+        "color": "#ff77bf",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 0.9746301537728869,
+        "form": "lightbox"
+      },
+      {
+        "x": 148.33666773934712,
+        "y": -11.338590322840027,
+        "z": 78.84950481072026,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.3300674155637,
+        "y": -11.528683050082314,
+        "z": 79.18666592035987,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.32346709178026,
+        "y": -11.68112558135996,
+        "z": 79.52382702999948,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.31686676799683,
+        "y": -11.765724803768475,
+        "z": 79.8609881396391,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.31026644421343,
+        "y": -11.765724803768475,
+        "z": 80.19814924927871,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.30366612043,
+        "y": -11.68112558135996,
+        "z": 80.53531035891832,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.29706579664656,
+        "y": -11.528683050082314,
+        "z": 80.87247146855795,
+        "color": "#ffc889",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 148.29046547286313,
+        "y": -11.338590322840027,
+        "z": 81.20963257819756,
+        "color": "#66cfff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.6914546662138309,
+        "form": "festoon"
+      },
+      {
+        "x": 149.82043270101053,
+        "y": -11.355609716980252,
+        "z": 83.35986476472843,
+        "color": "#b794ff",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 1.0939747045515107,
+        "form": "ring"
+      },
+      {
+        "x": 149.58734446690104,
+        "y": -12.191989915838931,
+        "z": 88.08116568519716,
+        "color": "#b794ff",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 0.6762935076607391,
+        "form": "lightbox"
+      },
+      {
+        "x": 121.10432838055334,
+        "y": -11.581889025045093,
+        "z": 106.63912858947255,
+        "color": "#ffc889",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 1.3818875483237207,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 121.45329638926108,
+        "y": -12.297848450238817,
+        "z": 110.48158582875058,
+        "color": "#66cfff",
+        "width": 3.059427191885188,
+        "height": 3.4594271918851884,
+        "intensity": 0.7093026797869243,
+        "form": "lantern"
+      },
+      {
+        "x": 121.48453016363565,
+        "y": -12.155328407096675,
+        "z": 111.33101178275618,
+        "color": "#b794ff",
+        "width": 3.390048423912376,
+        "height": 3.7900484239123764,
+        "intensity": 0.7093026797869243,
+        "form": "lantern"
+      },
+      {
+        "x": 152.80886441141428,
+        "y": -11.585327604005577,
+        "z": 117.00033617957342,
+        "color": "#ff77bf",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.733481140411459,
+        "form": "awning"
+      },
+      {
+        "x": 151.4873544513766,
+        "y": -11.944320713307242,
+        "z": 121.21035983199242,
+        "color": "#ff77bf",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 1.215822710422799,
+        "form": "lightbox"
+      },
+      {
+        "x": 152.19233078020417,
+        "y": -11.501820213783066,
+        "z": 124.56078149428953,
+        "color": "#b794ff",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 0.8805730489548296,
+        "form": "ring"
+      },
+      {
+        "x": 109.49160487978767,
+        "y": -11.72015456833178,
+        "z": 136.0197500389031,
+        "color": "#ffe3bb",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.704825177579187,
+        "form": "awning"
+      },
+      {
+        "x": 109.61419006677122,
+        "y": -11.281873185548465,
+        "z": 139.49702267530202,
+        "color": "#b794ff",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.7824286030139774,
+        "form": "awning"
+      },
+      {
+        "x": 109.04298926746242,
+        "y": -12.043251743328291,
+        "z": 142.42975240809366,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 109.05708644208589,
+        "y": -12.260085812260076,
+        "z": 142.81024301296455,
+        "color": "#ff77bf",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 109.07118361670936,
+        "y": -12.418819367530034,
+        "z": 143.19073361783543,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 109.08528079133283,
+        "y": -12.476919881191861,
+        "z": 143.57122422270635,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 109.0993779659563,
+        "y": -12.418819367530034,
+        "z": 143.95171482757723,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 109.11347514057977,
+        "y": -12.260085812260076,
+        "z": 144.33220543244812,
+        "color": "#b794ff",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 109.12757231520324,
+        "y": -12.043251743328291,
+        "z": 144.71269603731903,
+        "color": "#ffe3bb",
+        "width": 1.4,
+        "height": 1.7,
+        "intensity": 0.5117069418239407,
+        "form": "festoon"
+      },
+      {
+        "x": 155.93425176847444,
+        "y": -11.099509210167453,
+        "z": 144.11091168246364,
+        "color": "#ff77bf",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 1.0055701590026729,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 155.9989683039426,
+        "y": -11.484896132645662,
+        "z": 147.03906254930064,
+        "color": "#66cfff",
+        "width": 2.9,
+        "height": 5.4,
+        "intensity": 1.3415717686526478,
+        "form": "vertical-sign"
+      },
+      {
+        "x": 202.58807263146565,
+        "y": -12.09254851798527,
+        "z": -119.7010435132287,
+        "color": "#ffe3bb",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 1.0405343691702,
+        "form": "lightbox"
+      },
+      {
+        "x": 202.66353675556786,
+        "y": -11.01770303598605,
+        "z": -116.3369425738426,
+        "color": "#66cfff",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.6058074009488337,
+        "form": "awning"
+      },
+      {
+        "x": 202.68081910533002,
+        "y": -10.658907339493744,
+        "z": -111.6841072698445,
+        "color": "#b794ff",
+        "width": 3.7,
+        "height": 3.9,
+        "intensity": 1.2241563442745247,
+        "form": "ring"
+      },
+      {
+        "x": 213.301587691115,
+        "y": -11.945323151489719,
+        "z": -62.932403646420894,
+        "color": "#b794ff",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 0.6100275114993565,
+        "form": "awning"
+      },
+      {
+        "x": 213.3675427056602,
+        "y": -11.363631967375985,
+        "z": -59.93273108369284,
+        "color": "#ffe3bb",
+        "width": 3.0559626322705298,
+        "height": 3.45596263227053,
+        "intensity": 0.5749393500038423,
+        "form": "lantern"
+      },
+      {
+        "x": 213.39777617331796,
+        "y": -11.675224115434101,
+        "z": -59.083268937724355,
+        "color": "#66cfff",
+        "width": 3.5328962715528904,
+        "height": 3.932896271552891,
+        "intensity": 0.5749393500038423,
+        "form": "lantern"
+      },
+      {
+        "x": 213.42800964097572,
+        "y": -11.416583185340277,
+        "z": -58.23380679175587,
+        "color": "#ffc889",
+        "width": 3.127551479069516,
+        "height": 3.5275514790695164,
+        "intensity": 0.5749393500038423,
+        "form": "lantern"
+      },
+      {
+        "x": 214.12705641248175,
+        "y": -12.522087400644086,
+        "z": -55.65810884546969,
+        "color": "#ff77bf",
+        "width": 3.432439283626154,
+        "height": 3.8324392836261545,
+        "intensity": 1.3669783162535167,
+        "form": "lantern"
+      },
+      {
+        "x": 214.13177502076465,
+        "y": -12.277239606580697,
+        "z": -54.808121942784794,
+        "color": "#ffe3bb",
+        "width": 3.1784914736263454,
+        "height": 3.578491473626346,
+        "intensity": 1.3669783162535167,
+        "form": "lantern"
+      },
+      {
+        "x": 200.80507487593135,
+        "y": -11.42479466224322,
+        "z": 30.496193364023718,
+        "color": "#ffc889",
+        "width": 3.2276342779584226,
+        "height": 3.627634277958423,
+        "intensity": 1.0924878316698596,
+        "form": "lantern"
+      },
+      {
+        "x": 200.83714905596244,
+        "y": -11.353520034758839,
+        "z": 31.345587999617408,
+        "color": "#b794ff",
+        "width": 3.0550447183754295,
+        "height": 3.45504471837543,
+        "intensity": 1.0924878316698596,
+        "form": "lantern"
+      },
+      {
+        "x": 200.61486665223782,
+        "y": -11.938128116824664,
+        "z": 34.52596937270064,
+        "color": "#ffe3bb",
+        "width": 3.329100793460384,
+        "height": 3.7291007934603844,
+        "intensity": 1.3298138238606043,
+        "form": "lantern"
+      },
+      {
+        "x": 200.40397329958063,
+        "y": -11.791321662277914,
+        "z": 35.34939149640452,
+        "color": "#ffe3bb",
+        "width": 3.5308668293990193,
+        "height": 3.9308668293990197,
+        "intensity": 1.3298138238606043,
+        "form": "lantern"
+      },
+      {
+        "x": 200.20149735820377,
+        "y": -11.414596784615423,
+        "z": 38.82544804898702,
+        "color": "#66cfff",
+        "width": 5.3,
+        "height": 2.5,
+        "intensity": 1.3844355855137112,
+        "form": "awning"
+      },
+      {
+        "x": 210.31357150322438,
+        "y": -12.264701858626212,
+        "z": 86.10788375130731,
+        "color": "#ffc889",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 1.0652833295986057,
+        "form": "lightbox"
+      },
+      {
+        "x": 210.44244458916,
+        "y": -11.717442886063363,
+        "z": 89.89083235554399,
+        "color": "#ffe3bb",
+        "width": 4.8,
+        "height": 2.6,
+        "intensity": 1.1638721458613874,
+        "form": "lightbox"
+      }
+    ],
+    "groundY": -14.02,
+    "weather": "clear",
+    "timeOfDay": "day",
+    "season": "summer",
+    "haloOpacity": 0.17,
+    "spillOpacity": 0.18,
+    "fogDensity": 0.00408,
+    "drawCalls": 4,
+    "additionalRealtimeLights": 0,
+    "depthTest": true
+  }
+}

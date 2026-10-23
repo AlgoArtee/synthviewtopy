@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import { captureCityProbe, compileCityMaterials, prepareCityLightShaders, restrictCityReflections, yieldCityLoading } from './osCityPerformance';
 
 /** One room-local reflection probe and restrained photographic finishing. */
 export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
@@ -17,8 +18,15 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
     if (materials.some(material => material.transparent)) object.layers.set(1);
   });
   camera.layers.enable(1);
-  let environment: THREE.WebGLRenderTarget;
-  function refreshEnvironment() {
+  const isCity = !!scene.userData.apartment?.northCity;
+  if (isCity) scene.userData.performance = { lighting: prepareCityLightShaders(scene) };
+  const reflections = isCity ? restrictCityReflections(scene, camera) : undefined;
+  // The reflection probe renders six faces. Its static shadow maps only need
+  // one update, including on the first capture before the composer exists.
+  renderer.shadowMap.autoUpdate = false;
+  let environment: THREE.WebGLRenderTarget | undefined;
+  let disposed = false;
+  function captureEnvironment() {
     const citySettings=scene.userData.cityRendering;
     if(citySettings)renderer.toneMappingExposure=citySettings.exposure;
     const cubeTarget = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
@@ -34,7 +42,52 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
     cubeTarget.dispose(); pmrem.dispose();
     renderer.shadowMap.needsUpdate = true;
   }
-  refreshEnvironment();
+  let requestedEnvironment = 0, appliedEnvironment = 0;
+  let refreshing: Promise<void> | undefined;
+  function refreshEnvironment(): Promise<void> {
+    if (!isCity) { captureEnvironment(); return Promise.resolve(); }
+    requestedEnvironment++;
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+      while (!disposed && appliedEnvironment !== requestedEnvironment) {
+        const revision = requestedEnvironment;
+        await yieldCityLoading();
+        if (disposed) return;
+        // Weather can reveal previously hidden snow/leaf materials. Start their
+        // compilation together, and restore the live environment while waiting.
+        const previousEnvironment = scene.environment;
+        let compiling: Promise<void>;
+        try {
+          scene.environment = null;
+          compiling = compileCityMaterials(renderer, scene, camera, composer.renderTarget1);
+        } finally { scene.environment = previousEnvironment; }
+        await compiling;
+        if (disposed) return;
+        const citySettings = scene.userData.cityRendering;
+        renderer.toneMappingExposure = citySettings.exposure;
+        const target = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+        const probe = new THREE.CubeCamera(.1, 450, target);
+        probe.position.fromArray(scene.userData.reflectionProbe ?? [-1.2, 2.4, -.2]);
+        renderer.shadowMap.needsUpdate = true;
+        try {
+          await captureCityProbe(renderer, scene, probe, () => disposed || revision !== requestedEnvironment);
+          if (disposed) return;
+          if (revision !== requestedEnvironment) continue;
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          try {
+            const next = pmrem.fromCubemap(target.texture);
+            scene.environment = next.texture;
+            environment?.dispose(); environment = next;
+          } finally { pmrem.dispose(); }
+          scene.environmentIntensity = citySettings.environmentIntensity;
+          renderer.shadowMap.needsUpdate = true;
+          await compileCityMaterials(renderer, scene, camera, composer.renderTarget1);
+          appliedEnvironment = revision;
+        } finally { target.dispose(); }
+      }
+    })().finally(() => { refreshing = undefined; });
+    return refreshing;
+  }
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -98,7 +151,12 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
+  let composerPixelRatio = renderer.getPixelRatio();
   function resize(width: number, height: number) {
+    if (composerPixelRatio !== renderer.getPixelRatio()) {
+      composerPixelRatio = renderer.getPixelRatio();
+      composer.setPixelRatio(composerPixelRatio);
+    }
     composer.setSize(width, height);
     // Half-resolution denoised AO on touch devices keeps navigation responsive.
     const scale = renderer.getPixelRatio() * (coarse ? .5 : .75);
@@ -106,13 +164,18 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
     antialias.uniforms.resolution.value.set(1 / (width * renderer.getPixelRatio()), 1 / (height * renderer.getPixelRatio()));
   }
   resize(innerWidth, innerHeight);
+  const ready = refreshEnvironment();
   return {
-    render() { updateColorResponse();renderer.info.reset(); composer.render(); },
+    ready,
+    getSnapshot: () => ({ environmentPending: requestedEnvironment !== appliedEnvironment, environmentRevision: appliedEnvironment }),
+    render() { if (disposed) return; reflections?.beginFrame();updateColorResponse();renderer.info.reset(); composer.render(); },
     resize,
     refreshEnvironment,
     dispose() {
+      disposed = true;
+      reflections?.dispose();
       scene.environment = null;
-      environment.dispose();
+      environment?.dispose();
       for (const pass of composer.passes) pass.dispose();
       composer.dispose();
     },

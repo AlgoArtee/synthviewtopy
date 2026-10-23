@@ -1,0 +1,278 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "Bed TV uses a menu button and closed channel dialog"
+    },
+    {
+      "passed": true,
+      "name": "Remote rests on the actual duvet without penetration or a floating gap",
+      "evidence": {
+        "x": -3.12,
+        "z": -2.12,
+        "yaw": -0.28,
+        "width": 0.124,
+        "length": 0.32,
+        "position": [
+          -3.12,
+          0.9562014860955469,
+          -2.12
+        ],
+        "height": 0.037,
+        "support": "Actual filled duvet surface",
+        "minSupportGap": 0.0006000000000000449,
+        "maxSupportGap": 0.006952947624258576,
+        "channel": "news",
+        "channelLabel": "North City News",
+        "paused": false,
+        "reducedMotion": false,
+        "actualMinGap": 0.0014762652967709178,
+        "vertexSamples": 16461
+      }
+    },
+    {
+      "passed": true,
+      "name": "Dragging near the remote only changes the view"
+    },
+    {
+      "passed": true,
+      "name": "Opaque scenery blocks selecting the remote"
+    },
+    {
+      "passed": true,
+      "name": "Clicking the physical remote opens channels without changing the broadcast"
+    },
+    {
+      "passed": true,
+      "name": "Channel dialog blocks room movement"
+    },
+    {
+      "passed": true,
+      "name": "Selecting a channel updates the remote OLED pixels"
+    },
+    {
+      "passed": true,
+      "name": "Escape closes TV channels and restores room focus"
+    },
+    {
+      "passed": true,
+      "name": "Clicking the holographic TV opens the same channel menu",
+      "evidence": [
+        {
+          "name": "TV · translucent animated art channel",
+          "parent": "Left-wall holographic television",
+          "distance": 3.8320296926319193,
+          "visible": true,
+          "material": {
+            "type": "ShaderMaterial",
+            "visible": true,
+            "transparent": true,
+            "opacity": 1
+          }
+        },
+        {
+          "name": "Bed alcove west structural wall",
+          "parent": "O’s City Apartment · reference floor plan",
+          "distance": 4.033715466529405,
+          "visible": true,
+          "material": {
+            "type": "MeshStandardMaterial",
+            "visible": true,
+            "transparent": false,
+            "opacity": 1
+          }
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "TV can be selected from the opposite side of the entire square bed"
+    },
+    {
+      "passed": true,
+      "name": "Normal Bed TV button retains the selected channel"
+    },
+    {
+      "passed": true,
+      "name": "News is the initial channel"
+    },
+    {
+      "passed": true,
+      "name": "Pause freezes the entire broadcast"
+    },
+    {
+      "passed": true,
+      "name": "Next story cycles all four distinct bulletins while paused",
+      "evidence": [
+        "Circuit Market opens its midnight edition",
+        "Skyrail adds a new North City night service",
+        "Light comes alive above the central chip",
+        "Rooftop gardens join the neighbourhood network"
+      ]
+    },
+    {
+      "passed": true,
+      "name": "News stories advance during playback"
+    },
+    {
+      "passed": true,
+      "name": "News graphics upload new animated frames",
+      "evidence": {
+        "textureBefore": 395,
+        "textureAfter": 435
+      }
+    },
+    {
+      "passed": true,
+      "name": "aurora channel plays"
+    },
+    {
+      "passed": true,
+      "name": "aurora hides the news-only action"
+    },
+    {
+      "passed": true,
+      "name": "orbit channel plays"
+    },
+    {
+      "passed": true,
+      "name": "orbit hides the news-only action"
+    },
+    {
+      "passed": true,
+      "name": "jellyfish channel plays"
+    },
+    {
+      "passed": true,
+      "name": "jellyfish hides the news-only action"
+    },
+    {
+      "passed": true,
+      "name": "city channel plays"
+    },
+    {
+      "passed": true,
+      "name": "city hides the news-only action"
+    },
+    {
+      "passed": true,
+      "name": "Automatic channel cycling wraps back to news"
+    },
+    {
+      "passed": true,
+      "name": "Channel menu follows automatic changes"
+    },
+    {
+      "passed": true,
+      "name": "Remote display follows automatic channel changes"
+    },
+    {
+      "passed": true,
+      "name": "Reduced motion freezes graphics, ticker and story rotation"
+    },
+    {
+      "passed": true,
+      "name": "Reduced-motion control state is clear"
+    },
+    {
+      "passed": true,
+      "name": "Remote display follows reduced-motion playback state"
+    },
+    {
+      "passed": true,
+      "name": "Manual story navigation works with reduced motion"
+    },
+    {
+      "passed": true,
+      "name": "Channel and playback settings survive reload",
+      "evidence": {
+        "channel": "orbit",
+        "paused": true,
+        "autoCycle": false,
+        "playing": false,
+        "reducedMotion": false,
+        "elapsed": 0,
+        "saved": true,
+        "headline": null,
+        "panelOpen": false,
+        "remote": {
+          "x": -3.12,
+          "z": -2.12,
+          "yaw": -0.28,
+          "width": 0.124,
+          "length": 0.32,
+          "position": [
+            -3.12,
+            0.9562014860955469,
+            -2.12
+          ],
+          "height": 0.037,
+          "support": "Actual filled duvet surface",
+          "minSupportGap": 0.0006000000000000449,
+          "maxSupportGap": 0.006952947624258576,
+          "channel": "orbit",
+          "channelLabel": "Orbital Drift",
+          "paused": true,
+          "reducedMotion": false
+        }
+      }
+    },
+    {
+      "passed": true,
+      "name": "Remote OLED restores saved channel and playback state"
+    },
+    {
+      "passed": true,
+      "name": "TV channel dialog fits a phone viewport",
+      "evidence": {
+        "x": 17,
+        "y": 181.59375,
+        "width": 356,
+        "height": 480.796875
+      }
+    },
+    {
+      "passed": true,
+      "name": "Touching the remote opens channels on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Touching the TV opens the same channels on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Weather station scene clicking still works with transparent-layer picking"
+    },
+    {
+      "passed": true,
+      "name": "Lounge radio scene clicking still works with transparent-layer picking"
+    },
+    {
+      "passed": true,
+      "name": "Bathtub scene clicking still works with transparent-layer picking"
+    },
+    {
+      "passed": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "menu-button",
+    "bed-foot-remote",
+    "bed-context-remote",
+    "remote-closeup",
+    "channel-dialog",
+    "remote-orbit-display",
+    "tv-from-bed",
+    "tv-across-bed",
+    "news",
+    "aurora",
+    "orbit",
+    "jellyfish",
+    "city",
+    "mobile-controls",
+    "final-remote"
+  ]
+}

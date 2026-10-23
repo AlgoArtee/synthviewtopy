@@ -1,0 +1,596 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "Normal menu uses one Windows & balcony button"
+    },
+    {
+      "passed": true,
+      "name": "Opening the menu mirrors the fixtures without changing them"
+    },
+    {
+      "passed": true,
+      "name": "Appearance and ambience start as compact expandable sections"
+    },
+    {
+      "passed": true,
+      "name": "Window dialog blocks room movement"
+    },
+    {
+      "passed": true,
+      "name": "Escape closes windows controls and restores room focus"
+    },
+    {
+      "passed": true,
+      "name": "Dragging on the panorama only changes the view"
+    },
+    {
+      "passed": true,
+      "name": "Opaque scenery blocks selecting the window"
+    },
+    {
+      "passed": true,
+      "name": "Clicking nearly transparent panorama glass opens the menu",
+      "evidence": [
+        {
+          "name": "Panoramic window · laminated panorama glass",
+          "parent": "Panoramic window · two-bay tilt-and-turn assembly",
+          "distance": 4.206588025607341
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Clicking the closed operable window opens the same menu",
+      "evidence": [
+        {
+          "name": "Panoramic window · laminated operable glass",
+          "parent": "Window · opening sash",
+          "distance": 3.9168767354365426
+        },
+        {
+          "name": "North-window weather · street canyon rain",
+          "parent": "North-window weather",
+          "distance": 20.993159525254057
+        },
+        {
+          "name": "North-window weather · street canyon snow",
+          "parent": "North-window weather",
+          "distance": 20.996279757871385
+        },
+        {
+          "name": "North-window weather · street canyon rain",
+          "parent": "North-window weather",
+          "distance": 24.853252177125043
+        },
+        {
+          "name": "North-window weather · street canyon snow",
+          "parent": "North-window weather",
+          "distance": 24.857646149568176
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Open mode swings the actual window against the left wall",
+      "evidence": {
+        "mode": "open",
+        "hingeSide": "left / west wall",
+        "swing": "inward",
+        "turnDegrees": 90,
+        "tiltDegrees": 0,
+        "openingSill": 1.24,
+        "leafWidth": 1.907,
+        "leafHeight": 2.208,
+        "dividerX": -7.640000000000001,
+        "largePaneWidth": 6.3180000000000005,
+        "topOpeningMetres": 0,
+        "transitioning": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Tilt mode opens the top of the actual sash",
+      "evidence": {
+        "mode": "tilt",
+        "hingeSide": "left / west wall",
+        "swing": "inward",
+        "turnDegrees": 0,
+        "tiltDegrees": 8.594,
+        "openingSill": 1.24,
+        "leafWidth": 1.907,
+        "leafHeight": 2.208,
+        "dividerX": -7.640000000000001,
+        "largePaneWidth": 6.3180000000000005,
+        "topOpeningMetres": 0.33,
+        "transitioning": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "The tilted window remains clickable",
+      "evidence": [
+        {
+          "name": "Panoramic window · laminated operable glass",
+          "parent": "Window · opening sash",
+          "distance": 3.740922097410811
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Close mode returns the sash to its frame",
+      "evidence": {
+        "mode": "closed",
+        "hingeSide": "left / west wall",
+        "swing": "inward",
+        "turnDegrees": 0,
+        "tiltDegrees": 0,
+        "openingSill": 1.24,
+        "leafWidth": 1.907,
+        "leafHeight": 2.208,
+        "dividerX": -7.640000000000001,
+        "largePaneWidth": 6.3180000000000005,
+        "topOpeningMetres": 0,
+        "transitioning": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Door closed mode moves both actual panes across the doorway",
+      "evidence": {
+        "mode": "closed",
+        "type": "telescoping sliding",
+        "openFraction": 0,
+        "clearWidth": 0,
+        "openingHeight": 2.62,
+        "transitioning": false,
+        "obstructed": false,
+        "playerDiameter": 0.48,
+        "leaves": [
+          {
+            "x": 2.49,
+            "z": -0.06,
+            "minX": 2.0725,
+            "maxX": 2.9075,
+            "minZ": -0.142,
+            "maxZ": 0.022
+          },
+          {
+            "x": 3.24,
+            "z": 0.02,
+            "minX": 2.8225,
+            "maxX": 3.6575,
+            "minZ": -0.062,
+            "maxZ": 0.102
+          }
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Clicking the closed balcony door glass opens the menu",
+      "evidence": [
+        {
+          "name": "Balcony door · laminated glass leaf 1",
+          "parent": "Balcony door · sliding leaf 1",
+          "distance": 1.6262043092013103
+        },
+        {
+          "name": "Balcony door · laminated glass leaf 1",
+          "parent": "Balcony door · sliding leaf 1",
+          "distance": 1.6514167793322627
+        },
+        {
+          "name": "Rain-dark terrace paver",
+          "parent": "Wraparound circuit balcony",
+          "distance": 7.72582113600182
+        },
+        {
+          "name": "Continuous L-shaped balcony slab",
+          "parent": "Wraparound circuit balcony",
+          "distance": 7.847561349117535
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Half-open mode preserves the walkable partial gap",
+      "evidence": {
+        "mode": "half",
+        "type": "telescoping sliding",
+        "openFraction": 0.5,
+        "clearWidth": 0.7475,
+        "openingHeight": 2.62,
+        "transitioning": false,
+        "obstructed": false,
+        "playerDiameter": 0.48,
+        "leaves": [
+          {
+            "x": 3.265,
+            "z": -0.06,
+            "minX": 2.8475,
+            "maxX": 3.6825,
+            "minZ": -0.142,
+            "maxZ": 0.022
+          },
+          {
+            "x": 3.775,
+            "z": 0.02,
+            "minX": 3.3575,
+            "maxX": 4.1925,
+            "minZ": -0.062,
+            "maxZ": 0.102
+          }
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "The partly open moving door pane remains clickable",
+      "evidence": [
+        {
+          "name": "Balcony door · laminated glass leaf 1",
+          "parent": "Balcony door · sliding leaf 1",
+          "distance": 1.6390583297179613
+        },
+        {
+          "name": "Balcony door · laminated glass leaf 1",
+          "parent": "Balcony door · sliding leaf 1",
+          "distance": 1.6644700869904523
+        },
+        {
+          "name": "Bolted balustrade post",
+          "parent": "Circuit balcony balustrade",
+          "distance": 7.363286222895676
+        },
+        {
+          "name": "Terrace slab east fascia",
+          "parent": "Wraparound circuit balcony",
+          "distance": 7.834081665469717
+        },
+        {
+          "name": "Balcony weather · roof edge rain",
+          "parent": "Balcony weather",
+          "distance": 9.215590150727582
+        },
+        {
+          "name": "Balcony weather · roof edge rain",
+          "parent": "Balcony weather",
+          "distance": 10.126453733744086
+        },
+        {
+          "name": "Batched city architecture",
+          "parent": "North City · behind the island",
+          "distance": 19.511464428447766
+        },
+        {
+          "name": "Batched city architecture",
+          "parent": "North City · behind the island",
+          "distance": 19.54587646552478
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Fully open mode parks the panes clear of the doorway",
+      "evidence": {
+        "mode": "open",
+        "type": "telescoping sliding",
+        "openFraction": 1,
+        "clearWidth": 1.5,
+        "openingHeight": 2.62,
+        "transitioning": false,
+        "obstructed": false,
+        "playerDiameter": 0.48,
+        "leaves": [
+          {
+            "x": 4.04,
+            "z": -0.06,
+            "minX": 3.6225,
+            "maxX": 4.4575,
+            "minZ": -0.142,
+            "maxZ": 0.022
+          },
+          {
+            "x": 4.31,
+            "z": 0.02,
+            "minX": 3.8925,
+            "maxX": 4.7275,
+            "minZ": -0.062,
+            "maxZ": 0.102
+          }
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "The parked open balcony door remains clickable from the room",
+      "evidence": [
+        {
+          "name": "Balcony door · laminated glass leaf 2",
+          "parent": "Balcony door · sliding leaf 2",
+          "distance": 2.0399804647753594
+        },
+        {
+          "name": "Balcony door · laminated glass leaf 2",
+          "parent": "Balcony door · sliding leaf 2",
+          "distance": 2.0648582755389655
+        },
+        {
+          "name": "Balcony door · laminated glass leaf 1",
+          "parent": "Balcony door · sliding leaf 1",
+          "distance": 2.122906499933225
+        },
+        {
+          "name": "Balcony door · laminated glass leaf 1",
+          "parent": "Balcony door · sliding leaf 1",
+          "distance": 2.147784310696831
+        },
+        {
+          "name": "North living wall with balcony doorway",
+          "parent": "O’s City Apartment · reference floor plan",
+          "distance": 2.2286371961033202
+        },
+        {
+          "name": "Etched circuit glass infill",
+          "parent": "Circuit balcony balustrade",
+          "distance": 5.556751111558433
+        },
+        {
+          "name": "Balcony weather · roof edge rain",
+          "parent": "Balcony weather",
+          "distance": 13.630221981420743
+        },
+        {
+          "name": "Balcony weather · roof edge snow",
+          "parent": "Balcony weather",
+          "distance": 13.638308631216312
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "The balcony door frame opens the menu from outside",
+      "evidence": [
+        {
+          "name": "Balcony door · metal jamb",
+          "parent": "Balcony door · telescoping glazed assembly",
+          "distance": 1.700536273754582
+        },
+        {
+          "name": "North living wall with balcony doorway",
+          "parent": "O’s City Apartment · reference floor plan",
+          "distance": 1.7005364908336174
+        },
+        {
+          "name": "Sealed L-shaped floor",
+          "parent": "O’s City Apartment · reference floor plan",
+          "distance": 8.527689259387389
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Door movement pauses safely while the doorway is occupied",
+      "evidence": {
+        "mode": "closed",
+        "type": "telescoping sliding",
+        "openFraction": 0.6703,
+        "clearWidth": 1.0115,
+        "openingHeight": 2.62,
+        "transitioning": true,
+        "obstructed": true,
+        "playerDiameter": 0.48,
+        "leaves": [
+          {
+            "x": 3.529,
+            "z": -0.06,
+            "minX": 3.1115,
+            "maxX": 3.9465,
+            "minZ": -0.142,
+            "maxZ": 0.022
+          },
+          {
+            "x": 3.9572,
+            "z": 0.02,
+            "minX": 3.5397,
+            "maxX": 4.3747,
+            "minZ": -0.062,
+            "maxZ": 0.102
+          }
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "Door movement resumes when the doorway is clear",
+      "evidence": {
+        "mode": "closed",
+        "type": "telescoping sliding",
+        "openFraction": 0,
+        "clearWidth": 0,
+        "openingHeight": 2.62,
+        "transitioning": false,
+        "obstructed": false,
+        "playerDiameter": 0.48,
+        "leaves": [
+          {
+            "x": 2.49,
+            "z": -0.06,
+            "minX": 2.0725,
+            "maxX": 2.9075,
+            "minZ": -0.142,
+            "maxZ": 0.022
+          },
+          {
+            "x": 3.24,
+            "z": 0.02,
+            "minX": 2.8225,
+            "maxX": 3.6575,
+            "minZ": -0.062,
+            "maxZ": 0.102
+          }
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "An empty fully open doorway has no invisible click blocker"
+    },
+    {
+      "passed": true,
+      "name": "shadowsPercent slider updates the city and its percentage"
+    },
+    {
+      "passed": true,
+      "name": "illuminatedPercent slider updates the city and its percentage"
+    },
+    {
+      "passed": true,
+      "name": "tvPercent slider updates the city and its percentage"
+    },
+    {
+      "passed": true,
+      "name": "Moved ambience controls retain sound selection, volume and mute state",
+      "evidence": {
+        "enabled": false,
+        "muted": true,
+        "volume": 0.37,
+        "weather": "rain",
+        "selectedId": "fs-197213",
+        "selectedLabel": "Quiet rainy night",
+        "custom": false,
+        "choices": 11,
+        "builtinChoices": 11,
+        "uploadCount": 0,
+        "uploadStorage": {
+          "state": "ready",
+          "error": null
+        },
+        "uploadNotice": "",
+        "opening": 1,
+        "windowOpening": 0,
+        "doorOpening": 1,
+        "listenerOutside": false,
+        "admission": 0.9204,
+        "windowAdmission": 0,
+        "doorAdmission": 0.9204,
+        "targetGain": 0,
+        "gain": 0,
+        "lowpassHz": 7600,
+        "pan": 0,
+        "rms": 0,
+        "contextState": "not-created",
+        "ready": false,
+        "loop": true,
+        "normalizationGain": 1,
+        "sourceRms": 0,
+        "duration": 0,
+        "asset": "/audio/north-city/library/fs-197213.mp3",
+        "state": "muted",
+        "error": null
+      }
+    },
+    {
+      "passed": true,
+      "name": "Personal sound upload remains available inside ambience settings"
+    },
+    {
+      "passed": true,
+      "name": "Reopening the dialog synchronizes appearance and audio values"
+    },
+    {
+      "passed": true,
+      "name": "Existing appearance and ambience persistence survives reload"
+    },
+    {
+      "passed": true,
+      "name": "Primary window and door controls fit a phone viewport",
+      "evidence": {
+        "x": 17,
+        "y": 159.25,
+        "width": 356,
+        "height": 525.5
+      }
+    },
+    {
+      "passed": true,
+      "name": "Expanded phone settings scroll inside the bounded dialog",
+      "evidence": {
+        "x": 17,
+        "y": 14,
+        "width": 356,
+        "height": 816
+      }
+    },
+    {
+      "passed": true,
+      "name": "Touching window glass opens controls on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Touching balcony door glass opens controls on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Weather station scene clicking still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Bed TV remote scene clicking still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Bed TV scene clicking still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Lounge radio scene clicking still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Bathtub scene clicking still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Final window click opens the shared menu",
+      "evidence": [
+        {
+          "name": "Panoramic window · laminated operable glass",
+          "parent": "Window · opening sash",
+          "distance": 3.9168767354365426
+        },
+        {
+          "name": "North-window weather · street canyon rain",
+          "parent": "North-window weather",
+          "distance": 23.335446442349316
+        },
+        {
+          "name": "North-window weather · street canyon snow",
+          "parent": "North-window weather",
+          "distance": 23.335446442349323
+        }
+      ]
+    },
+    {
+      "passed": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "menu-button",
+    "desktop-controls",
+    "panorama-target",
+    "tilted-window",
+    "closed-door-target",
+    "parked-door-target",
+    "outside-door-target",
+    "desktop-expanded",
+    "phone-controls",
+    "phone-expanded",
+    "final-window-menu"
+  ]
+}

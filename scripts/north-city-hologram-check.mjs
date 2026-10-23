@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-const output='test-artifacts/north-city/revision-42/preflight';await mkdir(output,{recursive:true});
+const output=process.env.CITY_OUTPUT??'test-artifacts/north-city/revision-42/preflight';await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-gpu','--ignore-gpu-blocklist']});
 const report={checks:[],errors:[]};let page;
 try{

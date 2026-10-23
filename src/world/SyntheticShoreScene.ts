@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyPerspectiveLens, perspectiveLensSnapshot, NATURAL_VERTICAL_FOV } from '../config/camera';
 import { createSyntheticShoreEffects, type ShoreEnvironmentState } from './syntheticShoreEffects';
 import { createSyntheticBeachVenues } from './syntheticBeachVenues';
 import { createSyntheticBeachAudio } from './syntheticBeachAudio';
@@ -112,7 +113,7 @@ function arcRibbon(radius: number, width: number, start: number, end: number, se
  */
 export class SyntheticShoreScene {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(62, 1, 0.08, 18000);
+  readonly camera = new THREE.PerspectiveCamera(NATURAL_VERTICAL_FOV, 1, 0.08, 18000);
   private readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly effects: ReturnType<typeof createSyntheticShoreEffects>;
@@ -778,7 +779,7 @@ export class SyntheticShoreScene {
   resize(width: number, height: number) {
     if (this.disposed || width <= 0 || height <= 0) return;
     this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+    applyPerspectiveLens(this.camera);
   }
 
   /** The vista's solid island hexagon; the surrounding ocean stays traversable. */
@@ -983,6 +984,7 @@ export class SyntheticShoreScene {
       active: !this.disposed && !this.exiting,
       scene: 'synthetic-shore',
       view: this.view,
+      camera: perspectiveLensSnapshot(this.camera),
       position: this.camera.position.toArray(),
       direction: this.direction.toArray(),
       surface: this.surface,

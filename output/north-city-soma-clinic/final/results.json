@@ -1,0 +1,4284 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Clinic identity and city metadata use SOMA:WERK",
+      "evidence": {
+        "name": "SOMA:WERK",
+        "type": "Ripperdoc clinic",
+        "width": 24,
+        "depth": 13,
+        "height": 23.5,
+        "footprint": {
+          "minX": -12.25,
+          "maxX": 12.25,
+          "minZ": -6.75,
+          "maxZ": 9.65
+        },
+        "record": {
+          "center": [
+            0,
+            11,
+            6.3
+          ],
+          "radius": 11.4,
+          "grooves": 49,
+          "depth": 12.6,
+          "flatBase": 0.12
+        },
+        "entrance": {
+          "halfWidth": 2.6,
+          "archCenter": 3.3,
+          "archTop": 5.9,
+          "threshold": 0.24,
+          "front": 5.95,
+          "back": 0.65,
+          "clearWidth": 4.4,
+          "glazed": true
+        },
+        "roboticArm": {
+          "base": [
+            8,
+            19.05,
+            1.7
+          ],
+          "shoulder": [
+            8,
+            20.1,
+            1.7
+          ],
+          "elbow": [
+            9.65,
+            22.1,
+            5.55
+          ],
+          "barrel": [
+            8.65,
+            20.6,
+            7.75
+          ],
+          "tip": [
+            2.65,
+            13.1,
+            8.15
+          ],
+          "baseAttached": true,
+          "barrelLength": 9.613012014972208,
+          "structuralLinks": [
+            [
+              [
+                8,
+                19.05,
+                1.7
+              ],
+              [
+                8,
+                20.1,
+                1.7
+              ]
+            ],
+            [
+              [
+                8,
+                20.1,
+                1.7
+              ],
+              [
+                9.65,
+                22.1,
+                5.55
+              ]
+            ],
+            [
+              [
+                9.65,
+                22.1,
+                5.55
+              ],
+              [
+                8.65,
+                20.6,
+                7.75
+              ]
+            ],
+            [
+              [
+                8.65,
+                20.6,
+                7.75
+              ],
+              [
+                2.65,
+                13.1,
+                8.15
+              ]
+            ]
+          ],
+          "clearOfEntrance": true
+        },
+        "display": {
+          "centerY": 17.35,
+          "radius": 3.58
+        },
+        "signs": [
+          "SOMA:WERK",
+          "RIPPERDOC CLINIC",
+          "CYBERNETIC IMPLANTS · NEUROWARE · SOMA THERAPY"
+        ],
+        "center": [
+          40.5,
+          -14,
+          -53.300000000000004
+        ],
+        "disposed": false,
+        "drawCalls": 29,
+        "lightIntensities": [
+          33.800000000000004,
+          23.92
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual circular body has a continuous front and 12.6 m of depth",
+      "evidence": [
+        {
+          "point": [
+            -8,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -8,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -8,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -4,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -4,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            -4,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            0,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            0,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            0,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            4,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            4,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            4,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            8,
+            7,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            8,
+            11,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        },
+        {
+          "point": [
+            8,
+            15,
+            6.340000152587891
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.6599998474121094
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Real arched entry cuts through the record shell instead of painting a door onto it",
+      "evidence": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Treatment bay and door approach have continuous supported flooring",
+      "evidence": [
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            1
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            3.3999999999999986
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            5.5
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            -2,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            1
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            3.3999999999999986
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            5.5
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            1
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            3.3999999999999986
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            5.5
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        },
+        {
+          "point": [
+            2,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.36000000536441945
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Entrance steps rise continuously from the base to the treatment floor",
+      "evidence": [
+        {
+          "point": [
+            0,
+            0.07999999821186066,
+            8.649999999999999
+          ],
+          "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+          "distance": 0.7200000017881365
+        },
+        {
+          "point": [
+            0,
+            0.1599999964237213,
+            7.950000000000003
+          ],
+          "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+          "distance": 0.6400000035762758
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            7.350000000000001
+          ],
+          "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+          "distance": 0.5600000053644152
+        },
+        {
+          "point": [
+            0,
+            0.23999999463558197,
+            6.799999999999997
+          ],
+          "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+          "distance": 0.5600000053644152
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Clinic components are visible inside open shelves without opaque cabinet faces hiding them",
+      "evidence": [
+        {
+          "point": [
+            -1.9799999999999969,
+            0.7899999999999991,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            -1.9799999999999969,
+            1.2800000000000011,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            -1.9799999999999969,
+            1.7700000000000031,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            -1.9799999999999969,
+            2.259999999999998,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            0.7899999999999991,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            1.2800000000000011,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            1.7700000000000031,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        },
+        {
+          "point": [
+            1.9799999999999969,
+            2.259999999999998,
+            3.5
+          ],
+          "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+          "distance": 1.8999999999999986
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Robotic precision arm is physically seated on the shell with connected structural links",
+      "evidence": {
+        "anchor": {
+          "point": [
+            8,
+            19.184286491291246,
+            1.7000000000000028
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.815713508708754
+        },
+        "base": [
+          8,
+          19.05,
+          1.7
+        ],
+        "links": [
+          {
+            "length": 1.0500000000000007,
+            "hits": 8
+          },
+          {
+            "length": 4.64165918611007,
+            "hits": 1
+          },
+          {
+            "length": 2.844292530665579,
+            "hits": 2
+          },
+          {
+            "length": 9.613012014972208,
+            "hits": 7
+          }
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Record, entrance and complete robotic arm fit inside the pedestrian reservation",
+      "evidence": {
+        "footprint": {
+          "minX": -12.25,
+          "maxX": 12.25,
+          "minZ": -6.75,
+          "maxZ": 9.65
+        },
+        "bounds": {
+          "min": [
+            -11.850000381469727,
+            4.4703796220346703e-10,
+            -6.599999904632568
+          ],
+          "max": [
+            11.850000381469727,
+            22.91309356689453,
+            9.399999618530273
+          ]
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Merged clinic geometry stays finite and within its rendering budget",
+      "evidence": {
+        "fronts": [
+          {
+            "point": [
+              -8,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -8,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -8,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -4,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -4,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              -4,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              0,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              0,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              0,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              4,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              4,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              4,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              8,
+              7,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              8,
+              11,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          },
+          {
+            "point": [
+              8,
+              15,
+              6.340000152587891
+            ],
+            "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+            "distance": 3.6599998474121094
+          }
+        ],
+        "entrance": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "floors": [
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              1
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              3.3999999999999986
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              5.5
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              -2,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              1
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              3.3999999999999986
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              5.5
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              1
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              3.3999999999999986
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              5.5
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          },
+          {
+            "point": [
+              2,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.36000000536441945
+          }
+        ],
+        "steps": [
+          {
+            "point": [
+              0,
+              0.07999999821186066,
+              8.649999999999999
+            ],
+            "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+            "distance": 0.7200000017881365
+          },
+          {
+            "point": [
+              0,
+              0.1599999964237213,
+              7.950000000000003
+            ],
+            "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+            "distance": 0.6400000035762758
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              7.350000000000001
+            ],
+            "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+            "distance": 0.5600000053644152
+          },
+          {
+            "point": [
+              0,
+              0.23999999463558197,
+              6.799999999999997
+            ],
+            "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+            "distance": 0.5600000053644152
+          }
+        ],
+        "anchor": {
+          "point": [
+            8,
+            19.184286491291246,
+            1.7000000000000028
+          ],
+          "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+          "distance": 3.815713508708754
+        },
+        "links": [
+          {
+            "length": 1.0500000000000007,
+            "hits": 8
+          },
+          {
+            "length": 4.64165918611007,
+            "hits": 1
+          },
+          {
+            "length": 2.844292530665579,
+            "hits": 2
+          },
+          {
+            "length": 9.613012014972208,
+            "hits": 7
+          }
+        ],
+        "visibleStock": [
+          {
+            "point": [
+              -1.9799999999999969,
+              0.7899999999999991,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              -1.9799999999999969,
+              1.2800000000000011,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              -1.9799999999999969,
+              1.7700000000000031,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              -1.9799999999999969,
+              2.259999999999998,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              0.7899999999999991,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              1.2800000000000011,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              1.7700000000000031,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          },
+          {
+            "point": [
+              1.9799999999999969,
+              2.259999999999998,
+              3.5
+            ],
+            "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+            "distance": 1.8999999999999986
+          }
+        ],
+        "bounds": {
+          "min": [
+            -11.850000381469727,
+            4.4703796220346703e-10,
+            -6.599999904632568
+          ],
+          "max": [
+            11.850000381469727,
+            22.91309356689453,
+            9.399999618530273
+          ]
+        },
+        "triangles": 131100,
+        "drawCalls": 29,
+        "invalid": 0,
+        "worldPosition": [
+          40.5,
+          -38,
+          -53.300000000000004
+        ],
+        "base": [
+          8,
+          19.05,
+          1.7
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Plaza routes reserve the full clinic and projecting equipment footprint",
+      "evidence": {
+        "x": 40.5,
+        "z": -51.85,
+        "halfWidth": 12.25,
+        "halfDepth": 8.2
+      }
+    },
+    {
+      "pass": true,
+      "name": "Existing plaza population and quarter-club attendance remain intact"
+    },
+    {
+      "pass": true,
+      "name": "Complete clinic and arm remain clear of the elevated rail route",
+      "evidence": {
+        "railClearance": 59.36406603015212
+      }
+    },
+    {
+      "pass": true,
+      "name": "Room guide includes the new SOMA:WERK balcony viewpoint"
+    },
+    {
+      "pass": true,
+      "name": "Clinic bay and precision-arm lamps follow the shared day/night lighting profile",
+      "evidence": {
+        "day": [
+          33.800000000000004,
+          23.92
+        ],
+        "night": [
+          84.5,
+          59.800000000000004
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Room guide shortcut actually selects the clinic view",
+      "evidence": {
+        "view": "balcony-soma-clinic"
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clinic lighting remains valid in shared rainy weather"
+    },
+    {
+      "pass": true,
+      "name": "Clinic geometry, materials and textures dispose exactly once",
+      "evidence": {
+        "resources": 62,
+        "disposed": 62,
+        "counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "snapshot": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "snapshot": {
+    "name": "SOMA:WERK",
+    "type": "Ripperdoc clinic",
+    "width": 24,
+    "depth": 13,
+    "height": 23.5,
+    "footprint": {
+      "minX": -12.25,
+      "maxX": 12.25,
+      "minZ": -6.75,
+      "maxZ": 9.65
+    },
+    "record": {
+      "center": [
+        0,
+        11,
+        6.3
+      ],
+      "radius": 11.4,
+      "grooves": 49,
+      "depth": 12.6,
+      "flatBase": 0.12
+    },
+    "entrance": {
+      "halfWidth": 2.6,
+      "archCenter": 3.3,
+      "archTop": 5.9,
+      "threshold": 0.24,
+      "front": 5.95,
+      "back": 0.65,
+      "clearWidth": 4.4,
+      "glazed": true
+    },
+    "roboticArm": {
+      "base": [
+        8,
+        19.05,
+        1.7
+      ],
+      "shoulder": [
+        8,
+        20.1,
+        1.7
+      ],
+      "elbow": [
+        9.65,
+        22.1,
+        5.55
+      ],
+      "barrel": [
+        8.65,
+        20.6,
+        7.75
+      ],
+      "tip": [
+        2.65,
+        13.1,
+        8.15
+      ],
+      "baseAttached": true,
+      "barrelLength": 9.613012014972208,
+      "structuralLinks": [
+        [
+          [
+            8,
+            19.05,
+            1.7
+          ],
+          [
+            8,
+            20.1,
+            1.7
+          ]
+        ],
+        [
+          [
+            8,
+            20.1,
+            1.7
+          ],
+          [
+            9.65,
+            22.1,
+            5.55
+          ]
+        ],
+        [
+          [
+            9.65,
+            22.1,
+            5.55
+          ],
+          [
+            8.65,
+            20.6,
+            7.75
+          ]
+        ],
+        [
+          [
+            8.65,
+            20.6,
+            7.75
+          ],
+          [
+            2.65,
+            13.1,
+            8.15
+          ]
+        ]
+      ],
+      "clearOfEntrance": true
+    },
+    "display": {
+      "centerY": 17.35,
+      "radius": 3.58
+    },
+    "signs": [
+      "SOMA:WERK",
+      "RIPPERDOC CLINIC",
+      "CYBERNETIC IMPLANTS · NEUROWARE · SOMA THERAPY"
+    ],
+    "center": [
+      40.5,
+      -14,
+      -53.300000000000004
+    ],
+    "disposed": false,
+    "drawCalls": 29,
+    "lightIntensities": [
+      33.800000000000004,
+      23.92
+    ]
+  },
+  "geometry": {
+    "fronts": [
+      {
+        "point": [
+          -8,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -8,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -8,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -4,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -4,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          -4,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          0,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          0,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          0,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          4,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          4,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          4,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          8,
+          7,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          8,
+          11,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      },
+      {
+        "point": [
+          8,
+          15,
+          6.340000152587891
+        ],
+        "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+        "distance": 3.6599998474121094
+      }
+    ],
+    "entrance": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "floors": [
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          1
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          3.3999999999999986
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          5.5
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          -2,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          1
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          3.3999999999999986
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          5.5
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          1
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          3.3999999999999986
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          5.5
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      },
+      {
+        "point": [
+          2,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.36000000536441945
+      }
+    ],
+    "steps": [
+      {
+        "point": [
+          0,
+          0.07999999821186066,
+          8.649999999999999
+        ],
+        "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+        "distance": 0.7200000017881365
+      },
+      {
+        "point": [
+          0,
+          0.1599999964237213,
+          7.950000000000003
+        ],
+        "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+        "distance": 0.6400000035762758
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          7.350000000000001
+        ],
+        "name": "SOMA:WERK · blue-black machinery · clinic geometry",
+        "distance": 0.5600000053644152
+      },
+      {
+        "point": [
+          0,
+          0.23999999463558197,
+          6.799999999999997
+        ],
+        "name": "SOMA:WERK · threshold and treatment floor · clinic geometry",
+        "distance": 0.5600000053644152
+      }
+    ],
+    "anchor": {
+      "point": [
+        8,
+        19.184286491291246,
+        1.7000000000000028
+      ],
+      "name": "SOMA:WERK · brushed black record shell · clinic geometry",
+      "distance": 3.815713508708754
+    },
+    "links": [
+      {
+        "length": 1.0500000000000007,
+        "hits": 8
+      },
+      {
+        "length": 4.64165918611007,
+        "hits": 1
+      },
+      {
+        "length": 2.844292530665579,
+        "hits": 2
+      },
+      {
+        "length": 9.613012014972208,
+        "hits": 7
+      }
+    ],
+    "visibleStock": [
+      {
+        "point": [
+          -1.9799999999999969,
+          0.7899999999999991,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          -1.9799999999999969,
+          1.2800000000000011,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          -1.9799999999999969,
+          1.7700000000000031,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          -1.9799999999999969,
+          2.259999999999998,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          0.7899999999999991,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          1.2800000000000011,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          1.7700000000000031,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      },
+      {
+        "point": [
+          1.9799999999999969,
+          2.259999999999998,
+          3.5
+        ],
+        "name": "SOMA:WERK · aged champagne alloy · clinic geometry",
+        "distance": 1.8999999999999986
+      }
+    ],
+    "bounds": {
+      "min": [
+        -11.850000381469727,
+        4.4703796220346703e-10,
+        -6.599999904632568
+      ],
+      "max": [
+        11.850000381469727,
+        22.91309356689453,
+        9.399999618530273
+      ]
+    },
+    "triangles": 131100,
+    "drawCalls": 29,
+    "invalid": 0,
+    "worldPosition": [
+      40.5,
+      -38,
+      -53.300000000000004
+    ],
+    "base": [
+      8,
+      19.05,
+      1.7
+    ]
+  },
+  "integration": {
+    "reservation": {
+      "x": 40.5,
+      "z": -51.85,
+      "halfWidth": 12.25,
+      "halfDepth": 8.2
+    },
+    "traffic": {
+      "active": false,
+      "elapsedSeconds": 0,
+      "plazaPopulation": 133,
+      "targetFraction": 0.25,
+      "targetCount": 33,
+      "insideCount": 0,
+      "hiddenCount": 0,
+      "arrivingCount": 0,
+      "leavingCount": 0,
+      "nextDepartureIn": null,
+      "departureIntervalRange": [
+        95,
+        185
+      ],
+      "doorRequested": false,
+      "events": [],
+      "visitors": [
+        {
+          "id": 0,
+          "state": "plaza",
+          "position": [
+            30.601119931044078,
+            -14.018,
+            -13.088456560629226
+          ],
+          "dueAt": 3,
+          "route": []
+        },
+        {
+          "id": 1,
+          "state": "plaza",
+          "position": [
+            39.20734536707189,
+            -14.018,
+            -37.32470071196672
+          ],
+          "dueAt": 8.870000000000001,
+          "route": []
+        },
+        {
+          "id": 3,
+          "state": "plaza",
+          "position": [
+            69.99779079070724,
+            -14.018,
+            -24.706538369650037
+          ],
+          "dueAt": 11.950000000000001,
+          "route": []
+        },
+        {
+          "id": 4,
+          "state": "plaza",
+          "position": [
+            55.906728854815896,
+            -14.018,
+            -63.225417713622754
+          ],
+          "dueAt": 15.030000000000001,
+          "route": []
+        },
+        {
+          "id": 5,
+          "state": "plaza",
+          "position": [
+            13.252145967551288,
+            -14.018,
+            52.727969597277976
+          ],
+          "dueAt": 18.11,
+          "route": []
+        },
+        {
+          "id": 7,
+          "state": "plaza",
+          "position": [
+            45.206019796545924,
+            -14.018,
+            -37.542993772020886
+          ],
+          "dueAt": 23.98,
+          "route": []
+        },
+        {
+          "id": 8,
+          "state": "plaza",
+          "position": [
+            22.21881530393304,
+            -14.018,
+            25.091403843880528
+          ],
+          "dueAt": 27.060000000000002,
+          "route": []
+        },
+        {
+          "id": 9,
+          "state": "plaza",
+          "position": [
+            73.83714537436256,
+            -14.018,
+            -10.94966699892453
+          ],
+          "dueAt": 30.14,
+          "route": []
+        },
+        {
+          "id": 10,
+          "state": "plaza",
+          "position": [
+            42.59136328837324,
+            -14.018,
+            -64.80454921797386
+          ],
+          "dueAt": 33.22,
+          "route": []
+        },
+        {
+          "id": 12,
+          "state": "plaza",
+          "position": [
+            53.798777139413566,
+            -14.018,
+            -8.881602203975776
+          ],
+          "dueAt": 36.300000000000004,
+          "route": []
+        },
+        {
+          "id": 13,
+          "state": "plaza",
+          "position": [
+            39.723449977507514,
+            -14.018,
+            -36.52442778341871
+          ],
+          "dueAt": 42.17,
+          "route": []
+        },
+        {
+          "id": 14,
+          "state": "plaza",
+          "position": [
+            26.294060343821034,
+            -14.018,
+            40.520316718415856
+          ],
+          "dueAt": 45.25,
+          "route": []
+        },
+        {
+          "id": 15,
+          "state": "plaza",
+          "position": [
+            74.07749681951627,
+            -14.018,
+            4.551177167240534
+          ],
+          "dueAt": 48.330000000000005,
+          "route": []
+        },
+        {
+          "id": 17,
+          "state": "plaza",
+          "position": [
+            50.147637263306564,
+            -14.018,
+            58.89109804307459
+          ],
+          "dueAt": 51.410000000000004,
+          "route": []
+        },
+        {
+          "id": 18,
+          "state": "plaza",
+          "position": [
+            52.99349050130776,
+            -14.018,
+            -8.993905616816177
+          ],
+          "dueAt": 57.28,
+          "route": []
+        },
+        {
+          "id": 19,
+          "state": "plaza",
+          "position": [
+            45.16863999633494,
+            -14.018,
+            -30.176684627029513
+          ],
+          "dueAt": 60.36,
+          "route": []
+        },
+        {
+          "id": 21,
+          "state": "plaza",
+          "position": [
+            73.03609196679483,
+            -14.018,
+            6.1236065006486005
+          ],
+          "dueAt": 63.440000000000005,
+          "route": []
+        },
+        {
+          "id": 22,
+          "state": "plaza",
+          "position": [
+            56.485641707429195,
+            -14.018,
+            -74.56351865605286
+          ],
+          "dueAt": 66.52000000000001,
+          "route": []
+        },
+        {
+          "id": 23,
+          "state": "plaza",
+          "position": [
+            76.14832989259551,
+            -14.018,
+            56.040613512113666
+          ],
+          "dueAt": 69.60000000000001,
+          "route": []
+        },
+        {
+          "id": 24,
+          "state": "plaza",
+          "position": [
+            40.5472669604967,
+            -14.018,
+            7.273883671523726
+          ],
+          "dueAt": 75.47,
+          "route": []
+        },
+        {
+          "id": 26,
+          "state": "plaza",
+          "position": [
+            25.25048691336369,
+            -14.018,
+            45.84036054944359
+          ],
+          "dueAt": 78.55,
+          "route": []
+        },
+        {
+          "id": 27,
+          "state": "plaza",
+          "position": [
+            68.67939896471727,
+            -14.018,
+            10.279024364558497
+          ],
+          "dueAt": 81.63000000000001,
+          "route": []
+        },
+        {
+          "id": 28,
+          "state": "plaza",
+          "position": [
+            78.08666390579327,
+            -14.018,
+            -66.55190161381702
+          ],
+          "dueAt": 84.71000000000001,
+          "route": []
+        },
+        {
+          "id": 29,
+          "state": "plaza",
+          "position": [
+            78.79032897381782,
+            -14.018,
+            49.46765230079191
+          ],
+          "dueAt": 90.58000000000001,
+          "route": []
+        },
+        {
+          "id": 31,
+          "state": "plaza",
+          "position": [
+            43.98492614126862,
+            -14.018,
+            -31.448345387854644
+          ],
+          "dueAt": 93.66000000000001,
+          "route": []
+        },
+        {
+          "id": 32,
+          "state": "plaza",
+          "position": [
+            12.779642852862104,
+            -14.018,
+            39.78648486531272
+          ],
+          "dueAt": 96.74,
+          "route": []
+        },
+        {
+          "id": 33,
+          "state": "plaza",
+          "position": [
+            68.90962512582526,
+            -14.018,
+            -2.9342384716293526
+          ],
+          "dueAt": 99.82000000000001,
+          "route": []
+        },
+        {
+          "id": 35,
+          "state": "plaza",
+          "position": [
+            56.85246558047879,
+            -14.018,
+            32.011257579775396
+          ],
+          "dueAt": 102.9,
+          "route": []
+        },
+        {
+          "id": 36,
+          "state": "plaza",
+          "position": [
+            31.16664173493365,
+            -14.018,
+            6.546384647899317
+          ],
+          "dueAt": 108.77000000000001,
+          "route": []
+        },
+        {
+          "id": 37,
+          "state": "plaza",
+          "position": [
+            29.482210081166237,
+            -14.018,
+            -33.484290386356534
+          ],
+          "dueAt": 111.85000000000001,
+          "route": []
+        },
+        {
+          "id": 38,
+          "state": "plaza",
+          "position": [
+            12.546986148389925,
+            -14.018,
+            32.78574428002389
+          ],
+          "dueAt": 114.93,
+          "route": []
+        },
+        {
+          "id": 40,
+          "state": "plaza",
+          "position": [
+            65.53040444655021,
+            -14.018,
+            -30.589999999999996
+          ],
+          "dueAt": 118.01,
+          "route": []
+        },
+        {
+          "id": 41,
+          "state": "plaza",
+          "position": [
+            44.35757022108132,
+            -14.018,
+            31.778282495209535
+          ],
+          "dueAt": 123.88000000000001,
+          "route": []
+        }
+      ]
+    },
+    "rail": {
+      "closed": false,
+      "length": 782.5236234121737,
+      "routePoints": [
+        [
+          300,
+          45,
+          -330
+        ],
+        [
+          298.8359948107576,
+          44.985577767114115,
+          -328.54527758451286
+        ],
+        [
+          297.6717199646202,
+          44.97139988130491,
+          -327.0907685818801
+        ],
+        [
+          296.50718841197664,
+          44.95745465467103,
+          -325.6364628472404
+        ],
+        [
+          295.3424129981251,
+          44.9437304867376,
+          -324.18235030156984
+        ],
+        [
+          294.1774064694942,
+          44.930215859743036,
+          -322.7284209288108
+        ],
+        [
+          293.01218147966694,
+          44.916899334010985,
+          -321.2746647729507
+        ],
+        [
+          291.84675064392025,
+          44.90376954394746,
+          -319.8210719957858
+        ],
+        [
+          290.6811264180726,
+          44.890815192132216,
+          -318.36763271571584
+        ],
+        [
+          289.5153211889147,
+          44.87802504590113,
+          -316.914337110676
+        ],
+        [
+          288.3493473361562,
+          44.86538793361236,
+          -315.46117548555173
+        ],
+        [
+          287.18321711528614,
+          44.852892739027446,
+          -314.0081381165218
+        ],
+        [
+          286.016942707363,
+          44.84052839760008,
+          -312.55521530366605
+        ],
+        [
+          284.85053632834877,
+          44.828283893405526,
+          -311.10239749777185
+        ],
+        [
+          283.6840100099207,
+          44.81614825265741,
+          -309.6496750180307
+        ],
+        [
+          282.51737585732553,
+          44.804110542293564,
+          -308.19703836405034
+        ],
+        [
+          281.3506458434897,
+          44.7921598637415,
+          -306.7444779503574
+        ],
+        [
+          280.1838319704783,
+          44.78028535054206,
+          -305.29198429845576
+        ],
+        [
+          279.0169461562141,
+          44.76847616316955,
+          -303.83954788686066
+        ],
+        [
+          277.85000033319386,
+          44.75672148605039,
+          -302.3871592651267
+        ],
+        [
+          276.68300637264963,
+          44.745010522830306,
+          -300.9348089506391
+        ],
+        [
+          275.5159761615306,
+          44.73333249320637,
+          -299.48248751566257
+        ],
+        [
+          274.348921542534,
+          44.72167662839622,
+          -298.0301855039776
+        ],
+        [
+          273.18185437238236,
+          44.71003216780552,
+          -296.5778934947017
+        ],
+        [
+          272.0147864887109,
+          44.69838835478844,
+          -295.12560205239885
+        ],
+        [
+          270.8477297313943,
+          44.686734432956555,
+          -293.6733017449409
+        ],
+        [
+          269.68069595296186,
+          44.67505964237888,
+          -292.22098314779527
+        ],
+        [
+          268.51369699974157,
+          44.66335321548572,
+          -290.7686368118746
+        ],
+        [
+          267.34674474993653,
+          44.65160437353473,
+          -289.31625330222187
+        ],
+        [
+          266.179851080875,
+          44.63980232235551,
+          -287.8638231485262
+        ],
+        [
+          265.01302791135464,
+          44.62793624883402,
+          -286.41133688906467
+        ],
+        [
+          263.8462871683365,
+          44.61599531661388,
+          -284.9587850204421
+        ],
+        [
+          262.679640834605,
+          44.603968662597055,
+          -283.50615804806614
+        ],
+        [
+          261.51310089575617,
+          44.59184539238668,
+          -282.053446411228
+        ],
+        [
+          260.34667943425944,
+          44.57961457721752,
+          -280.6006405912449
+        ],
+        [
+          259.18038849016114,
+          44.567265248420114,
+          -279.14773092890823
+        ],
+        [
+          258.01424027054605,
+          44.55478639550469,
+          -277.6947078762334
+        ],
+        [
+          256.8482469297551,
+          44.54216695967085,
+          -276.24156171341366
+        ],
+        [
+          255.68242074766536,
+          44.52939583148975,
+          -274.7882827615683
+        ],
+        [
+          254.51677408011932,
+          44.51646184612476,
+          -273.33486131153415
+        ],
+        [
+          253.3513192816744,
+          44.50335377813951,
+          -271.881287517912
+        ],
+        [
+          252.18606884297614,
+          44.49006033862998,
+          -270.42755156059303
+        ],
+        [
+          251.02103534750452,
+          44.47657017031077,
+          -268.9736435809739
+        ],
+        [
+          249.85623143779134,
+          44.4628718425967,
+          -267.51955362973763
+        ],
+        [
+          248.69166984848565,
+          44.4489538473687,
+          -266.0652716978573
+        ],
+        [
+          247.5273633922719,
+          44.43480459410953,
+          -264.6107876885757
+        ],
+        [
+          246.36332502507014,
+          44.420412405915236,
+          -263.1560914882307
+        ],
+        [
+          245.19956781038243,
+          44.40576551421042,
+          -261.70117291093504
+        ],
+        [
+          244.03610491617093,
+          44.39085205373244,
+          -260.2460216836143
+        ],
+        [
+          242.87294963472345,
+          44.37566005769986,
+          -258.79062745955054
+        ],
+        [
+          241.71011534310426,
+          44.36017745209049,
+          -257.3349797573285
+        ],
+        [
+          240.54761561670563,
+          44.34439205182757,
+          -255.8790680911459
+        ],
+        [
+          239.38546416841766,
+          44.328291554574406,
+          -254.4228818826758
+        ],
+        [
+          238.2236748581112,
+          44.311863535294485,
+          -252.96641046056806
+        ],
+        [
+          237.0622616168601,
+          44.2950954394333,
+          -251.50964295268076
+        ],
+        [
+          235.9012386144262,
+          44.27797457942328,
+          -250.05256848301704
+        ],
+        [
+          234.7406202468604,
+          44.26048812859387,
+          -248.59517614303797
+        ],
+        [
+          233.58042088380557,
+          44.242623111151076,
+          -247.13745466054252
+        ],
+        [
+          232.4206553279143,
+          44.22436640278528,
+          -245.67939296252922
+        ],
+        [
+          231.26133843935114,
+          44.20570471844997,
+          -244.2209796890958
+        ],
+        [
+          230.10248517972,
+          44.186624606120176,
+          -242.76220323325816
+        ],
+        [
+          228.9441109455824,
+          44.16711244534285,
+          -241.30305214536256
+        ],
+        [
+          227.78623121701168,
+          44.14715443439124,
+          -239.8435146749948
+        ],
+        [
+          226.62886170767868,
+          44.12673658530285,
+          -238.38357894339134
+        ],
+        [
+          225.47201837654828,
+          44.10584471648852,
+          -236.92323294131126
+        ],
+        [
+          224.31571744012015,
+          44.0844644451134,
+          -235.46246452706552
+        ],
+        [
+          223.15997538524192,
+          44.06258117923912,
+          -234.00126142471598
+        ],
+        [
+          222.0048087892236,
+          44.04018010592222,
+          -232.5396109777671
+        ],
+        [
+          220.85023480629627,
+          44.017246191879345,
+          -231.07750074520507
+        ],
+        [
+          219.69621258648624,
+          43.993776173475716,
+          -229.61496371441206
+        ],
+        [
+          218.54160938276394,
+          43.969998854997876,
+          -228.15289013535474
+        ],
+        [
+          217.3860387625411,
+          43.94600583556329,
+          -226.69158449488287
+        ],
+        [
+          216.22957328850228,
+          43.92179585527662,
+          -225.2309905165284
+        ],
+        [
+          215.07228346314744,
+          43.89736750924006,
+          -223.77105314343947
+        ],
+        [
+          213.9142381407989,
+          43.87271925260363,
+          -222.31171870798437
+        ],
+        [
+          212.755504501466,
+          43.847849396184316,
+          -220.85293456860524
+        ],
+        [
+          211.59614824245216,
+          43.82275610636212,
+          -219.39464903998052
+        ],
+        [
+          210.4362337542866,
+          43.79743740440412,
+          -217.93681131917052
+        ],
+        [
+          209.27582429624903,
+          43.77189116552856,
+          -216.4793714251215
+        ],
+        [
+          208.11498228653682,
+          43.746115120266296,
+          -215.02228029416557
+        ],
+        [
+          206.9537689063337,
+          43.72010684025271,
+          -213.56548902512318
+        ],
+        [
+          205.7922449810599,
+          43.69386375204805,
+          -212.1089497366805
+        ],
+        [
+          204.6304703792835,
+          43.66738311755319,
+          -210.65261457226143
+        ],
+        [
+          203.46850467581456,
+          43.64066204237044,
+          -209.19643629729862
+        ],
+        [
+          202.30640698208487,
+          43.61369746500227,
+          -207.74036785724485
+        ],
+        [
+          201.14423612667585,
+          43.58648615348423,
+          -206.28436237866322
+        ],
+        [
+          199.98205081501314,
+          43.55902470112148,
+          -204.82837314688288
+        ],
+        [
+          198.81990967997464,
+          43.53130951915095,
+          -203.37235344862674
+        ],
+        [
+          197.6578714471107,
+          43.503336831529765,
+          -201.91625655874427
+        ],
+        [
+          196.49599502552795,
+          43.475102667369406,
+          -200.4600356332135
+        ],
+        [
+          195.33433954783155,
+          43.446602851422774,
+          -199.00364353650627
+        ],
+        [
+          194.17296471008703,
+          43.41783300121474,
+          -197.54703304220544
+        ],
+        [
+          193.0119305646542,
+          43.388788509962936,
+          -196.09015634360154
+        ],
+        [
+          191.85129799249344,
+          43.359464545423016,
+          -194.63296541113561
+        ],
+        [
+          190.69112843952317,
+          43.32985602945962,
+          -193.17541141993055
+        ],
+        [
+          189.53148450927807,
+          43.29995763819802,
+          -191.71744524447212
+        ],
+        [
+          188.3724296796837,
+          43.26976377886951,
+          -190.25901684407853
+        ],
+        [
+          187.21402859633355,
+          43.23926858003402,
+          -188.8000753613861
+        ],
+        [
+          186.05634726165363,
+          43.20846587793853,
+          -187.34056907799012
+        ],
+        [
+          184.89945315940517,
+          43.177349199745485,
+          -185.8804452745479
+        ],
+        [
+          183.74341549964987,
+          43.14591174840562,
+          -184.41965022680012
+        ],
+        [
+          182.58830532557135,
+          43.1141463821012,
+          -182.95812900923076
+        ],
+        [
+          181.4341953142003,
+          43.08204558306784,
+          -181.4958248894007
+        ],
+        [
+          180.28116079383534,
+          43.04960145795261,
+          -180.0326802396791
+        ],
+        [
+          179.12927931155164,
+          43.0168056958802,
+          -178.56863558813168
+        ],
+        [
+          177.97863109648665,
+          42.983649548573105,
+          -177.10362977380697
+        ],
+        [
+          176.8292989004437,
+          42.95012378974764,
+          -175.63759927705993
+        ],
+        [
+          175.6813693074812,
+          42.916218714016495,
+          -174.17047938605273
+        ],
+        [
+          174.53493165100474,
+          42.8819240624641,
+          -172.70220227054267
+        ],
+        [
+          173.39007924207644,
+          42.84722901151774,
+          -171.2326979565354
+        ],
+        [
+          172.24690984132656,
+          42.81212213599631,
+          -169.7618942891111
+        ],
+        [
+          171.1055248337884,
+          42.7765913267605,
+          -168.28971516379417
+        ],
+        [
+          169.96603136935707,
+          42.740623793761266,
+          -166.81608250697562
+        ],
+        [
+          168.82854092987995,
+          42.704205951909856,
+          -165.34091357542667
+        ],
+        [
+          167.69317186202645,
+          42.66732342418052,
+          -163.8641232938058
+        ],
+        [
+          166.56004810860887,
+          42.629960915835206,
+          -162.38562157343574
+        ],
+        [
+          165.4293007945212,
+          42.592102170081766,
+          -160.90531421763816
+        ],
+        [
+          164.30106863713956,
+          42.55372987545512,
+          -159.42310217643833
+        ],
+        [
+          163.17549909550493,
+          42.514825585608826,
+          -157.9388816229796
+        ],
+        [
+          162.05274806306912,
+          42.47536957448938,
+          -156.4525419409761
+        ],
+        [
+          160.9329821029247,
+          42.43534076245524,
+          -154.96396686614634
+        ],
+        [
+          159.81637964789053,
+          42.39471658982841,
+          -153.47303405820182
+        ],
+        [
+          158.70313083742448,
+          42.353472817855746,
+          -151.97961258368343
+        ],
+        [
+          157.59343981700025,
+          42.31158339180189,
+          -150.48356336644605
+        ],
+        [
+          156.4875265302564,
+          42.269020257482296,
+          -148.9847386235704
+        ],
+        [
+          155.38562815786554,
+          42.22575312884705,
+          -147.4829804045569
+        ],
+        [
+          154.28800054366812,
+          42.18174921074859,
+          -145.97811859439685
+        ],
+        [
+          153.19492235878988,
+          42.13697298082032,
+          -144.4699720732854
+        ],
+        [
+          152.1066964629545,
+          42.091385801387155,
+          -142.95834534949296
+        ],
+        [
+          151.02365289212133,
+          42.04494552104706,
+          -141.44302653706885
+        ],
+        [
+          149.9461372831647,
+          41.997605981008824,
+          -139.9238005921806
+        ],
+        [
+          148.86700489810954,
+          41.94926889401607,
+          -138.4057548190326
+        ],
+        [
+          147.78067372088748,
+          41.89987723866226,
+          -136.89288588109537
+        ],
+        [
+          146.68790578786695,
+          41.849429229132404,
+          -135.3846943163368
+        ],
+        [
+          145.58951271237,
+          41.79792408896457,
+          -133.88063000483433
+        ],
+        [
+          144.48635801225248,
+          41.74536213881016,
+          -132.3800908059912
+        ],
+        [
+          143.37935986943117,
+          41.69174490996194,
+          -130.8824217432497
+        ],
+        [
+          142.26949411950034,
+          41.63707527692476,
+          -129.38691449239184
+        ],
+        [
+          141.15779712966318,
+          41.58135759448419,
+          -127.89280677529196
+        ],
+        [
+          140.04536890089614,
+          41.52459785771062,
+          -126.3992821952927
+        ],
+        [
+          138.9333776153307,
+          41.466803952720994,
+          -124.90547225308244
+        ],
+        [
+          137.8230622396544,
+          41.407985830367686,
+          -123.41045613917589
+        ],
+        [
+          136.71573752192228,
+          41.34815583047111,
+          -121.91326431753781
+        ],
+        [
+          135.61279691977853,
+          41.28732893179746,
+          -120.41288013488702
+        ],
+        [
+          134.51571776516894,
+          41.22552316472709,
+          -118.90824556237551
+        ],
+        [
+          133.4260641529848,
+          41.16275995285926,
+          -117.39826533410832
+        ],
+        [
+          132.3454905838513,
+          41.09906455760843,
+          -115.88181401350627
+        ],
+        [
+          131.27574488408905,
+          41.03446655883576,
+          -114.35774451826842
+        ],
+        [
+          130.21867008267654,
+          40.96900036540373,
+          -112.82489825539099
+        ],
+        [
+          129.17620475197612,
+          40.90270573860385,
+          -111.28211682086037
+        ],
+        [
+          128.15038170021532,
+          40.83562833439614,
+          -109.72825581066043
+        ],
+        [
+          127.14332506638199,
+          40.76782028446041,
+          -108.16220164610132
+        ],
+        [
+          126.15724331917697,
+          40.69934066306265,
+          -106.58288836840323
+        ],
+        [
+          125.1944204238663,
+          40.63025599472562,
+          -104.98931850442162
+        ],
+        [
+          124.25720190264745,
+          40.560640582505975,
+          -103.3805834043684
+        ],
+        [
+          123.34797746844637,
+          40.4905767600226,
+          -101.75588586028013
+        ],
+        [
+          122.46915849493405,
+          40.420154920922045,
+          -100.11456192366714
+        ],
+        [
+          121.62315116666849,
+          40.34947334639973,
+          -98.45610249694738
+        ],
+        [
+          120.81232500880407,
+          40.2786377495845,
+          -96.78017265004242
+        ],
+        [
+          120.03897768886077,
+          40.20776052671835,
+          -95.08662792772952
+        ],
+        [
+          119.30529694124928,
+          40.13695968425495,
+          -93.37552605260765
+        ],
+        [
+          118.6133211609475,
+          40.06635745511358,
+          -91.64713308068953
+        ],
+        [
+          117.96490829000422,
+          39.99607473215058,
+          -89.90192042787544
+        ],
+        [
+          117.3639502543511,
+          39.92487550189214,
+          -88.13985180975035
+        ],
+        [
+          116.81171992933088,
+          39.851849299411924,
+          -86.3619788656286
+        ],
+        [
+          116.30657720157397,
+          39.77721190042762,
+          -84.57021953016945
+        ],
+        [
+          115.84664161824446,
+          39.70118022109864,
+          -82.76637960933476
+        ],
+        [
+          115.42982813519201,
+          39.62397008812126,
+          -80.95213497656675
+        ],
+        [
+          115.05388262070035,
+          39.545794403063574,
+          -79.12901949935987
+        ],
+        [
+          114.71641575874742,
+          39.4668617308386,
+          -77.29841860319665
+        ],
+        [
+          114.41493421805184,
+          39.38737529923607,
+          -75.4615677335651
+        ],
+        [
+          114.14686832420345,
+          39.30753237696018,
+          -73.61955485058921
+        ],
+        [
+          113.90959582469776,
+          39.2275239906708,
+          -71.77332618309649
+        ],
+        [
+          113.7004616008185,
+          39.147534933988844,
+          -69.92369447570447
+        ],
+        [
+          113.51679338713615,
+          39.06774401710116,
+          -68.07134898030898
+        ],
+        [
+          113.35591371961908,
+          38.98832450783785,
+          -66.21686655672265
+        ],
+        [
+          113.21514844762557,
+          38.909444726024645,
+          -64.36072352052041
+        ],
+        [
+          113.09183217757611,
+          38.831268748750624,
+          -62.50330777151241
+        ],
+        [
+          112.98331105570318,
+          38.75395719619319,
+          -60.64493098780929
+        ],
+        [
+          112.88694328943927,
+          38.677668069811176,
+          -58.78584068542532
+        ],
+        [
+          112.80009779830034,
+          38.60255762416529,
+          -56.92623213210001
+        ],
+        [
+          112.720151353292,
+          38.52878125115166,
+          -55.06626001333502
+        ],
+        [
+          112.64448454689493,
+          38.45649436293647,
+          -53.206049904785964
+        ],
+        [
+          112.57047691278441,
+          38.38585326151783,
+          -51.34570963808663
+        ],
+        [
+          112.49550149711754,
+          38.31701598199473,
+          -49.48534063116035
+        ],
+        [
+          112.4169191763485,
+          38.2501430969702,
+          -47.6250492816731
+        ],
+        [
+          112.33207302000606,
+          38.185398469908094,
+          -45.76495857372526
+        ],
+        [
+          112.23828300383947,
+          38.122949939001835,
+          -43.905219933068544
+        ],
+        [
+          112.1328414189923,
+          38.062969921960445,
+          -42.04602571024412
+        ],
+        [
+          112.01300931275296,
+          38.00563589927003,
+          -40.18762179581472
+        ],
+        [
+          111.88674783706891,
+          37.95098544535388,
+          -38.32955844607122
+        ],
+        [
+          111.76856368594497,
+          37.89880648737482,
+          -36.47089299539067
+        ],
+        [
+          111.65846279433778,
+          37.848972603199705,
+          -34.61166680961739
+        ],
+        [
+          111.55631212677021,
+          37.80135553870057,
+          -32.7519287318418
+        ],
+        [
+          111.4619708076108,
+          37.75582415139675,
+          -30.891725872863127
+        ],
+        [
+          111.37529040220598,
+          37.7122446748382,
+          -29.03110347369169
+        ],
+        [
+          111.29611523180904,
+          37.67048099586613,
+          -27.170104910022562
+        ],
+        [
+          111.22428270451223,
+          37.63039493524591,
+          -25.308771505420513
+        ],
+        [
+          111.15962367923736,
+          37.591846539678215,
+          -23.44714256680501
+        ],
+        [
+          111.10196284428898,
+          37.554694375174186,
+          -21.585255280817282
+        ],
+        [
+          111.05111911830178,
+          37.518795825538255,
+          -19.723144714820073
+        ],
+        [
+          111.0069060654513,
+          37.48400739110307,
+          -17.86084377579033
+        ],
+        [
+          110.96913232609853,
+          37.45018498858322,
+          -15.998383255615058
+        ],
+        [
+          110.93760205541861,
+          37.41718424667165,
+          -14.135791763111827
+        ],
+        [
+          110.91211537385077,
+          37.38486080125586,
+          -12.273095838251725
+        ],
+        [
+          110.89246882003789,
+          37.35307058299152,
+          -10.410319933246571
+        ],
+        [
+          110.87845580804952,
+          37.32167009940489,
+          -8.54748645462658
+        ],
+        [
+          110.86986708531828,
+          37.29051671055227,
+          -6.684615893694399
+        ],
+        [
+          110.8664911872062,
+          37.25946889212547,
+          -4.821726751677788
+        ],
+        [
+          110.86811488880028,
+          37.228386494149206,
+          -2.958835809716799
+        ],
+        [
+          110.87452364889337,
+          37.19713098214019,
+          -1.0959580166005325
+        ],
+        [
+          110.88550204575625,
+          37.16556567252015,
+          0.766893250197741
+        ],
+        [
+          110.90083420310748,
+          37.133555949710626,
+          2.6297062580828854
+        ],
+        [
+          110.92030420193518,
+          37.10096947631432,
+          4.492470616936358
+        ],
+        [
+          110.9436964815548,
+          37.067676382528646,
+          6.355177386922198
+        ],
+        [
+          110.97079622312673,
+          37.03354944710755,
+          8.217818855296413
+        ],
+        [
+          111.00136690440725,
+          36.99846175758521,
+          10.080388814029835
+        ],
+        [
+          111.02249780339699,
+          36.96093777488839,
+          11.943033595802122
+        ],
+        [
+          111.02536585599285,
+          36.920096117796405,
+          13.805728586988256
+        ],
+        [
+          111.01279038349163,
+          36.8763631203745,
+          15.668319714834743
+        ],
+        [
+          110.98754483445987,
+          36.83015654653128,
+          17.53072406354336
+        ],
+        [
+          110.95235717321735,
+          36.781885864827146,
+          19.392916004760025
+        ],
+        [
+          110.90991193482581,
+          36.731952790018994,
+          21.254913687735357
+        ],
+        [
+          110.86285346909456,
+          36.680752000343965,
+          23.116766662866066
+        ],
+        [
+          110.81378997438014,
+          36.62867199025377,
+          24.97854372404118
+        ],
+        [
+          110.76529793395501,
+          36.57609598119245,
+          26.840321740659814
+        ],
+        [
+          110.7199266391036,
+          36.523402858633645,
+          28.702174767822044
+        ],
+        [
+          110.68020249529971,
+          36.470968087450885,
+          30.56416351237892
+        ],
+        [
+          110.64863283104705,
+          36.41916456441176,
+          32.42632510052766
+        ],
+        [
+          110.62770894433683,
+          36.36836336794372,
+          34.28866313730104
+        ],
+        [
+          110.61990813532603,
+          36.31893437305046,
+          36.15113783348327
+        ],
+        [
+          110.62769447210383,
+          36.27124669226998,
+          38.01365625411414
+        ],
+        [
+          110.65351804298223,
+          36.225668904921754,
+          39.8760627255413
+        ],
+        [
+          110.69981245953942,
+          36.18256903520909,
+          41.738129557905104
+        ],
+        [
+          110.76899038100332,
+          36.14231424948772,
+          43.59954790461506
+        ],
+        [
+          110.86343686248965,
+          36.10527022848674,
+          45.45991929473852
+        ],
+        [
+          110.98550035564355,
+          36.07180019026145,
+          47.318747749354834
+        ],
+        [
+          111.13748127123483,
+          36.042263531106975,
+          49.17543312930028
+        ],
+        [
+          111.32161804829329,
+          36.017014077383436,
+          51.02926558539606
+        ],
+        [
+          111.54007085539958,
+          35.99639793461386,
+          52.87942215218762
+        ],
+        [
+          111.79490304239937,
+          35.980750961430644,
+          54.72496498399837
+        ],
+        [
+          112.08806082224625,
+          35.970395888580924,
+          56.56484284385884
+        ],
+        [
+          112.42135159282361,
+          35.96563915666836,
+          58.39789517391007
+        ],
+        [
+          112.79642158601145,
+          35.9667675507135,
+          60.22285935165125
+        ],
+        [
+          113.21473385230885,
+          35.97404474421171,
+          62.03838211592346
+        ],
+        [
+          113.67754718984652,
+          35.987707886613634,
+          63.84303343942961
+        ],
+        [
+          114.1854973069222,
+          36.00799755745904,
+          65.63544216822237
+        ],
+        [
+          114.73398342695323,
+          36.0353013397191,
+          67.41578250084135
+        ],
+        [
+          115.31997892451281,
+          36.069363020422934,
+          69.18401754453895
+        ],
+        [
+          115.94156927473888,
+          36.10977135493297,
+          70.93992477450779
+        ],
+        [
+          116.59683640665081,
+          36.15611264554725,
+          72.68340002898523
+        ],
+        [
+          117.28387549627021,
+          36.207974287408845,
+          74.41444790354598
+        ],
+        [
+          118.00080896975615,
+          36.2649477789823,
+          76.13317113986953
+        ],
+        [
+          118.74579790881742,
+          36.32663121249622,
+          77.83975977217827
+        ],
+        [
+          119.51705121346419,
+          36.392631288823,
+          79.53448076855334
+        ],
+        [
+          120.3128322416766,
+          36.46256485520691,
+          81.21766728366472
+        ],
+        [
+          121.13146361487527,
+          36.5360600477155,
+          82.88970877894599
+        ],
+        [
+          121.97133066238835,
+          36.612757110971806,
+          84.55104247107897
+        ],
+        [
+          122.83088270917202,
+          36.692308850590734,
+          86.20214406218719
+        ],
+        [
+          123.70863386180453,
+          36.77438089370114,
+          87.84352067442833
+        ],
+        [
+          124.60316246257143,
+          36.85865170842544,
+          89.47570383186059
+        ],
+        [
+          125.51310998282415,
+          36.944812475102886,
+          91.09924360413635
+        ],
+        [
+          126.43717896569231,
+          37.03256679247116,
+          92.7147028357685
+        ],
+        [
+          127.37413126531173,
+          37.12163035401291,
+          94.3226533618627
+        ],
+        [
+          128.32278487685025,
+          37.21173044742293,
+          95.92367092748032
+        ],
+        [
+          129.28201194034082,
+          37.30260553473436,
+          97.51833305668342
+        ],
+        [
+          130.2507351376074,
+          37.39400465939166,
+          99.1072148972866
+        ],
+        [
+          131.22792537170594,
+          37.48568696300486,
+          100.69088776330112
+        ],
+        [
+          132.21259849842545,
+          37.57742110715993,
+          102.26991648539243
+        ],
+        [
+          133.20381248104522,
+          37.66898473599585,
+          103.84485774196018
+        ],
+        [
+          134.2006648752576,
+          37.76016397389614,
+          105.41625908005632
+        ],
+        [
+          135.20228979014152,
+          37.85075288297398,
+          106.98465719807692
+        ],
+        [
+          136.2078553755316,
+          37.940552980693674,
+          108.55057710270496
+        ],
+        [
+          137.21656180889067,
+          38.02937281429003,
+          110.11453201683592
+        ],
+        [
+          138.2276382606926,
+          38.11702745875204,
+          111.67702164224715
+        ],
+        [
+          139.24034125536195,
+          38.20333815474527,
+          113.23853250584042
+        ],
+        [
+          140.25395247040484,
+          38.28813191218633,
+          114.79953731785368
+        ],
+        [
+          141.26777658683747,
+          38.37124113673485,
+          116.36049428385402
+        ],
+        [
+          142.2811399362523,
+          38.45250333977511,
+          117.92184750019993
+        ],
+        [
+          143.29338876787364,
+          38.53176083230021,
+          119.48402661344102
+        ],
+        [
+          144.30388737115024,
+          38.60886042655213,
+          121.04744609847687
+        ],
+        [
+          145.31201727582123,
+          38.683653238671916,
+          122.61250603858805
+        ],
+        [
+          146.31717536491308,
+          38.755994424232554,
+          124.17959106147366
+        ],
+        [
+          147.3187732761386,
+          38.82574302745376,
+          125.74907110826182
+        ],
+        [
+          148.3162361199523,
+          38.89276179440122,
+          127.32130098343823
+        ],
+        [
+          149.30900153563465,
+          38.95691702740209,
+          128.8966202679741
+        ],
+        [
+          150.2969804212857,
+          39.01818098836338,
+          130.47506077461998
+        ],
+        [
+          151.28697568030867,
+          39.07808126458115,
+          132.05229017751162
+        ],
+        [
+          152.28126306457332,
+          39.13719246107483,
+          133.62684720870863
+        ],
+        [
+          153.2796656001495,
+          39.195546509721346,
+          135.19882637418246
+        ],
+        [
+          154.28201857101325,
+          39.253173311747574,
+          136.76831707412066
+        ],
+        [
+          155.28816719818218,
+          39.31010084675563,
+          138.33540211642617
+        ],
+        [
+          156.2979673979412,
+          39.36635543204434,
+          139.90016081467118
+        ],
+        [
+          157.31128415394235,
+          39.42196182013568,
+          141.46266813137956
+        ],
+        [
+          158.32799053219108,
+          39.47694331499529,
+          143.02299466652536
+        ],
+        [
+          159.34796649493674,
+          39.53132186127532,
+          144.58120619513673
+        ],
+        [
+          160.37110026505803,
+          39.5851182536699,
+          146.1373669605855
+        ],
+        [
+          161.3972852565631,
+          39.63835209599906,
+          147.69153607108922
+        ],
+        [
+          162.42642190910763,
+          39.69104200862271,
+          149.24377127137288
+        ],
+        [
+          163.45841538941994,
+          39.74320560850814,
+          150.79412633927421
+        ],
+        [
+          164.4931764038226,
+          39.79485964175692,
+          152.34265311507306
+        ],
+        [
+          165.53061975364682,
+          39.84601999278478,
+          153.8894000575943
+        ],
+        [
+          166.5706653676322,
+          39.89670181015103,
+          155.43441444518191
+        ],
+        [
+          167.6132366505143,
+          39.94691949270879,
+          156.97774051002853
+        ],
+        [
+          168.6582613846853,
+          39.99668679546756,
+          158.51942132388197
+        ],
+        [
+          169.7056702746895,
+          40.04601681608633,
+          160.05949714246069
+        ],
+        [
+          170.75539786754874,
+          40.094922090614304,
+          161.59800722056158
+        ],
+        [
+          171.80738151783396,
+          40.143414591927474,
+          163.13498870549134
+        ],
+        [
+          172.86156137130445,
+          40.191505773103884,
+          164.6704770015621
+        ],
+        [
+          173.9178807555716,
+          40.239206625165934,
+          166.20450668976974
+        ],
+        [
+          174.97628516213433,
+          40.286527667577694,
+          167.73711036922083
+        ],
+        [
+          176.03672253080586,
+          40.33347899565471,
+          169.26831937347336
+        ],
+        [
+          177.09914317172232,
+          40.38007030848936,
+          170.7981639325203
+        ],
+        [
+          178.16349959410894,
+          40.42631093043072,
+          172.3266731794728
+        ],
+        [
+          179.22974606070215,
+          40.472209818858126,
+          173.85387474747955
+        ],
+        [
+          180.29783906990824,
+          40.51777561022827,
+          175.37979568074906
+        ],
+        [
+          181.36773646713345,
+          40.56301660533101,
+          176.904461366174
+        ],
+        [
+          182.43939826461272,
+          40.607940826039936,
+          178.4278968934311
+        ],
+        [
+          183.5127858420455,
+          40.65255600161644,
+          179.9501260895881
+        ],
+        [
+          184.5878621342154,
+          40.69686959573602,
+          181.47117195129306
+        ],
+        [
+          185.6645915374423,
+          40.740888820288745,
+          182.99105666417051
+        ],
+        [
+          186.74293967719254,
+          40.78462064250224,
+          184.50980141725415
+        ],
+        [
+          187.82287375925867,
+          40.82807181474353,
+          186.02742703038842
+        ],
+        [
+          188.9043620756827,
+          40.871248868982924,
+          187.5439533814582
+        ],
+        [
+          189.98737399071396,
+          40.914158130155705,
+          189.0593995046642
+        ],
+        [
+          191.07188023693456,
+          40.956805740790095,
+          190.57378411329574
+        ],
+        [
+          192.15785238790397,
+          40.99919765226811,
+          192.0871249633666
+        ],
+        [
+          193.24526319317846,
+          41.04133964953839,
+          193.59943941728142
+        ],
+        [
+          194.3340863313199,
+          41.083237352247686,
+          195.11074418825206
+        ],
+        [
+          195.424296351948,
+          41.12489622283903,
+          196.62105534431743
+        ],
+        [
+          196.51586880460897,
+          41.16632158121171,
+          198.13038856563838
+        ],
+        [
+          197.6087800254874,
+          41.20751860578387,
+          199.6387589227165
+        ],
+        [
+          198.70300718254072,
+          41.24849234402664,
+          201.14618100866872
+        ],
+        [
+          199.7985282364033,
+          41.28924771934538,
+          202.65266895048254
+        ],
+        [
+          200.8953218781856,
+          41.32978953674519,
+          204.1582363848783
+        ],
+        [
+          201.99336755707273,
+          41.37012249148531,
+          205.6628965540066
+        ],
+        [
+          203.09264540297838,
+          41.410251173522504,
+          207.16666225355726
+        ],
+        [
+          204.19313614870967,
+          41.450180071719245,
+          208.66954577776852
+        ],
+        [
+          205.29482134572,
+          41.48991358841533,
+          210.17155926211706
+        ],
+        [
+          206.39768290301515,
+          41.52945602926099,
+          211.67271409945783
+        ],
+        [
+          207.50170362906803,
+          41.56881162904253,
+          213.17302172130596
+        ],
+        [
+          208.6068665932184,
+          41.60798453489946,
+          214.6724927687989
+        ],
+        [
+          209.71315568080507,
+          41.64697883208208,
+          216.17113788513086
+        ],
+        [
+          210.82055522631023,
+          41.685798536653785,
+          217.66896725234065
+        ],
+        [
+          211.92905000886483,
+          41.72444760107911,
+          219.16599061937802
+        ],
+        [
+          213.03862538874847,
+          41.762929924567764,
+          220.6622175179311
+        ],
+        [
+          214.14926719596284,
+          41.801249354638834,
+          222.15765714088118
+        ],
+        [
+          215.260961699077,
+          41.83940969147945,
+          223.65231832790792
+        ],
+        [
+          216.37369584599332,
+          41.87741470154584,
+          225.14620991429555
+        ],
+        [
+          217.48745664632534,
+          41.91526810179044,
+          226.63933992513387
+        ],
+        [
+          218.60223189649426,
+          41.95297358980235,
+          228.13171657103373
+        ],
+        [
+          219.71800953840747,
+          41.99053482736582,
+          229.62334740842277
+        ],
+        [
+          220.83529463768184,
+          42.02785603871322,
+          231.11385502481403
+        ],
+        [
+          221.9553187427185,
+          42.064699889790674,
+          232.60231764062527
+        ],
+        [
+          223.0780690005705,
+          42.10106677496915,
+          234.088736750262
+        ],
+        [
+          224.20347373861156,
+          42.1369684733691,
+          235.5731584723025
+        ],
+        [
+          225.33146191526362,
+          42.17241670044418,
+          237.0556289197054
+        ],
+        [
+          226.46196322328896,
+          42.2074231128251,
+          238.53619435153993
+        ],
+        [
+          227.59490796376974,
+          42.24199930592624,
+          240.01490102303217
+        ],
+        [
+          228.7302270561571,
+          42.276156815947154,
+          241.49179521562866
+        ],
+        [
+          229.8678521122274,
+          42.30990712371609,
+          242.96692334938828
+        ],
+        [
+          231.0077152388106,
+          42.34326165046272,
+          244.44033174343775
+        ],
+        [
+          232.1497491947409,
+          42.3762317642122,
+          245.9120668368628
+        ],
+        [
+          233.29388731110615,
+          42.408828779098364,
+          247.38217510208975
+        ],
+        [
+          234.44006344047236,
+          42.441063955662614,
+          248.85070299709855
+        ],
+        [
+          235.58821194176016,
+          42.47294850223345,
+          250.3176969640947
+        ],
+        [
+          236.7382677416041,
+          42.504493578405615,
+          251.7832035256602
+        ],
+        [
+          237.89016625763725,
+          42.535710294665144,
+          253.24726920428867
+        ],
+        [
+          239.04384337869803,
+          42.56660971367171,
+          254.7099405154151
+        ],
+        [
+          240.1992354614876,
+          42.5972028519968,
+          256.1712639814556
+        ],
+        [
+          241.35627931415522,
+          42.6275006815141,
+          257.63128612929614
+        ],
+        [
+          242.5149121799498,
+          42.65751413080761,
+          259.09005348802583
+        ],
+        [
+          243.6750717209389,
+          42.68725408659666,
+          260.54761258690553
+        ],
+        [
+          244.83669600179505,
+          42.716731395176446,
+          262.00400995355943
+        ],
+        [
+          245.99972347365127,
+          42.74595686387311,
+          263.45929211238246
+        ],
+        [
+          247.1640929580207,
+          42.77494126251244,
+          264.91350558314514
+        ],
+        [
+          248.3297436307894,
+          42.803695324901156,
+          266.366696879801
+        ],
+        [
+          249.49661500627286,
+          42.832229750319904,
+          267.81891250947194
+        ],
+        [
+          250.66464692134014,
+          42.860555205027204,
+          269.2701989716122
+        ],
+        [
+          251.83377951960233,
+          42.888682323773416,
+          270.7206027573365
+        ],
+        [
+          253.00395323566295,
+          42.916621711324034,
+          272.1701703489034
+        ],
+        [
+          254.17510877943306,
+          42.94438394399164,
+          273.6189482193495
+        ],
+        [
+          255.3471871077866,
+          42.97197957087731,
+          275.0669828165597
+        ],
+        [
+          256.5201294436271,
+          42.999419116234854,
+          276.51432060597574
+        ],
+        [
+          257.6938772340439,
+          43.02671308039807,
+          277.9610080380246
+        ],
+        [
+          258.86837213481897,
+          43.05387194134374,
+          279.40709154825646
+        ],
+        [
+          260.04355599943506,
+          43.08090615636172,
+          280.85261756305226
+        ],
+        [
+          261.21937085609386,
+          43.10782616345165,
+          282.29763249061034
+        ],
+        [
+          262.3957589092087,
+          43.13464238328441,
+          283.7421827420528
+        ],
+        [
+          263.5726625221087,
+          43.16136522073129,
+          285.1863147294216
+        ],
+        [
+          264.7500241860681,
+          43.18800506608926,
+          286.6300748469607
+        ],
+        [
+          265.9277865110198,
+          43.21457229680451,
+          288.07350947906497
+        ],
+        [
+          267.1058922121986,
+          43.241077279103365,
+          289.51666500323216
+        ],
+        [
+          268.2842841085357,
+          43.26753036988776,
+          290.9595878074133
+        ],
+        [
+          269.4629050854523,
+          43.29394191783225,
+          292.4023242637748
+        ],
+        [
+          270.64169808760886,
+          43.32032226515743,
+          293.84492073918307
+        ],
+        [
+          271.82060610823186,
+          43.34668174932583,
+          295.28742360149016
+        ],
+        [
+          272.9995721729875,
+          43.373030704616426,
+          296.7298792191519
+        ],
+        [
+          274.17853931936475,
+          43.399379463599594,
+          298.17233395536067
+        ],
+        [
+          275.3574505874506,
+          43.425738358867,
+          299.6148341761206
+        ],
+        [
+          276.5362490023804,
+          43.45211772457543,
+          301.0574262481346
+        ],
+        [
+          277.7148775565208,
+          43.47852789798416,
+          302.5001565363624
+        ],
+        [
+          278.89327919797137,
+          43.504979221133134,
+          303.94307140930266
+        ],
+        [
+          280.0713968233153,
+          43.53148204261677,
+          305.386217249483
+        ],
+        [
+          281.249173241984,
+          43.55804671871876,
+          306.82964042917155
+        ],
+        [
+          282.42655117454683,
+          43.584683615306446,
+          308.2733873276113
+        ],
+        [
+          283.6034732378908,
+          43.61140310943062,
+          309.717504332197
+        ],
+        [
+          284.77988193920413,
+          43.638215591124776,
+          311.1620378504519
+        ],
+        [
+          285.95571963484616,
+          43.66513146440262,
+          312.6070342788723
+        ],
+        [
+          287.13092852927196,
+          43.692161149160675,
+          314.0525400208787
+        ],
+        [
+          288.3054506650064,
+          43.71931508287881,
+          315.4986014937945
+        ],
+        [
+          289.4792279028291,
+          43.746603722093504,
+          316.9452651237641
+        ],
+        [
+          290.65220192154527,
+          43.774037544323825,
+          318.3925773647836
+        ],
+        [
+          291.8243141609942,
+          43.80162704866707,
+          319.8405846476649
+        ],
+        [
+          292.9955058410346,
+          43.82938275815792,
+          321.28933342261394
+        ],
+        [
+          294.1657179409299,
+          43.85731522120627,
+          322.7388701529926
+        ],
+        [
+          295.33489118086044,
+          43.88543501307657,
+          324.18924131162606
+        ],
+        [
+          296.5029660063003,
+          43.91375273742805,
+          325.64049338058084
+        ],
+        [
+          297.66988257233186,
+          43.94227902784699,
+          327.0926728508017
+        ],
+        [
+          298.83558072789924,
+          43.97102454937031,
+          328.54582622160234
+        ],
+        [
+          300,
+          44.00000000000001,
+          330
+        ]
+      ],
+      "distantFade": {
+        "start": 165,
+        "end": 245
+      },
+      "deckWidth": 2.8,
+      "elevationLift": 34,
+      "groundY": -14.02,
+      "nearTowerFootprints": [
+        [
+          129,
+          -43,
+          11,
+          14,
+          43
+        ],
+        [
+          130,
+          -26,
+          9,
+          11,
+          36
+        ],
+        [
+          145,
+          -6,
+          13,
+          12,
+          49
+        ],
+        [
+          130,
+          18,
+          10,
+          10,
+          39
+        ],
+        [
+          124,
+          42,
+          12,
+          12,
+          41
+        ],
+        [
+          99,
+          -58,
+          11,
+          12,
+          32
+        ],
+        [
+          93,
+          56,
+          10,
+          12,
+          34
+        ],
+        [
+          88,
+          126,
+          10,
+          13,
+          48
+        ],
+        [
+          110,
+          -102,
+          10,
+          12,
+          55
+        ]
+      ],
+      "rendering": "open through railway with shared distance fade for deck, rails, lights, supports and vehicles"
+    }
+  }
+}

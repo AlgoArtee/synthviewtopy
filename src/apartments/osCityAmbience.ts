@@ -2,6 +2,7 @@ import { CITY_BED, CITY_WINDOW, CITY_BALCONY_DOOR, insideCityBalcony } from './o
 import { CITY_SOUND_LIBRARY } from './osCitySoundLibrary';
 import { createCitySoundUploads, inspectUploadedAudio } from './osCitySoundUploads';
 import { isCityWeather, type OsCityWeather } from './osCityWeather';
+import { MathUtils } from 'three';
 
 const STORAGE_KEY='north-city-ambience';
 export interface CitySoundChoice {id:string;label:string;title:string;author:string;source:string;license:string;licenseUrl:string;url:string;duration:number;custom:boolean;}
@@ -117,7 +118,7 @@ export function createOsCityAmbience(onChange:()=>void=()=>{},initialWeather:str
   function setVolume(value:number){if(!Number.isFinite(value))return;volume=Math.max(0,Math.min(1,value));save();if(volume>0&&opening>.001&&!muted)prime();apply();notify();}
   async function upload(file:File){
     uploadNotice='Reading your audio…';notify();const assignedWeather=weather;
-    try{const duration=await inspectUploadedAudio(file);if(disposed)return;const id='user-'+crypto.randomUUID(),persisted=await uploads.put({id,weather:assignedWeather,name:file.name,blob:file,duration,created:Date.now()});if(disposed)return;selections[assignedWeather]=id;uploadNotice=persisted?'Saved on this device.':'Available for this session; browser storage is unavailable.';if(weather===assignedWeather)changeSelection();else save();notify();}
+    try{const duration=await inspectUploadedAudio(file);if(disposed)return;const id='user-'+MathUtils.generateUUID(),persisted=await uploads.put({id,weather:assignedWeather,name:file.name,blob:file,duration,created:Date.now()});if(disposed)return;selections[assignedWeather]=id;uploadNotice=persisted?'Saved on this device.':'Available for this session; browser storage is unavailable.';if(weather===assignedWeather)changeSelection();else save();notify();}
     catch(e){uploadNotice=e instanceof Error?e.message:'Could not read this audio.';notify();}
   }
   async function removeUpload(){const track=selected(),assignedWeather=weather;if(!track.custom)return;try{await uploads.remove(track.id);delete selections[assignedWeather];uploadNotice='Your audio was removed from this device.';if(weather===assignedWeather)changeSelection();else{save();notify();}}catch{uploadNotice='Could not remove the saved audio. Please try again.';notify();}}

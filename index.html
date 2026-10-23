@@ -124,17 +124,25 @@
             </section>
             <span id="full-island-status-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
           </div>
-          <button class="icon-action" id="save-project" title="Protect the current building positions and scene edits as the manual saved layout">
-            <span class="action-icon">💾</span><span class="action-label">Save</span>
-          </button>
-          <button class="icon-action" id="refresh-project" title="Restore the latest working revision or protected manual saved layout">
-            <span class="action-icon">⟳</span><span class="action-label">Refresh</span>
-          </button>
-          <button class="icon-action" id="reload-current-build" title="Clear working autosave overrides, retain the manual Save, and reload the authored build">
-            <span class="action-icon">◎</span><span class="action-label">Current Build</span>
-          </button>
+          <div class="project-controls" role="group" aria-label="Layout checkpoints">
+            <button class="icon-action" id="save-project" title="Replace your checkpoint with this layout and environment. Stored in this browser." disabled>
+              <span class="action-icon" aria-hidden="true">💾</span><span class="action-label">Save checkpoint</span>
+            </button>
+            <button class="icon-action" id="refresh-project" title="Save a checkpoint first to enable Restore." disabled>
+              <span class="action-icon" aria-hidden="true">⟳</span><span class="action-label">Restore checkpoint</span>
+            </button>
+            <button class="icon-action" id="reload-current-build" title="Clear working autosaves and reload app defaults. Your checkpoint and imported files are kept." disabled>
+              <span class="action-icon" aria-hidden="true">◎</span><span class="action-label">Reset to app defaults</span>
+            </button>
+            <p id="project-save-status" role="status" aria-live="polite">Loading saved layout…</p>
+            <p id="project-checkpoint-status">No checkpoint saved in this browser.</p>
+            <p class="project-save-help">Edits autosave in this browser. Only Save checkpoint replaces your checkpoint.</p>
+          </div>
           <button class="icon-action" id="undo-action" title="Undo last action" disabled>
             <span class="action-icon">↶</span><span class="action-label">Undo</span>
+          </button>
+          <button class="icon-action" id="redo-action" title="Redo last action" disabled>
+            <span class="action-icon">↷</span><span class="action-label">Redo</span>
           </button>
           <button class="icon-action" id="toggle-theme" title="Toggle theme (Cyber Tech / Clean Tech)">
             <span class="action-icon">◐</span><span class="action-label">Cyber Tech</span>
@@ -182,20 +190,11 @@
                 </label>
                 <label class="select-field atmosphere-weather-field">
                   <span>Weather</span>
-                  <select id="env-weather">
-                    <option value="clear">Clear sky</option>
-                    <option value="rain">Rainy</option>
-                    <option value="fog">Foggy</option>
-                    <option value="storm">Stormy</option>
-                    <optgroup label="Academic District">
-                      <option value="academic-autumn">Late-autumn after rain</option>
-                      <option value="academic-overcast">Overcast afternoon</option>
-                      <option value="academic-rainy-dusk">Rainy dusk</option>
-                      <option value="academic-foggy-night">Foggy night</option>
-                    </optgroup>
+                  <select id="env-weather" aria-describedby="island-environment-help">
                   </select>
                 </label>
               </div>
+              <p id="island-environment-help">Every weather and time is available in every season.</p>
               <label class="atmosphere-strength-field" for="corporate-plaza-light-strength">
                 <span><strong>Corporate plaza stadium lights</strong><output id="corporate-plaza-light-strength-output">100%</output></span>
                 <input id="corporate-plaza-light-strength" type="range" min="0" max="200" step="5" value="100" />
@@ -206,11 +205,11 @@
           <button class="icon-action" id="import-trigger" title="Import GLB, GLTF, OBJ or STL into the active interior, or choose an exterior location">
             <span class="action-icon">↥</span><span class="action-label">Import</span>
           </button>
-          <button class="icon-action" id="project-bundle-export" title="Download project state and imported source assets">
-            <span class="action-icon">▣</span><span class="action-label">Backup</span>
+          <button class="icon-action" id="project-bundle-export" title="Download the working layout and imported files as a ZIP without replacing your checkpoint">
+            <span class="action-icon">▣</span><span class="action-label">Export backup</span>
           </button>
-          <button class="icon-action" id="project-bundle-import" title="Restore a verified project bundle">
-            <span class="action-icon">▤</span><span class="action-label">Restore</span>
+          <button class="icon-action" id="project-bundle-import" title="Load a backup ZIP into the working layout. Your checkpoint is kept.">
+            <span class="action-icon">▤</span><span class="action-label">Import backup</span>
           </button>
           <button class="icon-action" id="relink-missing-assets" title="Relink source files that were not stored by an older project" hidden>
             <span class="action-icon">↻</span><span class="action-label">Relink Missing</span>
@@ -400,7 +399,7 @@
           <div class="inspector-actions">
             <button id="focus-selection">Focus view</button>
             <button id="reset-selection">Reset</button>
-            <button id="save-inspector-changes" class="inspector-save-btn">Save changes</button>
+            <button id="save-inspector-changes" class="inspector-save-btn" title="Apply these edits to the working layout without replacing your checkpoint">Apply changes</button>
           </div>
         </div>
       </aside>

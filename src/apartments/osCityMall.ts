@@ -83,7 +83,7 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
     slab(0,base+.14,17.1,5.8,-3.4,.25);
     box(dark,0,base+1.55,-5.85,17,2.85,.16);interior(0,base+1.65,-5.74,16.4,2.65,level+1);
     box(glass,0,base+.72,-.45,16.9,1.08,.025);box(rail,0,base+1.27,-.44,17,.035,.045);
-    visitorLanes.push({x:0,y:base+.27,z:-2.45,halfLength:6.0,radius:.8,count:4,seed:level*3});
+    visitorLanes.push({x:0,y:base+.27,z:-2.45,halfLength:6.0,radius:.8,count:2,seed:level*3});
     for(const side of [-1,1]){
       const wingWidth=17.6,center=side*17.0,front=level<=3?7.65:6.7;
       slab(center,base+.16,wingWidth,13.4,0,.30);
@@ -112,7 +112,7 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
       }
       box(floor,center-side*1.6,base+.78,3.45,3.2,.18,.7);
       for(const x of [center-side*2.8,center-side*.4])box(edge,x,base+.37,3.45,.08,.74,.4);
-      visitorLanes.push({x:center,y:base+.31,z:5.70,halfLength:6.3,radius:.36,count:3,seed:level*3+(side<0?1:2)});
+      visitorLanes.push({x:center,y:base+.31,z:5.70,halfLength:6.3,radius:.36,count:1,seed:level*3+(side<0?1:2)});
       // Feed traces follow balcony edges and turn into the atrium, as in the reference.
       for(let lane=0;lane<3;lane++){
         const y=top-.42-lane*.11,inner=side*(8.45+lane*.16);
@@ -145,7 +145,7 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
   box(edge,0,2.25,5.6,11.4,4.5,.16);interior(0,2.2,5.70,11,4.2,2);
   for(let pane=0;pane<6;pane++){box(glass,(pane-2.5)*1.75,2.1,7.15,1.67,4.1,.03);box(rail,(pane-3)*1.75,2.1,7.2,.065,4.2,.1);}
   box(rail,0,4.27,7.2,10.6,.09,.2);
-  visitorLanes.push({x:0,y:.18,z:6.35,halfLength:4.1,radius:.28,count:6,seed:33});
+  visitorLanes.push({x:0,y:.18,z:6.35,halfLength:4.1,radius:.28,count:2,seed:33});
   for(let step=0;step<3;step++)box(shell,0,.06+step*.07,8.2-step*.25,13.3,.12,1.5-step*.3);
   // Roof fascia, exposed mechanical plant and return walls complete the silhouette.
   slab(0,height,51.8,13.6,0,.30);

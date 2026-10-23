@@ -1,7 +1,7 @@
 import { CITY_HOLIDAYS, type CityHolidayControls } from './osCityHolidays';
 
-export function createCityHolidayControls(holidays:CityHolidayControls,onFocus:()=>void) {
-  const section=document.createElement('section');section.id='city-holiday-panel';section.className='city-window-panel city-holiday-panel';section.setAttribute('aria-label','Holiday decorations');
+export function createCityHolidayControls(holidays:CityHolidayControls,onFocus:()=>void,embedded=false) {
+  const section=document.createElement('section');section.id='city-holiday-panel';section.className=embedded?'city-weather-fields city-holiday-fields':'city-window-panel city-holiday-panel';section.setAttribute('aria-label','Holiday decorations');
   const label=document.createElement('label');label.htmlFor='city-holiday-select';label.textContent='Holidays';
   const select=document.createElement('select');select.id='city-holiday-select';select.setAttribute('aria-describedby','city-holiday-note');
   for(const item of CITY_HOLIDAYS){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;select.append(option);}

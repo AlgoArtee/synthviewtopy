@@ -1,0 +1,98 @@
+[
+  {
+    "elapsedMs": 300.81640000000016,
+    "message": "CITY-PERF build-start"
+  },
+  {
+    "elapsedMs": 415.3743000000002,
+    "message": "CITY-PERF stage Building the apartment…"
+  },
+  {
+    "elapsedMs": 561.9412,
+    "message": "CITY-PERF stage Furnishing the apartment…"
+  },
+  {
+    "elapsedMs": 579.5722000000003,
+    "message": "CITY-PERF stage Preparing the fabrics…"
+  },
+  {
+    "elapsedMs": 672.2769000000001,
+    "message": "CITY-PERF stage Arranging the bedding…"
+  },
+  {
+    "elapsedMs": 817.1661999999999,
+    "message": "CITY-PERF stage Settling the bedding…"
+  },
+  {
+    "elapsedMs": 3043.0575,
+    "message": "CITY-PERF stage Arranging the pillows…"
+  },
+  {
+    "elapsedMs": 6793.6428000000005,
+    "message": "CITY-PERF stage Draping the duvet…"
+  },
+  {
+    "elapsedMs": 7617.2077,
+    "message": "CITY-PERF stage Furnishing the lounge…"
+  },
+  {
+    "elapsedMs": 7801.1369,
+    "message": "CITY-PERF stage Preparing the workstation…"
+  },
+  {
+    "elapsedMs": 7878.517499999999,
+    "message": "CITY-PERF stage Fitting the bathroom and kitchen…"
+  },
+  {
+    "elapsedMs": 8858.3868,
+    "message": "CITY-PERF stage Building the plaza…"
+  },
+  {
+    "elapsedMs": 9637.0105,
+    "message": "CITY-PERF stage Building the city view…"
+  },
+  {
+    "elapsedMs": 10827.8351,
+    "message": "CITY-PERF stage Preparing the room lighting…"
+  },
+  {
+    "elapsedMs": 10913.308500000001,
+    "message": "CITY-PERF build-done"
+  },
+  {
+    "elapsedMs": 10913.4835,
+    "message": "CITY-PERF stage Loading the room materials…"
+  },
+  {
+    "elapsedMs": 10961.4138,
+    "message": "CITY-PERF textures-ready"
+  },
+  {
+    "elapsedMs": 10963.3691,
+    "message": "CITY-PERF scene {\"objects\":1912,\"materials\":559,\"lights\":38,\"triangles\":2916646}"
+  },
+  {
+    "elapsedMs": 10963.666200000001,
+    "message": "CITY-PERF rendering-start"
+  },
+  {
+    "elapsedMs": 10969.518800000002,
+    "message": "CITY-PERF rendering-done"
+  },
+  {
+    "elapsedMs": 10969.768900000001,
+    "message": "CITY-PERF stage Preparing the room reflections…"
+  },
+  {
+    "elapsedMs": 15694.369200000001,
+    "message": "CITY-PERF lighting-ready"
+  },
+  {
+    "elapsedMs": 15694.574100000002,
+    "message": "CITY-PERF stage Finishing the room…"
+  },
+  {
+    "elapsedMs": 16504.5318,
+    "message": "CITY-PERF ready"
+  }
+]

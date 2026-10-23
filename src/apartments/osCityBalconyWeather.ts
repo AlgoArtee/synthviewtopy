@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getCityWeatherPreset, getCityLeafMotion, getCityWeatherLightning, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, getCityLeafMotion, getCityWeatherLightning, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 import { createCityPrecipitation } from './osCityPrecipitation';
 import { CITY_RESIDENCE_ELEVATION } from './osCityLayout';
 
@@ -32,9 +32,10 @@ export function createOsCityBalconyWeather() {
       dummy.rotation.set(motion.rx,motion.ry,motion.rz);dummy.scale.setScalar(.7+(i%5)*.11);dummy.updateMatrix();leaves.setMatrixAt(i,dummy.matrix);
     });leaves.instanceMatrix.needsUpdate=true;
   }
-  function setWeather(value:OsCityWeather,timeOfDay:CityTimeOfDay='day'){
-    mode=value;const preset=getCityWeatherPreset(mode,timeOfDay);
-    precipitation.setWeather(mode,timeOfDay);
+  let season:CitySeason='summer';
+  function setWeather(value:OsCityWeather,timeOfDay:CityTimeOfDay='day',selectedSeason:CitySeason='summer'){season=selectedSeason;
+    mode=value;const preset=getCityWeatherPreset(mode,timeOfDay,season);
+    precipitation.setWeather(mode,timeOfDay,season);
     leaves.visible=preset.autumn;leaves.count=mode==='academic-rainy-dusk'?52:88;
     leafMaterial.emissiveIntensity=.17*preset.fixtureIntensity;
   }

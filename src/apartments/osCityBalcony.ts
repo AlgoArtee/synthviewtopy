@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createCityConditionsDisplay } from './osCityWeatherStation';
 import { CITY_BALCONY as B, CITY_BALCONY_DOOR as D } from './osCityLayout';
 import { createOsCityBalconyDoor } from './osCityBalconyDoor';
 
@@ -135,10 +136,11 @@ export function createOsCityBalcony(colliders: THREE.Box3[]) {
   for(let i=0;i<3;i++) {
     const wire=new THREE.Mesh(new THREE.TorusGeometry(.24+i*.017,.009,5,64),dark);wire.name='Coiled service cable';wire.rotation.x=Math.PI/2;wire.position.set(-.45,.021+i*.014,-7.82);group.add(wire);
   }
-  const display=document.createElement('canvas');display.width=512;display.height=320;const dc=display.getContext('2d')!;dc.fillStyle='#071b29';dc.fillRect(0,0,512,320);dc.strokeStyle='#4dc6e1';dc.lineWidth=4;dc.strokeRect(14,14,484,292);dc.fillStyle='#8de3f4';dc.font='bold 44px sans-serif';dc.fillText('BALCONY / 08',38,80);dc.font='25px monospace';dc.fillText('CITY FEED ACTIVE',38,139);dc.fillText('NORTH CITY',38,182);dc.fillText('LOCAL CONDITIONS',38,256);
-  const displayMap=new THREE.CanvasTexture(display);displayMap.colorSpace=THREE.SRGBColorSpace;
-  box('Outdoor utility screen housing',[B.minX+.09,1.48,-8.1],[.18,.48,.72],dark);
-  const monitor=new THREE.Mesh(new THREE.PlaneGeometry(.65,.4),new THREE.MeshBasicMaterial({map:displayMap,color:'#69aaba'}));monitor.name='Balcony local status screen';monitor.rotation.y=Math.PI/2;monitor.position.set(B.minX+.185,1.48,-8.1);group.add(monitor);
+  const display=createCityConditionsDisplay('station');
+  const station=new THREE.Group();station.name='Balcony · interactive weather station';group.add(station);
+  station.add(box('Outdoor utility screen housing',[B.minX+.09,1.48,-8.1],[.18,.48,.72],dark));
+  const monitor=new THREE.Mesh(new THREE.PlaneGeometry(.65,.4),display.material);monitor.name='Balcony local status screen';monitor.rotation.y=Math.PI/2;monitor.position.set(B.minX+.185,1.48,-8.1);station.add(monitor);
+  group.userData.weatherStation={pickRoot:station,setConditions:display.setConditions,updateClock:display.updateClock,getSnapshot:display.getSnapshot};
   box('Outdoor terminal shelf',[B.minX+.18,1.18,-8.1],[.34,.035,.75],metal);
   for(const y of [.35,.40])box('Protected exterior service conduit',[B.minX+.055,y,(B.minZ+B.elbowZ)/2],[.034,.027,B.elbowZ-B.minZ-.12],dark);
   for(const z of [-8.8,-7.1,-5.4,-3.6])box('Wall pipe fixing clip',[B.minX+.07,.375,z],[.04,.12,.026],metal);

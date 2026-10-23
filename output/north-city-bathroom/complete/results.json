@@ -1,0 +1,225 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Tub starts empty with tap off"
+    },
+    {
+      "pass": true,
+      "name": "WC has a real cavity, separate seat, raised lid and human-scale seat height",
+      "evidence": {
+        "style": "Wall-hung smart washdown WC",
+        "width": 0.422,
+        "projection": 0.577,
+        "seatHeight": 0.48,
+        "floorClearance": 0.17,
+        "hollowBowl": true,
+        "openSeat": true,
+        "raisedLid": true,
+        "concealedConnections": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking the empty tub opens its controls"
+    },
+    {
+      "pass": true,
+      "name": "Empty state disables drain and stop"
+    },
+    {
+      "pass": true,
+      "name": "Modal controls suppress walking"
+    },
+    {
+      "pass": true,
+      "name": "Fill rises gradually; Stop holds a partial bath",
+      "evidence": {
+        "level": 0.3722,
+        "percent": 37,
+        "flow": "idle",
+        "color": "#b2e0e8",
+        "waterVisible": true,
+        "waterHeight": 0.3045812500000039,
+        "waterRadius": [
+          0.8990213256048392,
+          0.37673274596774214
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Stopped water level stays constant"
+    },
+    {
+      "pass": true,
+      "name": "Preset color immediately updates the water"
+    },
+    {
+      "pass": true,
+      "name": "Escape closes bathtub controls"
+    },
+    {
+      "pass": true,
+      "name": "Filling finishes automatically below the overflow/rim",
+      "evidence": {
+        "level": 1,
+        "percent": 100,
+        "flow": "idle",
+        "color": "#45bfbd",
+        "waterVisible": true,
+        "waterHeight": 0.54,
+        "waterRadius": [
+          0.9269298387096776,
+          0.3884277419354839
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking filled water opens color and drain controls"
+    },
+    {
+      "pass": true,
+      "name": "Custom color updates and is remembered"
+    },
+    {
+      "pass": true,
+      "name": "Drain lowers water without running tap",
+      "evidence": {
+        "level": 0.6467,
+        "percent": 65,
+        "flow": "draining",
+        "color": "#729fcd",
+        "waterVisible": true,
+        "waterHeight": 0.4075012500000057,
+        "waterRadius": [
+          0.9112223256048394,
+          0.3818455459677422
+        ],
+        "rimHeight": 0.63,
+        "streamVisible": false,
+        "reducedMotion": false,
+        "disposed": false,
+        "panelOpen": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Fill reverses a running drain"
+    },
+    {
+      "pass": true,
+      "name": "Draining finishes empty, with no floating water or running tap"
+    },
+    {
+      "pass": true,
+      "name": "Open panel reflects automatic drain completion"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion still permits filling"
+    },
+    {
+      "pass": true,
+      "name": "Open panel reflects automatic fill completion"
+    },
+    {
+      "pass": true,
+      "name": "Drag-look never opens bathtub controls"
+    },
+    {
+      "pass": true,
+      "name": "Mobile panel fits viewport with all controls accessible"
+    },
+    {
+      "pass": true,
+      "name": "Mobile color button works"
+    },
+    {
+      "pass": true,
+      "name": "Closing returns keyboard focus to room"
+    },
+    {
+      "pass": true,
+      "name": "Entire Halloween sign is beside the shelf with over 30 cm clearance",
+      "evidence": {
+        "gap": 0.3650000357627867,
+        "intersects": false,
+        "shelf": [
+          [
+            -4.79999999961257,
+            2.1780000006705524,
+            1.510000011920929
+          ],
+          [
+            -4.429999992847443,
+            2.6269999946355815,
+            3.159999988079071
+          ]
+        ],
+        "sign": [
+          [
+            -4.755,
+            1.5300000059604644,
+            3.5250000238418577
+          ],
+          [
+            -4.755,
+            2.2299999940395354,
+            5.574999976158142
+          ]
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Shared picking still opens the lounge radio"
+    },
+    {
+      "pass": true,
+      "name": "New fixture geometry is finite",
+      "evidence": {
+        "vertices": 62382,
+        "invalid": 0
+      }
+    },
+    {
+      "pass": true,
+      "name": "Invalid colors ignored; denied persistence does not block live color changes"
+    },
+    {
+      "pass": true,
+      "name": "Reload remembers color and starts with an empty tub and tap off"
+    },
+    {
+      "pass": true,
+      "name": "No browser errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "bathroom-overview",
+    "smart-toilet",
+    "tub-empty",
+    "tub-full-lagoon",
+    "tub-rose",
+    "bath-controls-desktop",
+    "tub-drained",
+    "bath-controls-mobile",
+    "halloween-shelf-clearance",
+    "halloween-lounge"
+  ],
+  "pass": true
+}

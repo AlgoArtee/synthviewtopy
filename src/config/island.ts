@@ -1,3 +1,5 @@
+import { NATURAL_VERTICAL_FOV } from './camera';
+
 /** Shared plan and navigation constants. One world unit represents ten metres. */
 export const WORLD_METRES_PER_UNIT = 10;
 export const metresToWorldUnits = (metres: number) => metres / WORLD_METRES_PER_UNIT;
@@ -79,4 +81,4 @@ export const WALK_JUMP_SPEED = Math.sqrt(
   2 * WALK_GRAVITY * metresToWorldUnits(WALK_JUMP_HOLD_HEIGHT_METRES),
 );
 export const WALK_INSPECT_DISTANCE = metresToWorldUnits(4.5);
-export const WALK_VERTICAL_FOV = 55;
+export const WALK_VERTICAL_FOV = NATURAL_VERTICAL_FOV;

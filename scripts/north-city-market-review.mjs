@@ -22,7 +22,7 @@ try{
  await view('balcony-plaza');await page.mouse.move(700,450);await page.mouse.wheel(0,350);await settle();await shot('whole-plaza-day');
  const s=await state(),m=s.balconyExterior.market;check(m.count===10,'Ten themed stalls in the actual scene',m);check(m.stalls.filter(s=>s.z<0).length===5&&m.stalls.filter(s=>s.z>0).length===5,'Five stalls on each side');
  check(m.drawCalls<40&&m.triangles<100000,'Market geometry stays within 40 draw calls / 100k triangles', {drawCalls:m.drawCalls,triangles:m.triangles});
- check(s.balconyExterior.life.standingResidents.length===145&&s.balconyExterior.life.walkerCount===48,'Existing neighborhood population retained');
+ check(s.balconyExterior.life.idleResidents.count===106&&s.balconyExterior.life.walkerCount===48,'Reduced neighborhood standing population and existing walkers retained');
  const a=s.balconyExterior.life.pedestrianPositions;await page.waitForTimeout(900);const b=(await state()).balconyExterior.life.pedestrianPositions;
  check(a.some((p,i)=>Math.hypot(p[0]-b[i][0],p[2]-b[i][2])>.1),'Residents continue walking around the market');
  await choose('#city-time-select','night');await choose('#city-weather-select','rain');

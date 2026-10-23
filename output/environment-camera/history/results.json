@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "All six selection orders produce the same resolved environment",
+    "Undo restores summer/noon/snow",
+    "Redo restores summer/noon/dense fog",
+    "History synchronizes all selectors",
+    "A new selection clears redo history",
+    "Keyboard undo and redo restore environment settings",
+    "Wide-screen save stores requested and effective lenses separately",
+    "Reload on a narrower display restores requested zoom",
+    "Mobile selectors fit the viewport"
+  ],
+  "errors": []
+}

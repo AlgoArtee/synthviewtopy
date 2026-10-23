@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { getCityWeatherPreset, type OsCityWeather, type CityTimeOfDay } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type OsCityWeather, type CityTimeOfDay } from './osCityWeather';
 import { sampleCityDistantNeonPulse, type createCityDistantNeon } from './osCityDistantNeon';
 import type { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import type { createCityWindowTv } from './osCityWindowTv';
@@ -102,9 +102,10 @@ export function createOsCityBackdrop(atmosphere:ReturnType<typeof createCityNeon
       panels.forEach((panel,sector)=>data.placements.forEach(([u,v,w,h,palette],i)=>{const p=locate(panel,u,v,.006),g=windows.tagGeometry(new THREE.PlaneGeometry(w*width,h*height),40000+sector*5000+i,'room');g.rotateY(panel.rotation);g.translate(p.x,p.y,p.z);const material=materials[palette%materials.length],list=batches.get(material)??[];list.push(g.toNonIndexed());g.dispose();batches.set(material,list);windowCount++;}));
       for(const [material,parts] of batches){const mesh=new THREE.Mesh(mergeGeometries(parts,false)!,material);mesh.name='Picture-mounted windows · shared illumination, shadow and TV controls';parts.forEach(g=>g.dispose());group.add(mesh);}
     }),
-  ]).then(()=>{atmosphere.setWeather(weather,time);loaded=true;});
-  function setWeather(mode:OsCityWeather,selectedTime:CityTimeOfDay){weather=mode;time=selectedTime;const profile=getCityWeatherPreset(mode,time);daylight.value={night:0,evening:.28,morning:.62,day:.86}[time];tint.value.set(profile.ambientColor);snow.value=mode==='snow'?1:0;}
+  ]).then(()=>{atmosphere.setWeather(weather,time,season);loaded=true;});
+  let season:CitySeason='summer';
+  function setWeather(mode:OsCityWeather,selectedTime:CityTimeOfDay,selectedSeason:CitySeason='summer'){season=selectedSeason;weather=mode;time=selectedTime;const profile=getCityWeatherPreset(mode,time,season);daylight.value={night:0,evening:.28,morning:.62,day:.86}[time]*(time==='night'?1:profile.ambient/getCityWeatherPreset(mode,time,'summer').ambient);tint.value.set(profile.ambientColor);snow.value=mode==='snow'?1:0;}
   function update(elapsed:number,reducedMotion:boolean){descriptors.forEach((d,i)=>{d.pulse=sampleCityDistantNeonPulse(71317+i*173,elapsed,reducedMotion,time);pulses.setX(i,d.pulse);});pulses.needsUpdate=true;}
-  const snapshot=()=>({loaded,asset:ROOT+'unlit-city.png',panels:panels.length,geometry:'Three upright flat image sectors; no cylindrical warp or photographic rails',windowCount,editableBoardCount:count,boardDrawCalls:2,accentCount:ACCENTS.length*panels.length,extraRealtimeLights:0,windowControlsShared:true,transparentSky:true,bakedWindowLights:false,weather,timeOfDay:time,daylight:daylight.value,snow:snow.value,opticalDepthScale:.70,screens:descriptors.map(d=>({...d,position:[...d.position]}))});
+  const snapshot=()=>({loaded,asset:ROOT+'unlit-city.png',panels:panels.length,geometry:'Three upright flat image sectors; no cylindrical warp or photographic rails',windowCount,editableBoardCount:count,boardDrawCalls:2,accentCount:ACCENTS.length*panels.length,extraRealtimeLights:0,windowControlsShared:true,transparentSky:true,bakedWindowLights:false,weather,timeOfDay:time,season,daylight:daylight.value,snow:snow.value,opticalDepthScale:.70,screens:descriptors.map(d=>({...d,position:[...d.position]}))});
   group.userData.snapshot=snapshot;setWeather('rain','day');return{group,ready,setWeather,update,snapshot,setScreen,dispose:()=>{signs.dispose();frames.dispose();}};
 }

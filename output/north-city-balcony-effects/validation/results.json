@@ -1,0 +1,210 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Full apartment loads with integrated garden"
+    },
+    {
+      "pass": true,
+      "name": "All park geometry has finite vertices",
+      "evidence": {
+        "vertices": 1587150,
+        "invalid": 0,
+        "triangles": 760380,
+        "meshes": 27,
+        "lights": 1,
+        "reflectors": 1,
+        "worldY": -38,
+        "pondTarget": 512,
+        "oldLeaves": false,
+        "blossoms": 28800,
+        "circuitColors": [
+          "168aff",
+          "48b3ff",
+          "ff389f",
+          "ff79c7"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Garden rests on the existing street elevation"
+    },
+    {
+      "pass": true,
+      "name": "Park stays within bounded geometry, lighting and reflection budgets"
+    },
+    {
+      "pass": true,
+      "name": "Every old park canopy is replaced by willows or the central blossom tree"
+    },
+    {
+      "pass": true,
+      "name": "Grove includes cyan, pink, violet and mixed chrome reference forms"
+    },
+    {
+      "pass": true,
+      "name": "Central blossom tree is substantially taller than the surrounding willows"
+    },
+    {
+      "pass": true,
+      "name": "Compiled sparkle effect has finite paths, depth occlusion and a bounded particle batch",
+      "evidence": {
+        "points": 12300,
+        "visible": true,
+        "depthTest": true,
+        "depthWrite": false,
+        "invalid": 0,
+        "pathRows": 907,
+        "clock": 0.19990000000000152,
+        "atmosphere": "neon"
+      }
+    },
+    {
+      "pass": true,
+      "name": "Data streams reach every tree, from roots to the willow strands and central canopy"
+    },
+    {
+      "pass": true,
+      "name": "Dense paving network uses the Data Plaza palette in rendered materials"
+    },
+    {
+      "pass": true,
+      "name": "Market vendor geometry stays outside the park",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Ponds and coping do not intersect existing towers",
+      "evidence": []
+    },
+    {
+      "pass": true,
+      "name": "Central tree roots remain on the dry island outside both ponds"
+    },
+    {
+      "pass": true,
+      "name": "Stream overlaps both water surfaces through open coping"
+    },
+    {
+      "pass": true,
+      "name": "Existing transit, market and Data Mall remain present"
+    },
+    {
+      "pass": true,
+      "name": "Garden guide view stays on the balcony at eye height"
+    },
+    {
+      "pass": true,
+      "name": "Existing right-hand balcony guide remains usable"
+    },
+    {
+      "pass": true,
+      "name": "Night selection updates park lighting"
+    },
+    {
+      "pass": true,
+      "name": "Rain changes paving roughness and enables shared wet reflections",
+      "evidence": {
+        "dry": {
+          "paving": 0.84,
+          "planting": "526d49",
+          "waterOffset": [
+            0.04859580000000007,
+            0.03239720000000005
+          ],
+          "petalMatrix": [
+            -0.05674569308757782,
+            -0.10884523391723633,
+            0.08490898460149765,
+            0,
+            -0.05232337862253189,
+            0.03922673687338829,
+            0.01531660370528698,
+            0,
+            -0.055808961391448975,
+            -0.03990470990538597,
+            -0.08845183998346329,
+            0,
+            -2.245835781097412,
+            13.601985931396484,
+            -15.332146644592285,
+            1
+          ],
+          "streamTime": 8.099300000000012,
+          "wetReflection": false,
+          "light": 1.625
+        },
+        "wet": {
+          "paving": 0.29,
+          "planting": "526d49",
+          "waterOffset": [
+            0.05239500000000011,
+            0.03493000000000007
+          ],
+          "petalMatrix": [
+            -0.07436560839414597,
+            -0.11310701072216034,
+            0.06287650763988495,
+            0,
+            -0.047643743455410004,
+            0.0426945835351944,
+            0.020452803000807762,
+            0,
+            -0.055808961391448975,
+            -0.01646725833415985,
+            -0.09562919288873672,
+            0,
+            -2.238093614578247,
+            13.259217262268066,
+            -15.390378952026367,
+            1
+          ],
+          "streamTime": 8.732500000000018,
+          "wetReflection": true,
+          "light": 1.625
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Planting islands follow independent season and snow settings"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes water, drifting petals and the rendered sparkle shader"
+    },
+    {
+      "pass": true,
+      "name": "Water, petals and rendered sparkle streams resume when reduced motion is disabled"
+    },
+    {
+      "pass": true,
+      "name": "Garden guide remains usable without mobile overflow"
+    },
+    {
+      "pass": true,
+      "name": "Original plaza guide and transit remain operational"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "performance": {
+    "readyMs": 18949.2642,
+    "balcony": {
+      "medianMs": 16.700000000000728,
+      "p95Ms": 33.400000000001455,
+      "render": {
+        "frame": 5822,
+        "calls": 1262,
+        "triangles": 7328739,
+        "points": 45516,
+        "lines": 13266
+      }
+    }
+  }
+}

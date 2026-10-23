@@ -4,6 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "test:checkpoints": "node scripts/checkpoint-controls-smoke.mjs",
+    "test:persistence": "node scripts/persistence-regression.mjs",
+    "test:app-audit": "node scripts/app-audit-smoke.mjs",
+    "test:room-loading": "node scripts/room-loading-smoke.mjs",
     "start": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev.ps1",
     "stop": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/stop-dev.ps1",
     "dev": "vite",
@@ -70,9 +74,12 @@
     "test:district-layout-migration": "node scripts/specialized-district-layout-migration-smoke.mjs",
     "export:unreal-bootstrap": "node scripts/export-unreal-bootstrap.mjs",
     "test:unreal-foundation": "node scripts/validate-unreal-foundation.mjs",
-    "test:north-city-navigation": "node --experimental-strip-types scripts/north-city-navigation-check.mjs"
+    "test:north-city-navigation": "node --experimental-strip-types scripts/north-city-navigation-check.mjs",
+    "test:environment-profiles": "node scripts/island-environment-profiles-check.mjs",
+    "test:environment-camera": "node scripts/environment-camera-smoke.mjs"
   },
   "dependencies": {
+    "@noble/hashes": "^2.4.0",
     "fflate": "^0.8.3",
     "three": "^0.178.0"
   },

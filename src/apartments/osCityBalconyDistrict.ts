@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 import { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import { createCityDistantNeon } from './osCityDistantNeon';
 import { createCityWindowTv } from './osCityWindowTv';
@@ -17,6 +17,10 @@ import { createOsCityMall } from './osCityMall';
 import { createOsCityMarketStalls, cityMarketFootprints } from './osCityMarketStalls';
 import { createOsCityOuterMarketLights } from './osCityOuterMarketLights';
 import { createCityHolograms } from './osCityPlazaHolograms';
+import { createOsCityCircuitGarden } from './osCityCircuitGarden';
+import { createOsCityStandingResidents, type CityStandingResident } from './osCityStandingResidents';
+import { createOsCityNeonClub, CITY_CLUB_SIZE, CITY_CLUB_STAIR_FOOTPRINT } from './osCityNeonClub';
+import { createOsCitySomaClinic, CITY_SOMA_SIZE, CITY_SOMA_FOOTPRINT } from './osCitySomaClinic';
 
 /** Dimensional circuit market with upright buildings and one physically connected transit circuit. */
 export function createOsCityBalconyDistrict(): THREE.Group {
@@ -74,7 +78,6 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   });
   for(const [mat,name] of [[cyan,'Cyan signs and circuit cores'],[blue,'Blue circuits and orbital rail ribbon'],[pink,'Magenta business lights'],[amber,'Amber fixture cores']] as const)neonAtmosphere.register(mat,'neon',name);
   neonAtmosphere.register(warmGlass,'window','Warm shop and kiosk glazing');
-  const blackClothes = material('#0d1b26', .94, .02), greyClothes = material('#2c414c', .91, .03);
   const snowSurface=atmosphere(new THREE.MeshStandardMaterial({color:'#dce5eb',roughness:.96,metalness:0}));
   function snowCap(name:string,x:number,supportY:number,z:number,width:number,depth:number,rotation=0){
     const thickness=.03;
@@ -223,10 +226,17 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     circuitCount++;
   }
   // Each processor carries the same blue/pink palette down to its fine contacts.
+  const chipSeats:{chipId:string;position:THREE.Vector3;heading:number;surfaceY:number}[]=[];
   function processor(x:number,z:number,size:number){
     reserveFootprint(plazaX(x),plazaZ(z),(size+.4)*CITY_PLAZA_SCALE,(size+.4)*CITY_PLAZA_SCALE);
     box(edge,x,groundY+.23,z,size,.42,size);box(gunmetal,x,groundY+.49,z,size-.35,.13,size-.35);
     box(glazing,x,groundY+.58,z,size-.8,.06,size-.8);
+    if(size<8){
+      // Two seats on the apartment-facing outer casing. The casing top is
+      // 0.44 m; its ledge is 0.2275 m deep before the raised inner package.
+      const chipId=`chip-${x}-${z}`;
+      for(const offset of [-.95,.95])chipSeats.push({chipId,position:vector(plazaX(x)-size*CITY_PLAZA_SCALE/2+.09,groundY-.018,plazaZ(z)+offset),heading:-Math.PI/2,surfaceY:groundY+.44});
+    }
     const ring=new THREE.EdgesGeometry(new THREE.BoxGeometry(size-1,.07,size-1));
     const lines=new THREE.LineSegments(ring,new THREE.LineBasicMaterial({color:CITY_CIRCUIT_COLORS[1],toneMapped:false}));lines.position.set(plazaX(x),groundY+.63,plazaZ(z));lines.scale.set(CITY_PLAZA_SCALE,1,CITY_PLAZA_SCALE);district.add(lines);
     for(let side=0;side<4;side++)for(let pin=0;pin<Math.floor(size/.35);pin++){
@@ -256,7 +266,7 @@ export function createOsCityBalconyDistrict(): THREE.Group {
 
   // One detailed eight-panel atlas keeps every large business sign in one draw call.
   const signs=[
-    ['ripperdoc','CIRCUIT CLINIC','CYBERWARE · IMPLANTS · REPAIR · 24HR EMERGENCY'],
+    ['ripperdoc','SOMA:WERK','CYBERNETIC IMPLANTS · NEUROWARE · SOMA THERAPY'],
     ['NEON LOOP CLUB','DJ // CIRCUIT BREAKER','TONIGHT 22:00    ·    LIVE + SYNTHWAVE'],
     ['DATA MALL','SERVERS · CLOUD STORAGE','TECH · DATA · 24/7'],
     ['CIRCUIT DIVE','BAR · LOUNGE · LIVE MUSIC','OPEN ALL NIGHT'],
@@ -443,8 +453,16 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   }
   const clinicX=plazaX(33),clinicZ=plazaZ(-36)-8;
   const clubX=plazaX(53),clubZ=plazaZ(-31)-8;
-  retail(clinicX,clinicZ,24,13,10.8,0,0);
-  retail(clubX,clubZ,15,12,12.2,0,1);
+  const clinic=createOsCitySomaClinic(neonAtmosphere);clinic.group.position.set(clinicX,groundY,clinicZ);district.add(clinic.group);
+  reserveFootprint(clinicX+(CITY_SOMA_FOOTPRINT.minX+CITY_SOMA_FOOTPRINT.maxX)/2,clinicZ+(CITY_SOMA_FOOTPRINT.minZ+CITY_SOMA_FOOTPRINT.maxZ)/2,CITY_SOMA_FOOTPRINT.maxX-CITY_SOMA_FOOTPRINT.minX,CITY_SOMA_FOOTPRINT.maxZ-CITY_SOMA_FOOTPRINT.minZ);
+  (district.userData.retailShells??=[]).push({name:'SOMA:WERK',center:[clinicX,groundY,clinicZ],...CITY_SOMA_SIZE,rotation:0,groundFloorEnclosed:true,style:'Dimensional vinyl-record clinic with jukebox crown and mounted precision arm'});
+  const club=createOsCityNeonClub(neonAtmosphere);club.group.position.set(clubX,groundY,clubZ);district.add(club.group);
+  const clubFront=CITY_CLUB_STAIR_FOOTPRINT.maxZ+.3,clubRear=-CITY_CLUB_SIZE.depth/2-.3;
+  reserveFootprint(clubX,clubZ+(clubFront+clubRear)/2,CITY_CLUB_SIZE.width+.5,clubFront-clubRear);
+  const clubReservation=pedestrianObstacles[pedestrianObstacles.length-1];
+  const clubShell={name:'Neon Loop Club',center:[clubX,groundY,clubZ],...CITY_CLUB_SIZE,rotation:0,sideWallThickness:.32,rearWallThickness:.32,groundFloorEnclosed:true,style:'Minimalist 3D comic noir',previousSize:{width:15,depth:12,height:12.2}};
+  (district.userData.retailShells??=[]).push(clubShell);district.userData.neonClub=clubShell;district.userData.clubControls=club.controls;
+  snowCap('Neon Loop Club exposed roof',clubX,groundY+CITY_CLUB_SIZE.height+.24,clubZ,CITY_CLUB_SIZE.width-.3,CITY_CLUB_SIZE.depth-.3);
   const mallHeight=11.2*3;
   const mallX=plazaX(70),mallZ=centerZ;
   reserveFootprint(mallX,mallZ,15,53);
@@ -458,11 +476,11 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   retail(plazaX(17),plazaZ(29),8.7,9,11.7,Math.PI,6);
   district.userData.plaza={scale:CITY_PLAZA_SCALE,areaRatio:CITY_PLAZA_SCALE**2,width:79*CITY_PLAZA_SCALE,depth:88*CITY_PLAZA_SCALE,
     bounds:{minX:8,maxX:plazaX(87),minZ:plazaZ(-49),maxZ:plazaZ(39)},delimitation:plazaBoundary,circuitColors:[...CITY_CIRCUIT_COLORS],
-    leftBuildings:[{name:'Circuit Clinic',center:[clinicX,groundY,clinicZ],width:24,depth:13},{name:'Neon Loop Club',center:[clubX,groundY,clubZ],width:15,depth:12}]};
+    leftBuildings:[{name:'SOMA:WERK',center:[clinicX,groundY,clinicZ],...CITY_SOMA_SIZE},{name:'Neon Loop Club',center:[clubX,groundY,clubZ],...CITY_CLUB_SIZE}]};
   for(const [name,color,intensity,x,y,z,tx,tz,width] of [
     ['Data Mall glazing spill','#83cfee',6.5,mallX-8,-8.2,mallZ,plazaX(36),mallZ,49],
     ['Data Mall southern interior spill','#e6b0d1',3.0,mallX-6,-10.8,mallZ+16.75,plazaX(48),mallZ+16.75,13],
-    ['Clinic and club canopy spill','#89c8e9',4.8,clinicX,-8.5,clinicZ+8,clinicX,clinicZ+28,22],
+    ['SOMA:WERK entrance spill','#ffd3ad',3.8,clinicX,groundY+4.3,clinicZ+7,clinicX,clinicZ+22,5],
     ['Circuit Dive warm interior spill','#d7c5a1',3.5,plazaX(33),-9.2,plazaZ(30)-7,plazaX(33),plazaZ(5),20],
   ] as const){const light=new THREE.RectAreaLight(color,intensity,width,3);light.name=`Circuit Market · ${name}`;light.position.set(x,y,z);light.lookAt(tx,groundY,tz);district.add(light);neonAtmosphere.registerLight(light);}
   for(const [baseX,baseZ,tile] of [[43,-20,7],[23,15,4]] as const){
@@ -657,6 +675,9 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     distantTower(x,z,7+random()*4,10+random()*5,47+random()*38,100+n);
   }
   skylineDetails.finish();
+  const garden=createOsCityCircuitGarden(neonAtmosphere);district.add(garden.group);
+  // The new garden replaces the vacant southern vendor field, keeping paths clear.
+  reserveFootprint(60,86,92,70);
   const outerMarket=createOsCityOuterMarketLights(neonAtmosphere,[...pedestrianObstacles,...cityMarketFootprints(),
     ...nearTowers.map(([x,z,w,d])=>({x,z,halfWidth:w/2,halfDepth:d/2})),
     ...peripheralTowers.map(([x,z,w,d])=>({x,z,halfWidth:w/2,halfDepth:d/2})),
@@ -731,42 +752,42 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     cylinder(gunmetal,x,groundY+1.5,z,.055,3);box(edge,x,groundY+3.07,z,.58,.14,.28);box(cyan,x,groundY+3.0,z,.43,.045,.21);
     cylinder(gunmetal,x+1.8,groundY+.45,z,.07,.9);cylinder(cyan,x+1.8,groundY+.87,z,.078,.045);
   }
-  const crowdSkin=[material('#ae907b',.95,0,.04),material('#75584a',.95,0,.04),material('#cfac90',.95,0,.04)];
-  const crowdHair=[material('#101824',.96,0,.02),material('#30251f',.96,0,.02),material('#756b63',.96,0,.02),material('#45334b',.96,0,.02)];
   for(let i=0;i<7;i++)reserveFootprint(plazaX(18+i*6),plazaZ(i%2?15:-22),1.8,.6);
   for(const [x,z] of [[22,-27.6],[43,-27.6],[57,-17],[57,5],[34,20.4],[13,8],[13,-11],[43,20.4]])reserveFootprint(plazaX(x),plazaZ(z),.36,.36);
   // Seed the whole neighborhood rather than lining people up along the old border.
   // Keep the busiest area near the shops, with a looser spread into both side streets.
-  const standingResidents:number[][]=[];
+  const standingPositions:number[][]=[];
   let crowdSeed=360145;
   const crowdRandom=()=>{crowdSeed=(Math.imul(crowdSeed,1664525)+1013904223)>>>0;return crowdSeed/4294967296;};
-  for(let attempt=0;standingResidents.length<145&&attempt<10000;attempt++){
+  for(let attempt=0;standingPositions.length<145&&attempt<10000;attempt++){
     const central=crowdRandom()<.52;
     const x=plazaX(12+crowdRandom()*51),z=plazaZ(central?-32+crowdRandom()*58:-58+crowdRandom()*105);
     if(pedestrianObstacles.some(o=>Math.abs(x-o.x)<o.halfWidth+.85&&Math.abs(z-o.z)<o.halfDepth+.85))continue;
-    if(standingResidents.some(([px,pz])=>Math.hypot(x-px,z-pz)<1.25))continue;
-    standingResidents.push([x,z]);
+    if(standingPositions.some(([px,pz])=>Math.hypot(x-px,z-pz)<1.25))continue;
+    standingPositions.push([x,z]);
   }
-  for(let n=0;n<standingResidents.length;n++){
-    // Retain the detail RNG sequence so redistributing people does not change the city.
-    random();random();
-    const [x,z]=standingResidents[n];
-    const y=groundY+.10,h=1.50+random()*.28,cloth=n%5?blackClothes:greyClothes;
-    const torso=new THREE.CapsuleGeometry(.16,h*.34,2,5);push(torso,cloth,x,y+h*.58,z,random()*6.28);
-    push(new THREE.SphereGeometry(.118,6,5),crowdSkin[n%3],x,y+h*.94,z);
-    push(new THREE.SphereGeometry(.128,7,4,0,Math.PI*2,0,Math.PI*.60),crowdHair[n%4],x,y+h*.94+.012,z);
-    line(cloth,vector(x-.085,y+h*.40,z),vector(x-.13,y+.05,z+.11),.052);
-    line(cloth,vector(x+.085,y+h*.40,z),vector(x+.13,y+.05,z-.08),.052);
-    line(cloth,vector(x-.17,y+h*.77,z),vector(x-.26,y+h*.46,z+.04),.052);
-    line(cloth,vector(x+.17,y+h*.77,z),vector(x+.25,y+h*.46,z-.05),.052);
-    if(n%7===0){const umbrella=new THREE.SphereGeometry(.64,10,4,0,Math.PI*2,0,Math.PI*.42);umbrella.scale(1,.31,1);push(umbrella,n%2?gunmetal:glazing,x,y+h+.18,z);line(silver,vector(x+.16,y+h*.6,z),vector(x,y+h+.17,z),.014);}
-  }
+  const plazaStandingCount=standingPositions.length-garden.standingSpots.length;
+  // Thin the seeded Plaza crowd evenly by 30%; keep park identities and all
+  // original random draws so unrelated city details never change with density.
+  const keepStandingResident=(id:number)=>id>=plazaStandingCount||![2,5,8].includes(id%10);
+  const seatedIds=[4,7,16,24,30,36,44,50];
+  const standingResidents=standingPositions.slice(0,plazaStandingCount).filter((_,id)=>keepStandingResident(id)&&!seatedIds.includes(id));
+  const idleDescriptors=standingPositions.map<CityStandingResident>(([x,z],id)=>{
+    // Preserve all four original RNG draws, including those of relocated people.
+    random();random();const height=1.50+random()*.28,heading=random()*6.28;
+    const parkSpot=garden.standingSpots[id-plazaStandingCount];
+    const chipSeat=chipSeats[seatedIds.indexOf(id)];
+    return {id,area:parkSpot?'park':'plaza',height,heading:chipSeat?.heading??parkSpot?.heading??heading,
+      position:chipSeat?chipSeat.position.clone():parkSpot?parkSpot.position.clone():vector(x,groundY-.018,z),
+      seat:chipSeat?{chipId:chipSeat.chipId,surfaceY:chipSeat.surfaceY}:undefined};
+  }).filter(r=>keepStandingResident(r.id));
+  const idleResidents=createOsCityStandingResidents(idleDescriptors,neonAtmosphere);district.add(idleResidents.group);
   for(let i=0;i<7;i++){
     const x=plazaX(18+i*6),z=plazaZ(i%2?15:-22);box(gunmetal,x,groundY+.37,z,1.8,.12,.6);
     for(const side of [-1,1])box(edge,x+side*.65,groundY+.17,z,.09,.32,.5);
   }
 
-  // All static detail, including windows, circuits, pedestrians and equipment,
+  // All static detail, including windows, circuits and equipment,
   // is merged by material; the moving objects below have small, separate meshes.
   for(const [mat,geometries] of batches){
     const geometry=mergeGeometries(geometries,false);geometries.forEach(g=>g.dispose());
@@ -793,21 +814,33 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const exteriorWeather=createOsCityBalconyWeather();district.add(exteriorWeather.group);
   district.traverse(object=>{const mat=(object as THREE.Mesh).material;if(mat)(Array.isArray(mat)?mat:[mat]).forEach(item=>{if(item instanceof THREE.MeshStandardMaterial)neonAtmosphere.register(item,'surface',object.name);});});
-  const plazaLife=createOsCityPlazaLife(movingCircuitTraces,movingCircuitColors);district.add(plazaLife);
+  const plazaLife=createOsCityPlazaLife(movingCircuitTraces,movingCircuitColors,garden.visitorRoutes,{
+    center:club.group.position.clone(),plazaIdleCount:idleDescriptors.filter(r=>r.area==='plaza').length,
+    obstacles:[...pedestrianObstacles.filter(o=>o!==clubReservation),
+      {x:clubX,z:clubZ,halfWidth:CITY_CLUB_SIZE.width/2,halfDepth:CITY_CLUB_SIZE.depth/2},
+      {x:clubX+(CITY_CLUB_STAIR_FOOTPRINT.minX+CITY_CLUB_STAIR_FOOTPRINT.maxX)/2,z:clubZ+(CITY_CLUB_STAIR_FOOTPRINT.minZ+CITY_CLUB_STAIR_FOOTPRINT.maxZ)/2,halfWidth:(CITY_CLUB_STAIR_FOOTPRINT.maxX-CITY_CLUB_STAIR_FOOTPRINT.minX)/2,halfDepth:(CITY_CLUB_STAIR_FOOTPRINT.maxZ-CITY_CLUB_STAIR_FOOTPRINT.minZ)/2},
+    ],
+  });district.add(plazaLife);
   district.userData.setStreamSpeed=(value:number)=>{plazaLife.userData.setStreamSpeed(value);dataMall.setStreamSpeed(value);};
   district.userData.getStreamSpeed=plazaLife.userData.getStreamSpeed;
+  district.userData.setParkStreamSpeed=garden.setStreamSpeed;
+  district.userData.getParkStreamSpeed=garden.getStreamSpeed;
   const baseSkyColors=new Float32Array(skyColors.length);
   let lastLightning=0,disposed=false;
   let weather:OsCityWeather='rain',timeOfDay:CityTimeOfDay='day';
-  district.userData.setWeather=(mode:OsCityWeather,time:CityTimeOfDay='day')=>{
-    weather=mode;timeOfDay=time;const preset=getCityWeatherPreset(mode,time);
-    exteriorWeather.setWeather(mode,time);plazaLife.userData.setWeather(mode,time);neonAtmosphere.setWeather(mode,time);
-    skylineDetails.setWeather(mode,time);
-    backdrop.setWeather(mode,time);
+  let season:CitySeason='summer';
+  district.userData.setWeather=(mode:OsCityWeather,time:CityTimeOfDay='day',selectedSeason:CitySeason='summer')=>{season=selectedSeason;
+    weather=mode;timeOfDay=time;const preset=getCityWeatherPreset(mode,time,season);
+    exteriorWeather.setWeather(mode,time,season);plazaLife.userData.setWeather(mode,time,season);neonAtmosphere.setWeather(mode,time,season);
+    skylineDetails.setWeather(mode,time,season);
+    backdrop.setWeather(mode,time,season);
     snowGroup.visible=mode==='snow';
     market.setWeather(mode);
-    outerMarket.setWeather(mode,time);
-    holograms.setWeather(mode,time);
+    outerMarket.setWeather(mode,time,season);
+    garden.setWeather(mode,time,season);
+    idleResidents.setWeather(mode,time,season);
+    holograms.setWeather(mode,time,season);
+    club.setTimeOfDay(time);
     pavement.roughness=THREE.MathUtils.lerp(.88,.42,preset.wetness);pavement.metalness=.04;pavement.clearcoat=preset.wetness*.65;
     reflectionMaterial.opacity=0;reflectionMaterial.visible=false;wetShader.uniforms.wetness.value=preset.wetness;wetReflection.visible=preset.wetness>.05;
     const denseFog=mode==='fog'||mode==='academic-foggy-night';
@@ -819,12 +852,16 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     for(let i=0;i<skyColor.count;i++)skyColor.setXYZ(i,sharedSky.r,sharedSky.g,sharedSky.b);skyColor.needsUpdate=true;
     baseSkyColors.set(skyColors);lastLightning=0;
     steamMaterial.opacity=denseFog?.08:.12+preset.wetness*.06;
-    district.userData.weather={mode,timeOfDay,wetness:preset.wetness,precipitation:preset.precipitation,snowAccumulationVisible:snowGroup.visible,reducedMotion:reducedMotion.matches};
+    district.userData.weather={mode,timeOfDay,season,wetness:preset.wetness,precipitation:preset.precipitation,snowAccumulationVisible:snowGroup.visible,reducedMotion:reducedMotion.matches};
   };
   district.userData.update=(delta:number,elapsed:number)=>{
     if(disposed)return;
     exteriorWeather.update(delta,elapsed);plazaLife.userData.update(delta,elapsed);dataMall.update(elapsed,reducedMotion.matches);
     holograms.update(delta,reducedMotion.matches);
+    garden.update(delta,reducedMotion.matches);
+    idleResidents.update(delta,reducedMotion.matches);
+    club.controls.setEntranceOpen(plazaLife.userData.clubTraffic?.wantsDoor()??false);
+    club.update(delta,reducedMotion.matches);
     const lightning=exteriorWeather.getLightning();
     if(lightning!==lastLightning){
       for(let i=0;i<skyColors.length;i++)skyColors[i]=baseSkyColors[i]+lightning*(i%3===0?.65:i%3===1?.82:1);
@@ -838,15 +875,19 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     for(let n=0;n<steam.length;n++){steam[n].position.y=-2+Math.floor(n/4)*2.4+Math.sin(elapsed*.21+n)*.4;}
   };
   district.userData.getSnapshot=()=>({
+    club:club.controls.getSnapshot(),
     holograms:holograms.controls.getSnapshot(),
-    market:market.snapshot(),outerMarket:outerMarket.snapshot(),
-    placement:district.userData.placement,plaza:district.userData.plaza,neonClub:district.userData.neonClub,retailShells:district.userData.retailShells,transitGuideway:district.userData.transitGuideway,weather:exteriorWeather.snapshot(),life:{...plazaLife.userData.snapshot(),standingResidents,pedestrianObstacles},lighting:neonAtmosphere.snapshot(),distantNeon:distantNeon.snapshot(),tvWindows:tvWindows.snapshot(),dataMall:{...district.userData.dataMall,...dataMall.snapshot()},skylineDetails:skylineDetails.snapshot(),backdrop:backdrop.snapshot(),
+    market:market.snapshot(),outerMarket:outerMarket.snapshot(),garden:{...garden.snapshot(),visitors:{
+      count:plazaLife.userData.parkVisitorsSnapshot().count+garden.standingSpots.length,walkingCount:plazaLife.userData.parkVisitorsSnapshot().count,standingCount:garden.standingSpots.length,source:'Data Plaza',
+      residents:[...plazaLife.userData.parkVisitorsSnapshot().residents.map((r:{id:number;position:number[];speed:number})=>({...r,kind:'walking'})),...idleResidents.snapshot('park').residents.map(r=>({...r,kind:'standing'}))],
+    }},
+    placement:district.userData.placement,plaza:district.userData.plaza,somaClinic:clinic.snapshot(),neonClub:district.userData.neonClub,retailShells:district.userData.retailShells,transitGuideway:district.userData.transitGuideway,weather:exteriorWeather.snapshot(),life:{...plazaLife.userData.snapshot(),standingResidents,idleResidents:idleResidents.snapshot(),pedestrianObstacles},lighting:neonAtmosphere.snapshot(),distantNeon:distantNeon.snapshot(),tvWindows:tvWindows.snapshot(),dataMall:{...district.userData.dataMall,...dataMall.snapshot()},skylineDetails:skylineDetails.snapshot(),backdrop:backdrop.snapshot(),
     snowAccumulation:{visible:snowGroup.visible,capCount:snowCaps.length,thickness:.03,drawCalls:snowGroup.children.length,shelteredTerrace:false},
-    atmosphere:{mode:weather,timeOfDay,fogStrength:distanceFog.strength.value,fogTintMix:distanceFog.tintMix.value,sharedWeather:true,fogDensity:getCityWeatherPreset(weather,timeOfDay).fog,sky:getCityWeatherPreset(weather,timeOfDay).sky,skylineVisible:true,skylineGeometry:'three building depth bands plus image-backed distant district',skylineTowerCount:skylineTowers.length,skyRadius:520,skyCoverage:'closed sphere'},
+    atmosphere:{mode:weather,timeOfDay,season,fogStrength:distanceFog.strength.value,fogTintMix:distanceFog.tintMix.value,sharedWeather:true,fogDensity:getCityWeatherPreset(weather,timeOfDay,season).fog,sky:getCityWeatherPreset(weather,timeOfDay,season).sky,skylineVisible:true,skylineGeometry:'three building depth bands plus image-backed distant district',skylineTowerCount:skylineTowers.length,skyRadius:520,skyCoverage:'closed sphere'},
     droneCount:aircraft.length,dronePositions:aircraft.map(item=>item.group.position.toArray()),disposed,
   });
-  district.userData.exterior={groundY,boundaryMinX:8,boundaryExcludesSky:true,skyRadius:520,plazaCenter:[plazaX(centerX),groundY,centerZ],towerCount,businessSignCount:signCount,circuitCount,staticDrawCalls:batches.size,buildingDepthBands:3,far3dTowerCount:skylineTowers.length,referenceFeatures:['Expanded neon blue and pink circuit-board plaza with matching moving data lights','Central raised processor with neon blue and pink contacts','Ripperdoc clinic, Neon Loop Club, tripled Data Mall and southern Circuit Dive','Recessed server-hall storefronts','Image-backed skyline with editable neon and controlled windows','Elevated through railway fading into the north and south distance','Courier drones, umbrellas and pedestrians with hair','Shared weather and atmospheric scattering']};
-  district.userData.dispose=()=>{if(disposed)return;disposed=true;wetReflection.getRenderTarget().dispose();steamMaterial.dispose();steamTexture.dispose();exteriorWeather.dispose();plazaLife.userData.dispose();dataMall.dispose();market.dispose();outerMarket.dispose();holograms.dispose();backdrop.dispose();};
+  district.userData.exterior={groundY,boundaryMinX:8,boundaryExcludesSky:true,skyRadius:520,plazaCenter:[plazaX(centerX),groundY,centerZ],towerCount,businessSignCount:signCount,circuitCount,staticDrawCalls:batches.size,buildingDepthBands:3,far3dTowerCount:skylineTowers.length,referenceFeatures:['Expanded neon blue and pink circuit-board plaza with matching moving data lights','Central raised processor with neon blue and pink contacts','SOMA:WERK ripperdoc clinic, Neon Loop Club, tripled Data Mall and southern Circuit Dive','Recessed server-hall storefronts','Image-backed skyline with editable neon and controlled windows','Elevated through railway fading into the north and south distance','Courier drones, umbrellas and pedestrians with hair','Shared weather and atmospheric scattering']};
+  district.userData.dispose=()=>{if(disposed)return;disposed=true;clinic.dispose();club.dispose();wetReflection.getRenderTarget().dispose();steamMaterial.dispose();steamTexture.dispose();exteriorWeather.dispose();plazaLife.userData.dispose();dataMall.dispose();market.dispose();outerMarket.dispose();holograms.dispose();backdrop.dispose();garden.dispose();idleResidents.dispose();};
   district.userData.setWeather('rain');district.userData.update(0,0);
   return district;
 }

@@ -1,0 +1,61 @@
+[
+  {
+    "fallback": false,
+    "checks": [
+      "SHA-256 text 0",
+      "SHA-256 blob 0",
+      "SHA-256 text 3",
+      "SHA-256 blob 3",
+      "SHA-256 text 14",
+      "SHA-256 blob 14",
+      "SHA-256 text 1000000",
+      "SHA-256 blob 1000000",
+      "Concurrent writers receive unique revisions",
+      "Recovery history stays bounded at ten",
+      "Autosaves preserve manual checkpoint",
+      "Latest concurrent commit loads",
+      "Corrupt current falls back to verified recovery",
+      "Corrupt assets cannot overwrite a good revision",
+      "Storage failure preserves last good save",
+      "Queue recovers after failed write",
+      "Reset waits for pending saves then clears working state",
+      "Reset preserves protected manual save",
+      "Reset preserves imported files",
+      "Database can reopen after transient failure"
+    ],
+    "batchMs": 18.700000047683716,
+    "secureContext": true,
+    "nativeDigest": true,
+    "errors": []
+  },
+  {
+    "fallback": true,
+    "checks": [
+      "SHA-256 text 0",
+      "SHA-256 blob 0",
+      "SHA-256 text 3",
+      "SHA-256 blob 3",
+      "SHA-256 text 14",
+      "SHA-256 blob 14",
+      "SHA-256 text 1000000",
+      "SHA-256 blob 1000000",
+      "Concurrent writers receive unique revisions",
+      "Recovery history stays bounded at ten",
+      "Autosaves preserve manual checkpoint",
+      "Latest concurrent commit loads",
+      "Corrupt current falls back to verified recovery",
+      "Corrupt assets cannot overwrite a good revision",
+      "Storage failure preserves last good save",
+      "Queue recovers after failed write",
+      "Reset waits for pending saves then clears working state",
+      "Reset preserves protected manual save",
+      "Reset preserves imported files",
+      "Database can reopen after transient failure",
+      "Apartment audio upload works without secure-context UUID API"
+    ],
+    "batchMs": 16.399999856948853,
+    "secureContext": true,
+    "nativeDigest": false,
+    "errors": []
+  }
+]

@@ -1,0 +1,248 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "60% fewer visitors still occupy all ten floors and the entrance"
+    },
+    {
+      "passed": true,
+      "name": "Most shoppers walk independently while circuit speed is zero"
+    },
+    {
+      "passed": true,
+      "name": "Shoppers have distinct individual walking speeds",
+      "evidence": {
+        "min": 0.4516071567311883,
+        "max": 0.8910029048100114
+      }
+    },
+    {
+      "passed": true,
+      "name": "Circuit pause remains independent"
+    },
+    {
+      "passed": true,
+      "name": "Reduced motion freezes position and limb poses"
+    },
+    {
+      "passed": true,
+      "name": "Resume has no catch-up teleport"
+    },
+    {
+      "passed": true,
+      "name": "Bodies, hands and feet remain on floors, behind rails and clear of glazing",
+      "evidence": {
+        "samples": 25242,
+        "geometryFrames": 25,
+        "violations": []
+      }
+    },
+    {
+      "passed": true,
+      "name": "Visitors keep personal space through complete route laps",
+      "evidence": {
+        "overlaps": []
+      }
+    },
+    {
+      "passed": true,
+      "name": "New destinations and pauses never teleport walkers",
+      "evidence": {
+        "jumps": []
+      }
+    },
+    {
+      "passed": true,
+      "name": "Every shopper chooses fresh destinations and takes independent browsing pauses",
+      "evidence": {
+        "destinations": [
+          21,
+          19,
+          14,
+          17,
+          15,
+          23,
+          11,
+          15,
+          21,
+          18,
+          14,
+          12,
+          20,
+          16,
+          14,
+          12,
+          22,
+          20,
+          9,
+          14,
+          20,
+          19,
+          13,
+          17,
+          18,
+          23,
+          8,
+          16,
+          22,
+          19,
+          15,
+          11,
+          20,
+          17,
+          13,
+          20,
+          24,
+          21,
+          12,
+          11,
+          25,
+          24
+        ],
+        "pausedSamples": [
+          243,
+          152,
+          183,
+          199,
+          171,
+          217,
+          109,
+          158,
+          260,
+          228,
+          156,
+          109,
+          176,
+          201,
+          176,
+          147,
+          246,
+          233,
+          92,
+          137,
+          191,
+          217,
+          176,
+          178,
+          142,
+          233,
+          95,
+          157,
+          234,
+          221,
+          140,
+          111,
+          201,
+          189,
+          139,
+          174,
+          298,
+          251,
+          114,
+          92,
+          261,
+          258
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "name": "All remaining shoppers keep travelling over two minutes"
+    },
+    {
+      "passed": true,
+      "name": "Relocated MYCO · NEO is outside the plaza on the balcony-right side of the mall",
+      "evidence": {
+        "x": 96,
+        "z": 37,
+        "halfWidth": 2.6279614978760764,
+        "halfDepth": 3.087453298443727
+      }
+    },
+    {
+      "passed": true,
+      "name": "Relocated BIO · SPICE is outside the plaza on the balcony-right side of the mall",
+      "evidence": {
+        "x": 105,
+        "z": 33,
+        "halfWidth": 3.024392476484436,
+        "halfDepth": 3.400853325159132
+      }
+    },
+    {
+      "passed": false,
+      "name": "Moved stands clear buildings, other stalls and all pedestrian routes",
+      "evidence": {
+        "towerConflicts": [],
+        "stallConflicts": [],
+        "routeConflicts": [
+          {
+            "route": 5,
+            "p": [
+              13.652874829573346,
+              -14.018,
+              55.343135563253206
+            ]
+          },
+          {
+            "route": 5,
+            "p": [
+              13.668877721388727,
+              -14.018,
+              55.45977827513165
+            ]
+          },
+          {
+            "route": 5,
+            "p": [
+              13.685505208134224,
+              -14.018,
+              55.5643729737734
+            ]
+          },
+          {
+            "route": 5,
+            "p": [
+              13.701666125310595,
+              -14.018,
+              55.65062582521777
+            ]
+          },
+          {
+            "route": 5,
+            "p": [
+              13.721133074211934,
+              -14.018,
+              55.7343016944401
+            ]
+          }
+        ],
+        "routeSamples": 18000
+      }
+    }
+  ],
+  "moved": [
+    {
+      "name": "MYCO · NEO",
+      "type": "myco",
+      "x": 96,
+      "z": 37,
+      "width": 5,
+      "depth": 2.8,
+      "rotation": -2.041592653589793,
+      "reference": "image_20261014_152322.jpg"
+    },
+    {
+      "name": "BIO · SPICE",
+      "type": "spice",
+      "x": 105,
+      "z": 33,
+      "width": 5.6,
+      "depth": 3,
+      "rotation": -2.141592653589793,
+      "reference": "image_20261014_152322_1.jpg"
+    }
+  ],
+  "visitorCount": 42,
+  "visitorDrawCalls": 5
+}

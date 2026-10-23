@@ -26,6 +26,6 @@ export function createCityRadioControls(audio:CityRadioAudio,onOpen:()=>void,onC
   dialog.addEventListener('close',onClose);
   const unsubscribe=audio.subscribe(refresh);refresh();document.body.append(dialog);
   const open=()=>{if(dialog.open)return;onOpen();refresh();dialog.showModal();inputs.find(input=>input.checked)?.focus();};
-  const button=document.createElement('button');button.type='button';button.id='city-radio-open';button.className='city-radio-open';button.textContent='♫  Desk radio';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',dialog.id);button.addEventListener('click',open);
+  const button=document.createElement('button');button.type='button';button.id='city-radio-open';button.className='city-radio-open';button.textContent='♫  Lounge radio';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',dialog.id);button.addEventListener('click',open);
   return {button,open,isOpen:()=>dialog.open,dispose:()=>{unsubscribe();dialog.removeEventListener('close',onClose);dialog.remove();button.remove();}};
 }

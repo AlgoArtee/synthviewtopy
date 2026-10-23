@@ -21,7 +21,7 @@ export function createCityHologramControls(holograms:CityHologramControls,onFocu
   slider(details,'city-hologram-brightness','Projector brightness',0,150,()=>holograms.getSettings().brightness,v=>holograms.setSettings({brightness:v}));
   slider(details,'city-hologram-size','Projection size',60,140,()=>holograms.getSettings().size,v=>holograms.setSettings({size:v}));
   const animateLabel=document.createElement('label');animateLabel.className='city-hologram-motion';
-  const animate=document.createElement('input');animate.type='checkbox';animate.id='city-hologram-animate';animateLabel.append(animate,document.createTextNode(' Animate light & particles'));details.append(animateLabel);
+  const animate=document.createElement('input');animate.type='checkbox';animate.id='city-hologram-animate';animateLabel.append(animate,document.createTextNode(' Animate hover, light & particles'));details.append(animateLabel);
   animate.addEventListener('change',()=>{holograms.setSettings({animated:animate.checked});refresh();});refreshers.push(()=>{animate.checked=holograms.getSettings().animated;});
   const actions=document.createElement('div');actions.className='city-hologram-actions';
   for(const [id,label,action] of [['off','All off',holograms.allOff],['reset','Reset mix',holograms.reset]] as const){const button=document.createElement('button');button.type='button';button.id=`city-hologram-${id}`;button.textContent=label;button.addEventListener('click',()=>{action();refresh();});actions.append(button);}details.append(actions);

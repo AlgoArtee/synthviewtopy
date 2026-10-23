@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getCityPrecipitationProfile, getCityWeatherAtmosphere, getCityWeatherLightning, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityPrecipitationProfile, getCityWeatherAtmosphere, getCityWeatherLightning, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 
 export interface CityPrecipitationVolume {
   name:string; capacity:number;
@@ -50,8 +50,9 @@ export function createCityPrecipitation(name:string,seed:number,volumes:CityPrec
     }
     rainAttribute.needsUpdate=true;
   }
-  function setWeather(value:OsCityWeather,time:CityTimeOfDay='day'){
-    mode=value;timeOfDay=time;profile=getCityPrecipitationProfile(mode,timeOfDay);
+  let season:CitySeason='summer';
+  function setWeather(value:OsCityWeather,time:CityTimeOfDay='day',selectedSeason:CitySeason='summer'){season=selectedSeason;
+    mode=value;timeOfDay=time;profile=getCityPrecipitationProfile(mode,timeOfDay,season);
     for(const field of fields){
       field.count=Math.round(field.volume.capacity*profile.amount);
       field.rain.visible=profile.precipitation==='rain';field.snow.visible=profile.precipitation==='snow';
@@ -84,7 +85,7 @@ export function createCityPrecipitation(name:string,seed:number,volumes:CityPrec
     const first=fields[0],far=fields[1]??first;
     let observedMinX=Infinity;
     for(let index=first.start;index<first.start+first.count;index++)observedMinX=Math.min(observedMinX,positions[index*3]);
-    return {mode,timeOfDay,sharedWeather:true,precipitation:profile.precipitation,nearCount:first.count,farCount:fields.slice(1).reduce((sum,field)=>sum+field.count,0),particleCount:fields.reduce((sum,field)=>sum+field.count,0),nearBoundaryX:first.volume.minX,observedMinX:Number.isFinite(observedMinX)?observedMinX:null,nearSample:[sample(first.start),sample(first.start+1),sample(first.start+2)],farSample:[sample(far.start),sample(far.start+1)],fallSpeed:profile.fallSpeed,wind:[profile.windX,profile.windZ],dropLength:profile.dropLength,amount:profile.amount,rainOpacity:profile.rainOpacity,rainColor:profile.rainColor,snowSize:profile.snowSize,snowColor:profile.snowColor,lightning:getCityWeatherLightning(mode,elapsed,reducedMotion.matches),reducedMotion:reducedMotion.matches,motionUpdates,elapsed,disposed,atmosphere:getCityWeatherAtmosphere(mode,timeOfDay),volumes:fields.map(field=>({...field.volume,count:field.count,sample:sample(field.start)}))};
+    return {mode,timeOfDay,season,sharedWeather:true,precipitation:profile.precipitation,nearCount:first.count,farCount:fields.slice(1).reduce((sum,field)=>sum+field.count,0),particleCount:fields.reduce((sum,field)=>sum+field.count,0),nearBoundaryX:first.volume.minX,observedMinX:Number.isFinite(observedMinX)?observedMinX:null,nearSample:[sample(first.start),sample(first.start+1),sample(first.start+2)],farSample:[sample(far.start),sample(far.start+1)],fallSpeed:profile.fallSpeed,wind:[profile.windX,profile.windZ],dropLength:profile.dropLength,amount:profile.amount,rainOpacity:profile.rainOpacity,rainColor:profile.rainColor,snowSize:profile.snowSize,snowColor:profile.snowColor,lightning:getCityWeatherLightning(mode,elapsed,reducedMotion.matches),reducedMotion:reducedMotion.matches,motionUpdates,elapsed,disposed,atmosphere:getCityWeatherAtmosphere(mode,timeOfDay,season),volumes:fields.map(field=>({...field.volume,count:field.count,sample:sample(field.start)}))};
   }
   function dispose(){
     if(disposed)return;disposed=true;

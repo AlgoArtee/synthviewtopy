@@ -1,0 +1,400 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Dancers are opt-in and absent on a fresh visit"
+    },
+    {
+      "pass": true,
+      "name": "Morning/day leave stair neon, lamps and upward projection off"
+    },
+    {
+      "pass": true,
+      "name": "Evening lights every stair line, terrace rim and all three real wall lamps"
+    },
+    {
+      "pass": true,
+      "name": "Club menu keyboard toggle adds six dancers with five instanced batches"
+    },
+    {
+      "pass": true,
+      "name": "Native dancing moves the bodies while every shoe stays planted"
+    },
+    {
+      "pass": true,
+      "name": "Half a minute of dancing preserves actual deck contact and fixed limb lengths",
+      "evidence": {
+        "minRailClearance": 0.12339736240690513,
+        "minGateClearance": 0.08293979875743407,
+        "minPairGap": 0.10260316081041143,
+        "maxFootGap": 0.012000160217285227,
+        "maxBoneError": 1.8675290314185133e-8,
+        "feetFixed": true,
+        "reducedFrozen": true,
+        "hiddenFrozen": true,
+        "geometryDisposals": 5,
+        "materialDisposals": 4,
+        "residents": [
+          {
+            "id": 0,
+            "level": 0,
+            "position": [
+              7.15,
+              4.212,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "position": [
+              8.35,
+              4.212,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "position": [
+              7.15,
+              8.412,
+              9.75
+            ],
+            "height": 1.75,
+            "heading": 0.22
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "position": [
+              8.35,
+              8.412,
+              9.94
+            ],
+            "height": 1.785,
+            "heading": -0.18
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "position": [
+              7.15,
+              12.612,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "position": [
+              8.35,
+              12.612,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          }
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "All dancer poses clear railings, stair gates and each other",
+      "evidence": {
+        "minRailClearance": 0.12339736240690513,
+        "minGateClearance": 0.08293979875743407,
+        "minPairGap": 0.10260316081041143,
+        "maxFootGap": 0.012000160217285227,
+        "maxBoneError": 1.8675290314185133e-8,
+        "feetFixed": true,
+        "reducedFrozen": true,
+        "hiddenFrozen": true,
+        "geometryDisposals": 5,
+        "materialDisposals": 4,
+        "residents": [
+          {
+            "id": 0,
+            "level": 0,
+            "position": [
+              7.15,
+              4.212,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "position": [
+              8.35,
+              4.212,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "position": [
+              7.15,
+              8.412,
+              9.75
+            ],
+            "height": 1.75,
+            "heading": 0.22
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "position": [
+              8.35,
+              8.412,
+              9.94
+            ],
+            "height": 1.785,
+            "heading": -0.18
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "position": [
+              7.15,
+              12.612,
+              9.75
+            ],
+            "height": 1.69,
+            "heading": 0.22
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "position": [
+              8.35,
+              12.612,
+              9.94
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.18
+          }
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Dancers freeze when hidden/reduced-motion and release resources once"
+    },
+    {
+      "pass": true,
+      "name": "Projection slider drives three upward roof lights alongside three plaza lights",
+      "evidence": [
+        {
+          "position": [
+            -4.45,
+            16.05,
+            6.7
+          ],
+          "target": [
+            -4.801845426952197,
+            48.18688422531856,
+            20.378538244591493
+          ],
+          "intensity": 216
+        },
+        {
+          "position": [
+            -1.45,
+            16.05,
+            6.7
+          ],
+          "target": [
+            3.3052169233871584,
+            44.49126952921986,
+            15.590078536916984
+          ],
+          "intensity": 216
+        },
+        {
+          "position": [
+            1.55,
+            16.05,
+            6.7
+          ],
+          "target": [
+            7.040354764170763,
+            41.63113743713115,
+            13.201168586131502
+          ],
+          "intensity": 216
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Visible beam meshes actually extend upward from the roof",
+      "evidence": [
+        {
+          "start": [
+            62.05,
+            -21.95,
+            -40.1
+          ],
+          "end": [
+            61.757557747779266,
+            10.12895794288065,
+            -26.548279657991824
+          ],
+          "gain": 0.061200000000000004
+        },
+        {
+          "start": [
+            65.05,
+            -21.95,
+            -40.1
+          ],
+          "end": [
+            69.69082004605728,
+            6.413567671345799,
+            -31.32826722125624
+          ],
+          "gain": 0.061200000000000004
+        },
+        {
+          "start": [
+            68.05,
+            -21.95,
+            -40.1
+          ],
+          "end": [
+            73.35733379622842,
+            3.6050987336099,
+            -33.5998984833466
+          ],
+          "gain": 0.061200000000000004
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes dancers, color cycling and both beam directions"
+    },
+    {
+      "pass": true,
+      "name": "Zero projection switches off every beam while dancers and stair lighting remain independent"
+    },
+    {
+      "pass": true,
+      "name": "Dancer checkbox removes people independently of disco lights"
+    },
+    {
+      "pass": true,
+      "name": "Extended club panel fits mobile and scrolls vertically"
+    },
+    {
+      "pass": true,
+      "name": "Daytime hides dancers and extinguishes every added light while preserving the choice"
+    },
+    {
+      "pass": true,
+      "name": "Evening restores selected dancers without starting audio"
+    },
+    {
+      "pass": true,
+      "name": "Dancer and shared projection preferences survive reload without autoplay"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "geometry": {
+    "minRailClearance": 0.12339736240690513,
+    "minGateClearance": 0.08293979875743407,
+    "minPairGap": 0.10260316081041143,
+    "maxFootGap": 0.012000160217285227,
+    "maxBoneError": 1.8675290314185133e-8,
+    "feetFixed": true,
+    "reducedFrozen": true,
+    "hiddenFrozen": true,
+    "geometryDisposals": 5,
+    "materialDisposals": 4,
+    "residents": [
+      {
+        "id": 0,
+        "level": 0,
+        "position": [
+          7.15,
+          4.212,
+          9.75
+        ],
+        "height": 1.69,
+        "heading": 0.22
+      },
+      {
+        "id": 1,
+        "level": 0,
+        "position": [
+          8.35,
+          4.212,
+          9.94
+        ],
+        "height": 1.7249999999999999,
+        "heading": -0.18
+      },
+      {
+        "id": 2,
+        "level": 1,
+        "position": [
+          7.15,
+          8.412,
+          9.75
+        ],
+        "height": 1.75,
+        "heading": 0.22
+      },
+      {
+        "id": 3,
+        "level": 1,
+        "position": [
+          8.35,
+          8.412,
+          9.94
+        ],
+        "height": 1.785,
+        "heading": -0.18
+      },
+      {
+        "id": 4,
+        "level": 2,
+        "position": [
+          7.15,
+          12.612,
+          9.75
+        ],
+        "height": 1.69,
+        "heading": 0.22
+      },
+      {
+        "id": 5,
+        "level": 2,
+        "position": [
+          8.35,
+          12.612,
+          9.94
+        ],
+        "height": 1.7249999999999999,
+        "heading": -0.18
+      }
+    ]
+  }
+}

@@ -31,6 +31,9 @@ async function waitForReady() {
   await page.waitForFunction(() => Boolean(window.labIsland?.getTextSnapshot));
   await page.waitForFunction(() => document.querySelector('#loading-screen')?.classList.contains('done'));
   await page.waitForTimeout(300);
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') {
+    await page.locator('#island-menu-toggle').click();
+  }
 }
 
 try {
@@ -261,6 +264,7 @@ try {
     fullPage: true,
   });
 
+  page.once('dialog', (dialog) => void dialog.accept());
   await page.locator('#refresh-project').click();
   await page.waitForFunction(({ id, x, z }) => {
     const state = window.labIsland.getObjectState(id);
@@ -306,9 +310,9 @@ try {
     throw new Error(`Unreferenced imported asset blobs were not retained: ${JSON.stringify(restored)}`);
   }
   if (!restored.button.present
-    || !restored.button.label?.includes('Current Build')
-    || !restored.button.title?.includes('retain the manual Save')) {
-    throw new Error(`Current Build menu action is missing or mislabeled: ${JSON.stringify(restored.button)}`);
+    || !restored.button.label?.includes('Reset to app defaults')
+    || !restored.button.title?.includes('checkpoint and imported files are kept')) {
+    throw new Error(`Reset to app defaults is missing or mislabeled: ${JSON.stringify(restored.button)}`);
   }
   if (restored.coreAudit.syntheticMeshes !== 0
     || restored.coreAudit.syntheticLegacyRoads !== 0

@@ -1,0 +1,368 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "New sessions start at one fifth speed"
+    },
+    {
+      "pass": true,
+      "name": "Park slider exposes the requested speed range"
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 0.2 preserves the rendered park phase",
+      "evidence": {
+        "before": 0.5566600000000003,
+        "after": 0.5566600000000003
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual rendered streams advance at 0.2×",
+      "evidence": 0.1999999999999998
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 0 preserves the rendered park phase",
+      "evidence": {
+        "before": 0.9132800000000031,
+        "after": 0.9132800000000031
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual rendered streams advance at 0×",
+      "evidence": 0
+    },
+    {
+      "pass": true,
+      "name": "Pausing park flow keeps white twinkles, Plaza flow and petals moving"
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 3 preserves the rendered park phase",
+      "evidence": {
+        "before": 0.9132800000000031,
+        "after": 0.9132800000000031
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual rendered streams advance at 3×",
+      "evidence": 3
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 0.4 preserves the rendered park phase",
+      "evidence": {
+        "before": 6.462079999999975,
+        "after": 6.462079999999975
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual rendered streams advance at 0.4×",
+      "evidence": 0.3999999999999974
+    },
+    {
+      "pass": true,
+      "name": "Native Home pauses with an accessible paused value"
+    },
+    {
+      "pass": true,
+      "name": "Native End chooses maximum speed"
+    },
+    {
+      "pass": true,
+      "name": "Arrow keys adjust speed without moving the player"
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-stream-speed to 1.7 preserves the rendered park phase",
+      "evidence": {
+        "before": 7.880219999999967,
+        "after": 7.880219999999967
+      }
+    },
+    {
+      "pass": true,
+      "name": "Plaza slider leaves park speed unchanged"
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 0.4 preserves the rendered park phase",
+      "evidence": {
+        "before": 7.953559999999965,
+        "after": 7.953559999999965
+      }
+    },
+    {
+      "pass": true,
+      "name": "Park slider leaves Plaza speed unchanged"
+    },
+    {
+      "pass": true,
+      "name": "Both speeds restore independently after reload"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion holds rendered park streams and crown twinkles"
+    },
+    {
+      "pass": true,
+      "name": "Resuming continues at the chosen speed without catching up"
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 0.2 preserves the rendered park phase",
+      "evidence": {
+        "before": 0.5131600000000026,
+        "after": 0.5131600000000026
+      }
+    },
+    {
+      "pass": true,
+      "name": "Live speed control works when storage is unavailable"
+    },
+    {
+      "pass": true,
+      "name": "Changing #city-park-stream-speed to 0.2 preserves the rendered park phase",
+      "evidence": {
+        "before": 0.569840000000003,
+        "after": 0.569840000000003
+      }
+    },
+    {
+      "pass": true,
+      "name": "Mobile speed slider is reachable without horizontal overflow"
+    },
+    {
+      "pass": true,
+      "name": "Mobile slider remains interactive"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "rates": [
+    {
+      "speed": 0.2,
+      "ratio": 0.1999999999999998,
+      "motion": {
+        "before": {
+          "stream": 0.6399600000000009,
+          "grove": 3.1998000000000033,
+          "crowns": 3.1998000000000033,
+          "plaza": 4.349900000000002,
+          "petals": [
+            0.09014609456062317,
+            0.04210975766181946,
+            0.1112535148859024,
+            0,
+            -0.041763875633478165,
+            0.05049719661474228,
+            0.014726955443620682,
+            0,
+            -0.055808961391448975,
+            -0.06670884042978287,
+            0.0704701617360115,
+            0,
+            -2.7676095962524414,
+            16.25421905517578,
+            -15.073467254638672,
+            1
+          ]
+        },
+        "after": {
+          "stream": 0.7999600000000019,
+          "grove": 3.9998000000000093,
+          "crowns": 3.9998000000000093,
+          "plaza": 5.149900000000008,
+          "petals": [
+            0.06991095095872879,
+            0.02399316057562828,
+            0.12966758012771606,
+            0,
+            -0.04899054765701294,
+            0.041993167251348495,
+            0.01864326372742653,
+            0,
+            -0.055808961391448975,
+            -0.08548995107412338,
+            0.045908402651548386,
+            0,
+            -2.641188621520996,
+            15.821157455444336,
+            -15.08694076538086,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "speed": 0,
+      "ratio": 0,
+      "motion": {
+        "before": {
+          "stream": 0.9132800000000031,
+          "grove": 4.9832000000000125,
+          "crowns": 4.9832000000000125,
+          "plaza": 6.149900000000013,
+          "petals": [
+            0.04131242632865906,
+            -0.009599517099559307,
+            0.14310145378112793,
+            0,
+            -0.05517418310046196,
+            0.033704984933137894,
+            0.018189409747719765,
+            0,
+            -0.055808961391448975,
+            -0.09655719250440598,
+            0.009634431451559067,
+            0,
+            -2.501190423965454,
+            15.288816452026367,
+            -15.120333671569824,
+            1
+          ]
+        },
+        "after": {
+          "stream": 0.9132800000000031,
+          "grove": 5.76650000000002,
+          "crowns": 5.76650000000002,
+          "plaza": 6.933200000000021,
+          "petals": [
+            0.01666603609919548,
+            -0.04078109934926033,
+            0.14260448515415192,
+            0,
+            -0.057736948132514954,
+            0.030613617971539497,
+            0.01550233829766512,
+            0,
+            -0.055808961391448975,
+            -0.0948258638381958,
+            -0.02059534750878811,
+            0,
+            -2.4066762924194336,
+            14.864794731140137,
+            -15.159489631652832,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "speed": 3,
+      "ratio": 3,
+      "motion": {
+        "before": {
+          "stream": 2.5125800000000114,
+          "grove": 6.866300000000021,
+          "crowns": 6.866300000000021,
+          "plaza": 8.066500000000023,
+          "petals": [
+            -0.018794434145092964,
+            -0.08123329281806946,
+            0.12379343807697296,
+            0,
+            -0.05760443955659866,
+            0.032232142984867096,
+            0.012405183166265488,
+            0,
+            -0.055808961391448975,
+            -0.07702621072530746,
+            -0.059017591178417206,
+            0,
+            -2.3062081336975098,
+            14.269442558288574,
+            -15.231462478637695,
+            1
+          ]
+        },
+        "after": {
+          "stream": 4.761979999999989,
+          "grove": 7.616100000000014,
+          "crowns": 7.616100000000014,
+          "plaza": 8.866500000000025,
+          "petals": [
+            -0.0423203781247139,
+            -0.10094653069972992,
+            0.10146761685609818,
+            0,
+            -0.05501927062869072,
+            0.036228206008672714,
+            0.013094575144350529,
+            0,
+            -0.055808961391448975,
+            -0.056151390075683594,
+            -0.07913997024297714,
+            0,
+            -2.2625010013580322,
+            13.863555908203125,
+            -15.29047966003418,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "speed": 0.4,
+      "ratio": 0.3999999999999974,
+      "motion": {
+        "before": {
+          "stream": 6.635399999999974,
+          "grove": 8.616100000000008,
+          "crowns": 8.616100000000008,
+          "plaza": 9.883200000000022,
+          "petals": [
+            -0.07125359773635864,
+            -0.11283045262098312,
+            0.06685139238834381,
+            0,
+            -0.04859725385904312,
+            0.042140789330005646,
+            0.01932697370648384,
+            0,
+            -0.055808961391448975,
+            -0.0209002997726202,
+            -0.09475912153720856,
+            0,
+            -2.238306760787964,
+            13.32222843170166,
+            -15.37939739227295,
+            1
+          ]
+        },
+        "after": {
+          "stream": 6.9619999999999695,
+          "grove": 9.432600000000003,
+          "crowns": 9.432600000000003,
+          "plaza": 10.716400000000016,
+          "petals": [
+            -0.09166576713323593,
+            -0.11046326160430908,
+            0.040891919285058975,
+            0,
+            -0.04108858108520508,
+            0.044717416167259216,
+            0.028690632432699203,
+            0,
+            -0.055808961391448975,
+            0.010605577379465103,
+            -0.09645535051822662,
+            0,
+            -2.2483108043670654,
+            12.880234718322754,
+            -15.45861530303955,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

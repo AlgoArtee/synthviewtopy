@@ -22,6 +22,7 @@ export interface GlobalEnvironmentBatchingHandle {
   stats: GlobalEnvironmentBatchingStats;
   owns(object: THREE.Object3D): boolean;
   mountSources(): () => void;
+  refreshColors(materials: ReadonlySet<THREE.Material>): void;
   dispose(): void;
 }
 
@@ -242,6 +243,7 @@ export function batchGlobalEnvironmentGeometry(scopes: readonly THREE.Group[]): 
   authorityRoot.userData.exportExcluded = true;
   const sourceRecords: GlobalSourceRecord[] = [];
   const batches: THREE.Mesh[] = [];
+  const colorBindings: Array<{ source: THREE.Mesh; material: Candidate['material']; batch: THREE.Mesh; offset: number; count: number }> = [];
   let triangleCount = 0;
   let estimatedGeometryBytes = 0;
 
@@ -343,6 +345,12 @@ export function batchGlobalEnvironmentGeometry(scopes: readonly THREE.Group[]): 
       batch.userData.exportSemanticMetadata = true;
       owner.add(batch);
       batches.push(batch);
+      let colorOffset = 0;
+      segment.forEach(({ source, material }) => {
+        const count = source.geometry.index?.count ?? source.geometry.getAttribute('position').count;
+        colorBindings.push({ source, material, batch, offset: colorOffset, count });
+        colorOffset += count;
+      });
       triangleCount += triangleOffset;
       estimatedGeometryBytes += geometryBytes(merged);
       segment.forEach(({ source }) => {
@@ -447,6 +455,18 @@ export function batchGlobalEnvironmentGeometry(scopes: readonly THREE.Group[]): 
       return false;
     },
     mountSources,
+    refreshColors: (materials) => {
+      for (const { source, material, batch, offset, count } of colorBindings) {
+        if (!materials.has(material)) continue;
+        const colors = batch.geometry.getAttribute('color');
+        const authored = source.geometry.getAttribute('color');
+        for (let i = 0; i < count; i++) {
+          const vertex = source.geometry.index?.getX(i) ?? i;
+          colors.setXYZ(offset + i, material.color.r * (authored?.getX(vertex) ?? 1), material.color.g * (authored?.getY(vertex) ?? 1), material.color.b * (authored?.getZ(vertex) ?? 1));
+        }
+        colors.needsUpdate = true;
+      }
+    },
     dispose: () => {
       const restore = mountSources();
       restore();

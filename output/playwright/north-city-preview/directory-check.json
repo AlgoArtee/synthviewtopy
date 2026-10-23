@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "src": "/apartments/os-city-apartment-preview.jpg?v=20261015-standard",
+      "width": 1440,
+      "height": 900,
+      "alt": "0.8.0 in its standard decor: the current white apartment with a floating acrylic chair, square bed, full-wall city window and luminous ceiling rings"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "src": "/apartments/os-city-apartment-preview.jpg?v=20261015-standard",
+      "width": 1440,
+      "height": 900,
+      "alt": "0.8.0 in its standard decor: the current white apartment with a floating acrylic chair, square bed, full-wall city window and luminous ceiling rings"
+    }
+  ],
+  "errors": []
+}

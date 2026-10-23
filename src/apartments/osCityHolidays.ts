@@ -81,9 +81,10 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
     const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false});
     const panel=mesh(parent,'holographic '+text,new THREE.PlaneGeometry(width,height),material,position);panel.rotation.y=turn;return panel;
   }
-  sign(group,'HALLOWEEN','NORTH CITY  /  AFTER DARK  /  31.10',2.25,.70,[-4.785,2.0,3.73],Math.PI/2);
+  // Keep the entire projection beside the lounge shelf (shelf ends at Z=3.16).
+  const halloweenSign=sign(group,'HALLOWEEN','NORTH CITY  /  AFTER DARK  /  31.10',2.05,.70,[-4.755,1.88,4.55],Math.PI/2);
   sign(group,'TRICK OR TREAT','SYNTH CANDY  /  SWEET SIGNALS',1.38,.43,[4.275,2.28,2.95],-Math.PI/2);
-  const moon=new THREE.Group();moon.name='Halloween · violet harvest moon';moon.position.set(-4.77,2.78,3.73);moon.rotation.y=Math.PI/2;group.add(moon);
+  const moon=new THREE.Group();moon.name='Halloween · violet harvest moon';moon.position.set(-4.77,2.85,4.55);moon.rotation.y=Math.PI/2;group.add(moon);
   mesh(moon,'translucent moon disc',new THREE.CircleGeometry(.37,64),hologram);ring(moon,.38,orange);ring(moon,.42,violet);
   for(let i=0;i<7;i++)line(moon,'moon scanline',[[-.28,.24-i*.08,.006],[.28,.24-i*.08,.006]],violet,.0015);
 
@@ -103,7 +104,7 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
     for(const x of [-.05,.05]){mesh(b,'bat eye',new THREE.SphereGeometry(.016,8,6),orange,[x,.09,.09]);polygon(b,'bat pointed ear',[[x-.04,.13],[x,.24],[x+.04,.13]],violet);}
     bats.push({root:b,wings,base:b.position.clone(),phase});
   }
-  bat([-4.55,2.81,1.45],.62,Math.PI/2,0);bat([-4.49,2.47,2.45],.38,Math.PI/2,1.4);bat([-4.54,3.06,5.12],.42,Math.PI/2,3);
+  bat([-4.55,2.98,1.20],.42,Math.PI/2,0);bat([-4.49,2.98,2.45],.32,Math.PI/2,1.4);bat([-4.54,3.06,5.32],.35,Math.PI/2,3);
   bat([2.8,3.04,5.93],.56,Math.PI,2.2);bat([3.6,2.85,5.92],.31,Math.PI,4);
   bat([CITY_BED.minX+.35,3.04,-2.15],.54,Math.PI/2,1);bat([CITY_BED.minX+.36,2.79,-7.6],.38,Math.PI/2,4.8);
 
@@ -130,7 +131,8 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
     const spider=mesh(w,'tiny optical spider',new THREE.SphereGeometry(.045,12,8),alloy,[r*.32,-r*.48,.025]);spider.scale.y=1.3;
     for(const side of [-1,1])for(let i=0;i<4;i++){const by=-r*.48+.02*(i-1.5);line(w,'spider articulated legs',[[r*.32,by,.03],[r*.32+side*.07,by+.025*(i-1.5),.035],[r*.32+side*.10,by+.05*(i-1.5),.015]],violet,.003);}
   }
-  web(-4.78,3.38,5.95,Math.PI/2,1.08);web(1.45,3.38,6.12,Math.PI,.90);web(CITY_BED.minX+.04,3.38,-1.08,Math.PI/2,.88);
+  // Keep the south-wall decoration beside the live workstation readouts.
+  web(-4.78,3.38,5.95,Math.PI/2,1.08);web(2.8,3.38,6.12,Math.PI,.90);web(CITY_BED.minX+.04,3.38,-1.08,Math.PI/2,.88);
 
   // A low-profile garland attaches to the alcove wall, never across the city window.
   const garland=[];for(let i=0;i<=32;i++){const t=i/32;garland.push([CITY_BED.minX+.07,3.43-Math.sin(t*Math.PI)*.07,-1.25-t*7.7]);}
@@ -159,7 +161,7 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
   };
   const controls:CityHolidayControls={
     setHoliday(value){if(value!=='none'&&value!=='halloween')return;holiday=value;try{localStorage.setItem(key,value);saved=true;}catch{saved=false;}sync();notify();},
-    getSnapshot:()=>({holiday,active:group.visible,saved,reducedMotion:motion.matches,elapsed:Math.round(elapsed*1000)/1000,decorations:{pumpkins:pumpkinCount,bats:bats.length,ghosts:ghosts.length,webs:3}}),
+    getSnapshot:()=>({holiday,active:group.visible,saved,reducedMotion:motion.matches,elapsed:Math.round(elapsed*1000)/1000,projection:{position:halloweenSign.position.toArray(),width:2.05,height:.70,shelfClearance:.365},decorations:{pumpkins:pumpkinCount,bats:bats.length,ghosts:ghosts.length,webs:3}}),
     subscribe(fn){listeners.add(fn);return()=>{listeners.delete(fn);};}
   };
   motion.addEventListener('change',notify);sync();

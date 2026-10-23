@@ -1,0 +1,19 @@
+# Plaza dialog and hovering holograms
+
+The normal apartment menu now contains one **Plaza** button. It opens a shared dialog with **Holograms**, **Data streams** and **Mall signs** tabs, replacing the three inline panels. The existing fourteen projection levels, Solo/All off/Reset mix, brightness, size, animation preference, both stream speeds and all ten floors of editable mall signs keep their existing browser storage. Tabs support arrow keys, Home and End; Escape and the close button restore canvas focus, and the modal blocks room movement.
+
+Clicking or tapping an active central-chip projection from the balcony opens the same dialog, including the Halloween robot pumpkin. Picking uses the visible scene layers and respects opaque occlusion and drag gestures. A small cached artwork mask excludes the neutral paper margins from interaction; disabled artwork, hidden projections and the empty projection volume do not receive clicks. The menu button remains available when the projections are off.
+
+The everyday projections now have lower-opacity broad fills and stronger local luminous contours, retaining the source colors and fine filaments while showing the city behind them. A slow vertical hover of up to 0.32 m, slight lateral drift, small lower-edge waves and rising scan pulses add motion without camera-facing billboarding. The emitter remains rooted on the central chip. The existing animation toggle and live reduced-motion preference freeze the hover and shader phase. The seasonal pumpkin has a lighter translucent shell and eye/mouth recesses; its motion also follows the Plaza animation toggle. No new lights or shadow passes were added.
+
+Validation:
+
+- `npm run build`: TypeScript and Vite passed.
+- `node scripts/north-city-plaza-menu-check.mjs`: all 41 checks passed, with zero browser/WebGL errors. Covers menu consolidation, keyboard tabs, modal movement/focus, actual projection clicks for figure/weather/day-cycle designs and the seasonal pumpkin, blank-margin rejection, opaque occlusion, drag rejection, hover animation/pause/reduced motion, settings and persistence, both data-stream clocks, mall sign edits and per-floor reset, phone touch/layouts, and existing window/weather/TV remote/radio/bathtub/club interactions.
+- `CITY_OUTPUT=output/north-city-plaza-menu/preflight node scripts/north-city-hologram-check.mjs`: all 25 checks passed. All fourteen supplied artworks render, blends and Solo remain functional, the camera does not reshape the projection, animation preferences and saved settings work, invalid values are handled, All off/zero brightness remove the everyday volume, and no shader errors occur. Each single-artwork scene remains at three hologram draw calls plus the test grid.
+- Inspected actual-room captures of the normal menu, all three desktop/phone tabs, daylight and nighttime jellyfish, other figure and weather/day-cycle examples, and the Halloween pumpkin. Fill transparency reveals the plaza behind the figures; fine luminous edges remain visible. Dialogs fit at 1440 × 1000 and 390 × 844, with long hologram controls scrolling inside the panel.
+- Script syntax and diff whitespace checks passed.
+
+Evidence: `output/north-city-plaza-menu/results.json`, the desktop/phone and projection captures in the same directory, and `preflight/` for the isolated artwork suite.
+
+The original installed develop-web-game action client passed after the final changes. Its reviewed room screenshot and text state report `ready=true`, all fourteen artwork assets ready, a closed Plaza dialog and an active jellyfish with advancing animation time and a nonzero hover offset. No error artifact was produced. Evidence: `output/north-city-plaza-menu/client/`. Test browsers were closed, the existing development server remains running, and unrelated local work was preserved. No outstanding work for this request.

@@ -1,0 +1,70 @@
+[
+  {
+    "elapsedMs": 412.97810000000027,
+    "message": "CITY-PERF build-start"
+  },
+  {
+    "elapsedMs": 656.8515000000002,
+    "message": "CITY-PERF stage Building the apartment…"
+  },
+  {
+    "elapsedMs": 800.5181000000002,
+    "message": "CITY-PERF stage Furnishing the apartment…"
+  },
+  {
+    "elapsedMs": 8580.181499999999,
+    "message": "CITY-PERF stage Fitting the bathroom and kitchen…"
+  },
+  {
+    "elapsedMs": 8672.7912,
+    "message": "CITY-PERF stage Building the plaza…"
+  },
+  {
+    "elapsedMs": 10379.4752,
+    "message": "CITY-PERF stage Building the city view…"
+  },
+  {
+    "elapsedMs": 11584.8259,
+    "message": "CITY-PERF stage Preparing the room lighting…"
+  },
+  {
+    "elapsedMs": 11670.1089,
+    "message": "CITY-PERF build-done"
+  },
+  {
+    "elapsedMs": 11670.4015,
+    "message": "CITY-PERF stage Loading the room materials…"
+  },
+  {
+    "elapsedMs": 11718.1583,
+    "message": "CITY-PERF textures-ready"
+  },
+  {
+    "elapsedMs": 11719.7055,
+    "message": "CITY-PERF scene {\"objects\":1912,\"materials\":559,\"lights\":38,\"triangles\":2916646}"
+  },
+  {
+    "elapsedMs": 11719.899700000002,
+    "message": "CITY-PERF rendering-start"
+  },
+  {
+    "elapsedMs": 11725.7857,
+    "message": "CITY-PERF rendering-done"
+  },
+  {
+    "elapsedMs": 11726.0154,
+    "message": "CITY-PERF stage Preparing the room reflections…"
+  },
+  {
+    "elapsedMs": 24107.666,
+    "message": "CITY-PERF lighting-ready"
+  },
+  {
+    "elapsedMs": 24107.8691,
+    "message": "CITY-PERF stage Finishing the room…"
+  },
+  {
+    "elapsedMs": 39910.0937,
+    "message": "CITY-PERF ready"
+  }
+]

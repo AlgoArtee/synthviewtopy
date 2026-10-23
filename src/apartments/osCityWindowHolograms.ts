@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 
 export interface WindowHologramRooftop {
   buildingId: number;
@@ -163,8 +163,8 @@ export function createCityWindowHolograms(rooftops: WindowHologramRooftop[]) {
   }));
   particles.name = 'Window holograms · rising light motes'; particles.frustumCulled = false; group.add(particles);
 
-  function setWeather(weather: OsCityWeather, timeOfDay: CityTimeOfDay = 'day') {
-    fog.value = getCityWeatherPreset(weather, timeOfDay).fog;
+  function setWeather(weather: OsCityWeather, timeOfDay: CityTimeOfDay = 'day',season:CitySeason='summer') {
+    fog.value = getCityWeatherPreset(weather, timeOfDay,season).fog;
     brightness.value = timeOfDay === 'night' ? .69 : timeOfDay === 'day' ? .96 : .83;
     decorativeMaterials.forEach(material => {
       material.opacity = material.userData.baseOpacity * brightness.value;

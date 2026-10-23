@@ -17,6 +17,7 @@ import type { CityHologramControls } from './osCityPlazaHolograms';
 import type { CityTVControls } from './osCityTV';
 import type { CityHolidayControls } from './osCityHolidays';
 import type { CityRadio } from './osCityRadio';
+import type { CityBath } from './osCityBath';
 
 /** Custom modelled interior with local scanned materials. Dimensions are in metres. */
 export interface RoomNavigation {
@@ -38,16 +39,21 @@ export interface LiminetteRoom {
   canWalk?: (x: number, z: number, radius: number) => boolean;
   fieldOfView?: number;
   navigation?: RoomNavigation;
-  environment?: { weatherOptions: {id:string;label:string}[]; setWeather:(value:string)=>void; timeOptions?:{id:string;label:string}[]; setTimeOfDay?:(value:string)=>void; getSnapshot:()=>Record<string,unknown> };
-  windowFixture?: { options:{id:string;label:string}[]; setMode:(value:string)=>void; getSnapshot:()=>Record<string,unknown> };
-  doorFixture?: { options:{id:string;label:string}[]; setMode:(value:string)=>void; update:(dt:number,listener?:{x:number;y:number;z:number})=>void; getSnapshot:()=>Record<string,unknown> };
+  environment?: { weatherOptions: {id:string;label:string}[]; setWeather:(value:string)=>void; timeOptions?:{id:string;label:string}[]; setTimeOfDay?:(value:string)=>void; seasonOptions?:{id:string;label:string}[]; setSeason?:(value:string)=>void; getSnapshot:()=>Record<string,unknown> };
+  weatherStation?: {pickRoot: THREE.Object3D; getSnapshot: () => Record<string, unknown>};
+  windowFixture?: { pickRoot?:THREE.Object3D; options:{id:string;label:string}[]; setMode:(value:string)=>void; getSnapshot:()=>Record<string,unknown> };
+  doorFixture?: { pickRoot?:THREE.Object3D; options:{id:string;label:string}[]; setMode:(value:string)=>void; update:(dt:number,listener?:{x:number;y:number;z:number})=>void; getSnapshot:()=>Record<string,unknown> };
   windowAppearance?: { getSettings: () => CityWindowSettings; setSettings: (value: Partial<CityWindowSettings>) => void };
   plazaStreams?: {getSpeed:()=>number;setSpeed:(value:number)=>void};
+  parkStreams?: {getSpeed:()=>number;setSpeed:(value:number)=>void};
   mallSigns?: CityMallSigns;
   plazaHolograms?: CityHologramControls;
+  neonClub?: import('./osCityNeonClub').CityNeonClubControls;
   television?: CityTVControls;
+  televisionFixture?: {pickRoots: THREE.Object3D[]; remote: THREE.Group};
   holidays?: CityHolidayControls;
   radio?: CityRadio;
+  bath?: CityBath;
   dispose: () => void;
 }
 

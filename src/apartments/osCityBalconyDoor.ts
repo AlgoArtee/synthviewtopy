@@ -64,5 +64,5 @@ export function createOsCityBalconyDoor(colliders: THREE.Box3[], reducedMotion =
     sync();
   }
   sync();
-  return {group,setMode,update,getSnapshot:snapshot,options:[{id:'closed',label:'Closed'},{id:'half',label:'Half open'},{id:'open',label:'Fully open'}]};
+  return {group,pickRoot:group,setMode,update,getSnapshot:snapshot,options:[{id:'closed',label:'Closed'},{id:'half',label:'Half open'},{id:'open',label:'Fully open'}]};
 }

@@ -1,0 +1,313 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Each window appearance starts 5–10 minutes after the previous one",
+      "evidence": {
+        "min": 305.4438450220696,
+        "max": 594.5561549779304
+      }
+    },
+    {
+      "pass": true,
+      "name": "People appear for only 4–7 seconds, with over 97.5% quiet time",
+      "evidence": 0.013229152973138775
+    },
+    {
+      "pass": true,
+      "name": "Actual GPU pixels return completely to the unobstructed room between appearances"
+    },
+    {
+      "pass": true,
+      "name": "People vary in silhouette and use crossing, pause and glance motions in both directions"
+    },
+    {
+      "pass": true,
+      "name": "All six CPU-timed appearances produce actual silhouette pixels in the GPU shader",
+      "evidence": [
+        3549,
+        3920,
+        3672,
+        3839,
+        2436,
+        3426
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion suppresses silhouettes instead of leaving a permanently frozen person"
+    },
+    {
+      "pass": true,
+      "name": "The zero-shadow setting removes every silhouette without altering room lighting"
+    },
+    {
+      "pass": true,
+      "name": "Atlas and picture-mounted window shaders also show brief appearances at the scheduled times",
+      "evidence": [
+        {
+          "layout": "atlas",
+          "fullOpening": false,
+          "changedPixels": 232,
+          "tvChangedPixels": 81070
+        },
+        {
+          "layout": "room",
+          "fullOpening": true,
+          "changedPixels": 39054,
+          "tvChangedPixels": 434000
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Independent TV-light animation continues with human shadows disabled",
+      "evidence": [
+        {
+          "layout": "atlas",
+          "fullOpening": false,
+          "changedPixels": 232,
+          "tvChangedPixels": 81070
+        },
+        {
+          "layout": "room",
+          "fullOpening": true,
+          "changedPixels": 39054,
+          "tvChangedPixels": 434000
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Both actual city districts use the rare varied silhouette schedule"
+    },
+    {
+      "pass": true,
+      "name": "A real nearby window shows a brief silhouette and clears again, at the scheduled shader times",
+      "evidence": {
+        "duringRms": 14.407210607323846,
+        "afterRms": 0.013805999734430193
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual window timing advances in native animation"
+    },
+    {
+      "pass": true,
+      "name": "Actual room samples remain stable under reduced motion"
+    },
+    {
+      "pass": true,
+      "name": "Existing shadow coverage control still applies across both districts"
+    },
+    {
+      "pass": true,
+      "name": "Unlit rooms remain free of human shadows and TV light"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL shader errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "fixture": {
+    "minInterval": 305.4438450220696,
+    "maxInterval": 594.5561549779304,
+    "minDuration": 4,
+    "maxDuration": 6.998528690534576,
+    "wrongQuiet": 0,
+    "wrongReduced": 0,
+    "maxDuty": 0.013229152973138775,
+    "styles": [
+      3,
+      4,
+      1,
+      5,
+      0,
+      2
+    ],
+    "motions": [
+      2,
+      1,
+      0
+    ],
+    "directions": [
+      -1,
+      1
+    ],
+    "gallery": [
+      {
+        "id": 0,
+        "time": 2900.0904855321232,
+        "start": 2897.854340362923,
+        "duration": 4.472290338401177,
+        "visible": true,
+        "opacity": 1,
+        "progress": 0.499999999999932,
+        "x": 0.41999999999999993,
+        "headY": 0.4446297204512016,
+        "style": 0,
+        "height": 0.6553702795487985,
+        "width": 0.09082638548307995,
+        "direction": -1,
+        "motion": 2,
+        "durationSeconds": 4.472290338401177,
+        "eventIndex": 6,
+        "eventStartSeconds": 2897.854340362923,
+        "nextAppearanceSeconds": 3317.692496321726
+      },
+      {
+        "id": 0,
+        "time": 961.4637076998529,
+        "start": 959.1098577734183,
+        "duration": 4.7076998528690535,
+        "visible": true,
+        "opacity": 1,
+        "progress": 0.5000000000000138,
+        "x": 0.41999999999999993,
+        "headY": 0.4286512996566945,
+        "style": 1,
+        "height": 0.6713487003433055,
+        "width": 0.09405345757724375,
+        "direction": -1,
+        "motion": 2,
+        "durationSeconds": 4.7076998528690535,
+        "eventIndex": 2,
+        "eventStartSeconds": 959.1098577734183,
+        "nextAppearanceSeconds": 1542.7047572339382
+      },
+      {
+        "id": 0,
+        "time": 3774.3124080431585,
+        "start": 3771.5914664051006,
+        "duration": 5.4418832761157425,
+        "visible": true,
+        "opacity": 1,
+        "progress": 0.5000000000000199,
+        "x": 0.41999999999999993,
+        "headY": 0.47738106915154493,
+        "style": 2,
+        "height": 0.6226189308484551,
+        "width": 0.10189798921039725,
+        "direction": -1,
+        "motion": 2,
+        "durationSeconds": 5.4418832761157425,
+        "eventIndex": 8,
+        "eventStartSeconds": 3771.5914664051006,
+        "nextAppearanceSeconds": 4109.551250613046
+      },
+      {
+        "id": 0,
+        "time": 197.05885237861696,
+        "start": 194.10250122609122,
+        "duration": 5.912702305051496,
+        "visible": true,
+        "opacity": 1,
+        "progress": 0.4999999999999988,
+        "x": 0.41999999999999993,
+        "headY": 0.4454242275625307,
+        "style": 3,
+        "height": 0.6545757724374693,
+        "width": 0.10835213339872488,
+        "direction": -1,
+        "motion": 2,
+        "durationSeconds": 5.912702305051496,
+        "eventIndex": 0,
+        "eventStartSeconds": 194.10250122609122,
+        "nextAppearanceSeconds": 559.5757724374693
+      },
+      {
+        "id": 0,
+        "time": 562.0605689063266,
+        "start": 559.5757724374693,
+        "duration": 4.969592937714566,
+        "visible": true,
+        "opacity": 1,
+        "progress": 0.5000000000000029,
+        "x": 0.41999999999999993,
+        "headY": 0.5474742520843552,
+        "style": 4,
+        "height": 0.5525257479156449,
+        "width": 0.0972290338401177,
+        "direction": -1,
+        "motion": 2,
+        "durationSeconds": 4.969592937714566,
+        "eventIndex": 1,
+        "eventStartSeconds": 559.5757724374693,
+        "nextAppearanceSeconds": 959.1098577734183
+      },
+      {
+        "id": 0,
+        "time": 1545.2682687591957,
+        "start": 1542.7047572339382,
+        "duration": 5.127023050514959,
+        "visible": true,
+        "opacity": 1,
+        "progress": 0.5000000000000199,
+        "x": 0.6916047081902894,
+        "headY": 0.44895537027954885,
+        "style": 5,
+        "height": 0.6510446297204512,
+        "width": 0.09882540461010299,
+        "direction": 1,
+        "motion": 1,
+        "durationSeconds": 5.127023050514959,
+        "eventIndex": 3,
+        "eventStartSeconds": 1542.7047572339382,
+        "nextAppearanceSeconds": 1860.360470819029
+      }
+    ],
+    "changed": [
+      3549,
+      3920,
+      3672,
+      3839,
+      2436,
+      3426
+    ],
+    "totalChanged": 20842,
+    "quietDifference": 0,
+    "reducedDifference": 0,
+    "disabledDifference": 0,
+    "layouts": [
+      {
+        "layout": "atlas",
+        "fullOpening": false,
+        "changedPixels": 232,
+        "tvChangedPixels": 81070
+      },
+      {
+        "layout": "room",
+        "fullOpening": true,
+        "changedPixels": 39054,
+        "tvChangedPixels": 434000
+      }
+    ]
+  },
+  "selected": {
+    "id": 334,
+    "min": [
+      -12.437342071533203,
+      -7.840000152587891,
+      -27.73871894836426
+    ],
+    "max": [
+      -11.325000190734864,
+      -6.959999084472656,
+      -27.73871894836426
+    ],
+    "center": [
+      -11.881171131134034,
+      -7.399999618530273,
+      -27.73871894836426
+    ],
+    "start": 59.18342324668956,
+    "duration": 5.216772927905836
+  },
+  "actualPixels": {
+    "duringRms": 14.407210607323846,
+    "afterRms": 0.013805999734430193
+  }
+}

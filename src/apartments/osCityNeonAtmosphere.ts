@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
+import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
 
 type LightingKind = 'window' | 'neon' | 'fixture' | 'surface';
-type LuminousMaterial = THREE.MeshStandardMaterial | THREE.MeshBasicMaterial | THREE.SpriteMaterial;
+type LuminousMaterial = THREE.MeshStandardMaterial | THREE.MeshBasicMaterial | THREE.SpriteMaterial | THREE.PointsMaterial;
 
 /** Keep body fog untouched. Only actual emissive pixels receive a longer,
  * Beer-Lambert scattering path; the HDR bloom pass spreads their light cores. */
@@ -19,7 +19,7 @@ export function createCityNeonAtmosphere(label:string) {
     else material.color.copy(entry.color).multiplyScalar(scale);
   }
   function register<T extends THREE.Material>(material:T,kind:LightingKind,name=material.name):T {
-    if(!(material instanceof THREE.MeshStandardMaterial||material instanceof THREE.MeshBasicMaterial||material instanceof THREE.SpriteMaterial)||entries.has(material))return material;
+    if(!(material instanceof THREE.MeshStandardMaterial||material instanceof THREE.MeshBasicMaterial||material instanceof THREE.SpriteMaterial||material instanceof THREE.PointsMaterial)||entries.has(material))return material;
     const base=material instanceof THREE.MeshStandardMaterial?material.emissiveIntensity:1;
     entries.set(material,{kind,base,color:material.color.clone(),pulse:1,label:name||kind});
     if(kind!=='surface'){
@@ -50,13 +50,14 @@ export function createCityNeonAtmosphere(label:string) {
     return material;
   }
   function registerLight(light:THREE.Light){if(!lights.has(light))lights.set(light,{base:light.intensity,pulse:1});return light;}
-  function setWeather(mode:OsCityWeather,time:CityTimeOfDay='day'){
-    weather=mode;timeOfDay=time;profile=getCityWeatherPreset(mode,time);density.value=profile.neonFogDensity;
+  let season:CitySeason='summer';
+  function setWeather(mode:OsCityWeather,time:CityTimeOfDay='day',selectedSeason:CitySeason='summer'){season=selectedSeason;
+    weather=mode;timeOfDay=time;profile=getCityWeatherPreset(mode,time,season);density.value=profile.neonFogDensity;
     entries.forEach((_,material)=>write(material));lights.forEach((entry,light)=>{light.intensity=entry.base*profile.fixtureIntensity*entry.pulse;});
   }
   function setPulse(material:LuminousMaterial,pulse:number){const entry=entries.get(material);if(entry){entry.pulse=pulse;write(material);}}
   function setLightPulse(light:THREE.Light,pulse:number){const entry=lights.get(light);if(entry){entry.pulse=pulse;light.intensity=entry.base*profile.fixtureIntensity*pulse;}}
-  function snapshot(){return {label,weather,timeOfDay,emissionOnlyFog:true,bodyFogDensity:profile.fog,neonFogDensity:density.value,
+  function snapshot(){return {label,weather,timeOfDay,season,emissionOnlyFog:true,bodyFogDensity:profile.fog,neonFogDensity:density.value,
     multipliers:{neonIntensity:profile.neonIntensity,windowGlow:profile.windowGlow,fixtureIntensity:profile.fixtureIntensity,surfaceAmbient:profile.ambient/.28},
     materials:[...entries].map(([material,entry])=>({name:entry.label,kind:entry.kind,baseEmission:entry.base,emission:material instanceof THREE.MeshStandardMaterial?material.emissiveIntensity:null,color:material.color.toArray(),pulse:entry.pulse,emissiveMap:material instanceof THREE.MeshStandardMaterial&&!!material.emissiveMap,fog:material.fog})),
     lights:[...lights].map(([light,entry])=>({name:light.name,baseIntensity:entry.base,intensity:light.intensity,pulse:entry.pulse})),

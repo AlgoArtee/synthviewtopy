@@ -49,8 +49,12 @@ export function createPoolCommons(): LiminetteRoom {
   let layout: Layout | undefined, imported: THREE.Object3D | undefined;
   let waterMesh: THREE.Mesh | undefined;
   const clockHands = new Map<string, THREE.Object3D>();
+  let lastClockSecond = -1;
   function updateClock() {
-    const now = new Date(), second = now.getSeconds(), minute = now.getMinutes() + second / 60, hour = now.getHours() % 12 + minute / 60;
+    const now = new Date(), second = now.getSeconds();
+    if (second === lastClockSecond) return;
+    lastClockSecond = second;
+    const minute = now.getMinutes() + second / 60, hour = now.getHours() % 12 + minute / 60;
     for (const [id, angle] of [['hour', hour / 12 * Math.PI * 2], ['minute', minute / 60 * Math.PI * 2], ['second', second / 60 * Math.PI * 2]] as const) {
       const hand = clockHands.get(id);
       if (hand) hand.rotation.x = angle - hand.userData.rest_angle;
@@ -159,11 +163,13 @@ export function createPoolCommons(): LiminetteRoom {
       updateClock();
       metadata.waterTime = +time.toFixed(3);
       const position = waterMesh.geometry.getAttribute('position'), normal = waterMesh.geometry.getAttribute('normal');
+      const tA = time * .7, tB = time * .55;
       for (let i = 0; i < position.count; i++) {
-        const x = position.getX(i), z = position.getZ(i), a = x * 8 - z * 6 + time * .7, b = x * 11 + z * 9 - time * .55;
+        const x = position.getX(i), z = position.getZ(i), a = x * 8 - z * 6 + tA, b = x * 11 + z * 9 - tB;
         position.setY(i, -.19 + .007 * Math.sin(a) + .004 * Math.sin(b));
         const dx = .056 * Math.cos(a) + .044 * Math.cos(b), dz = -.042 * Math.cos(a) + .036 * Math.cos(b);
-        const length = Math.hypot(dx, 1, dz); normal.setXYZ(i, -dx / length, 1 / length, -dz / length);
+        const invLen = 1 / Math.sqrt(1 + dx * dx + dz * dz);
+        normal.setXYZ(i, -dx * invLen, invLen, -dz * invLen);
       }
       position.needsUpdate = true; normal.needsUpdate = true;
     },

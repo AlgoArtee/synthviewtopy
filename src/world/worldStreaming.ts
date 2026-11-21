@@ -1,4 +1,6 @@
+import { finishBuild, eachBuildStep, mapBuildSteps, traverseBuildSteps, type BuildSteps } from './cooperativeBuild';
 import * as THREE from 'three';
+import { finishBuildAsync, yieldBuildTask } from './cooperativeBuild';
 import { CORPORATE_CORE_BUILDING_PROGRAM } from './corporateCoreDistrict';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BiomeDefinition, DistrictDefinition } from '../data/districts';
@@ -169,6 +171,7 @@ interface StreamingPackage {
   microSources: MicrodetailRecord[];
   renderImportance: StreamingPackageSnapshot['renderImportance'];
   lastRuntimeBatchSyncSeconds: number;
+  constructionPending: boolean;
   degradedReason?: string;
   error?: string;
 }
@@ -971,24 +974,30 @@ function enforcePackageShadowPolicy(root: THREE.Object3D) {
   };
 }
 
-function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: THREE.Group) {
+function *collapseCompatibleMergedBatchesSteps(records: RuntimeBatchRecord[], root: THREE.Group) {
   const maximumCombinedVertices = 262_144;
+  yield;
   const maximumCombinedIndices = 786_432;
+  yield;
   const candidates = new Map<string, RuntimeBatchRecord[]>();
+  yield;
   const hasMaterialTexture = (material: THREE.Material) => Object.values(material).some((value) => (
     value instanceof THREE.Texture
     || (Array.isArray(value) && value.some((entry) => entry instanceof THREE.Texture))
   ));
+  yield;
   const hasCustomMaterialProgram = (material: THREE.Material) => (
     material.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile
     || material.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey
   );
+  yield;
   const hasCustomRenderHook = (batch: THREE.Mesh) => (
     batch.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender
     || batch.onAfterRender !== THREE.Object3D.prototype.onAfterRender
     || batch.onBeforeShadow !== THREE.Object3D.prototype.onBeforeShadow
     || batch.onAfterShadow !== THREE.Object3D.prototype.onAfterShadow
   );
+  yield;
   const materialCompatibilityKey = (material: THREE.MeshStandardMaterial) => {
     const materialFields = material as THREE.MeshStandardMaterial & {
       defines?: Record<string, unknown>;
@@ -1022,6 +1031,7 @@ function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: TH
     }, {});
     return JSON.stringify(ordered);
   };
+  yield;
   const normalizedFloat3 = (attribute: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => {
     const values = new Float32Array(attribute.count * 3);
     for (let index = 0; index < attribute.count; index += 1) {
@@ -1032,6 +1042,7 @@ function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: TH
     }
     return new THREE.BufferAttribute(values, 3);
   };
+  yield;
   const normalizedGeometry = (record: RuntimeBatchRecord) => {
     const source = record.batch.geometry;
     const sourcePosition = source.getAttribute('position');
@@ -1072,7 +1083,8 @@ function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: TH
     geometry.setDrawRange(0, indexCount);
     return geometry;
   };
-  records.forEach((record) => {
+  yield;
+  (yield* eachBuildStep(records, (record) => {
     if (record.kind !== 'merged'
       || !record.opaque
       || !record.packageWide
@@ -1118,7 +1130,8 @@ function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: TH
     const group = candidates.get(key) ?? [];
     group.push(record);
     candidates.set(key, group);
-  });
+  }));
+  yield;
 
   const collapse = (group: RuntimeBatchRecord[]) => {
     if (group.length < 2) return;
@@ -1222,8 +1235,9 @@ function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: TH
     });
     records.splice(Math.max(0, firstIndex), 0, replacement);
   };
+  yield;
 
-  candidates.forEach((group) => {
+  (yield* eachBuildStep(candidates, (group) => {
     let segment: RuntimeBatchRecord[] = [];
     let vertexCount = 0;
     let indexCount = 0;
@@ -1245,7 +1259,12 @@ function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: TH
       indexCount += nextIndices;
     });
     flush();
-  });
+  }));
+  yield;
+}
+
+function collapseCompatibleMergedBatches(records: RuntimeBatchRecord[], root: THREE.Group) {
+  return finishBuild(collapseCompatibleMergedBatchesSteps(records, root));
 }
 
 function computeAuthoredLocalBounds(owner: THREE.Object3D) {
@@ -1288,8 +1307,9 @@ function computeAuthoredLocalBounds(owner: THREE.Object3D) {
   return bounds;
 }
 
-function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend): PackageBatchingResult {
+function *batchStaticPackageMeshesSteps(root: THREE.Group, backend: GpuBatchingBackend): BuildSteps<PackageBatchingResult> {
   root.updateWorldMatrix(true, true);
+  yield;
   type Candidate = {
     mesh: THREE.Mesh;
     semanticOwner: THREE.Object3D;
@@ -1304,6 +1324,7 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     requiresLiveEntryUpdates: boolean;
     animationOwner?: THREE.Object3D;
   };
+  yield;
   type CandidateGroup = {
     owner: THREE.Object3D;
     material: THREE.Material;
@@ -1313,21 +1334,29 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     usesInstanceColor: boolean;
     requiresLiveEntryUpdates: boolean;
   };
+  yield;
   type LegacyInstancedCandidate = {
     source: THREE.InstancedMesh;
     semanticOwner: THREE.Object3D;
     material: THREE.Material;
     supportsInstanceColor: boolean;
   };
+  yield;
 
   const eligible: Candidate[] = [];
+  yield;
   const legacyInstancedGroups = new Map<string, LegacyInstancedCandidate[]>();
+  yield;
   const retainedTextures = new Set<THREE.Texture>();
+  yield;
   let retainedSourceCount = 0;
+  yield;
   let mandatoryCount = 0;
+  yield;
   let microCount = 0;
+  yield;
 
-  root.traverse((object) => {
+  (yield* traverseBuildSteps(root, (object) => {
     if (!(object instanceof THREE.Mesh)) return;
     if (object.userData.gpuRuntimeBatch === true
       || object.userData.gpuBatchMetadataAnchor === true
@@ -1457,17 +1486,19 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       requiresLiveEntryUpdates: importance === 'micro' || requiresLiveBatchEntries(object, root),
       animationOwner,
     });
-  });
+  }));
+  yield;
 
   const candidates = new Map<string, CandidateGroup>();
+  yield;
   if (backend === 'batched-mesh-multi-draw') {
     const commonGroups = new Map<string, Candidate[]>();
-    eligible.forEach((candidate) => {
+    (yield* eachBuildStep(eligible, (candidate) => {
       const group = commonGroups.get(candidate.commonKey) ?? [];
       group.push(candidate);
       commonGroups.set(candidate.commonKey, group);
-    });
-    commonGroups.forEach((group, commonKey) => {
+    }));
+    (yield* eachBuildStep(commonGroups, (group, commonKey) => {
       const byGeometry = new Map<string, Candidate[]>();
       group.forEach((candidate) => {
         const geometryGroup = byGeometry.get(candidate.mesh.geometry.uuid) ?? [];
@@ -1503,13 +1534,13 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
           requiresLiveEntryUpdates: heterogeneous.some((candidate) => candidate.requiresLiveEntryUpdates),
         });
       }
-    });
+    }));
   } else {
     const identicalCounts = new Map<string, number>();
-    eligible.forEach((candidate) => {
+    (yield* eachBuildStep(eligible, (candidate) => {
       identicalCounts.set(candidate.identicalKey, (identicalCounts.get(candidate.identicalKey) ?? 0) + 1);
-    });
-    eligible.forEach((candidate) => {
+    }));
+    (yield* eachBuildStep(eligible, (candidate) => {
       const identicalAcrossPackage = (identicalCounts.get(candidate.identicalKey) ?? 0) >= 2;
       const packageWide = identicalAcrossPackage;
       const groupKey = identicalAcrossPackage
@@ -1528,20 +1559,27 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       group.meshes.push(candidate.mesh);
       group.requiresLiveEntryUpdates ||= candidate.requiresLiveEntryUpdates;
       candidates.set(groupKey, group);
-    });
+    }));
   }
+  yield;
 
   let batchIndex = 0;
+  yield;
   let batchedSourceCount = 0;
+  yield;
   let estimatedGeometryBytes = 0;
+  yield;
   const runtimeBatches: RuntimeBatchRecord[] = [];
+  yield;
   const microSources: MicrodetailRecord[] = [];
+  yield;
   const makeMetadata = (meshes: THREE.Mesh[]) => ({
     selectableIds: meshes.map((mesh) => resolveSourceSelectableId(mesh, getBatchOwner(mesh, root), root)),
     semanticIds: meshes.map((mesh) => String(mesh.userData.semanticId ?? mesh.userData.featureTag ?? mesh.name)),
     sourceNames: meshes.map((mesh) => mesh.name),
     importance: meshes.map((mesh) => resolveRenderImportance(mesh, root)),
   });
+  yield;
   const markSources = (meshes: THREE.Mesh[], batch: THREE.Mesh, instanceIds?: number[]) => {
     meshes.forEach((mesh, index) => {
       mesh.visible = false;
@@ -1553,9 +1591,11 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     });
     batchedSourceCount += meshes.length;
   };
+  yield;
 
   const segmentedCandidates: Array<CandidateGroup & { preferMerged: boolean }> = [];
-  candidates.forEach((group) => {
+  yield;
+  (yield* eachBuildStep(candidates, (group) => {
     const expandedVertices = group.meshes.reduce(
       (sum, mesh) => sum + (mesh.geometry.getAttribute('position')?.count ?? 0),
       0,
@@ -1602,9 +1642,10 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       }
     });
     flush();
-  });
+  }));
+  yield;
 
-  segmentedCandidates.forEach(({ owner, material: sourceMaterial, meshes, packageWide, usesInstanceColor, preferMerged }) => {
+  (yield* eachBuildStep(segmentedCandidates, ({ owner, material: sourceMaterial, meshes, packageWide, usesInstanceColor, preferMerged }) => {
     if (meshes.length < 2) return;
     const ownerInverse = owner.matrixWorld.clone().invert();
     const metadata = makeMetadata(meshes);
@@ -1800,13 +1841,15 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       }
     });
     markSources(meshes, batch, instanceIds);
-  });
+  }));
+  yield;
 
   type LegacyInstanceReference = {
     candidate: LegacyInstancedCandidate;
     sourceInstanceId: number;
   };
-  legacyInstancedGroups.forEach((group) => {
+  yield;
+  (yield* eachBuildStep(legacyInstancedGroups, (group) => {
     if (group.length < 2) return;
     const references: LegacyInstanceReference[] = [];
     group.forEach((candidate) => {
@@ -2016,26 +2059,30 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       delete source.userData.streamingBudgetSuppressed;
     });
     batchedSourceCount += group.length;
-  });
+  }));
+  yield;
 
   // The first pass keeps material/emissive distinctions conservative while it
   // captures exact source metadata. Collapse the compatible immutable records
   // afterwards by baking those remaining per-record colours into attributes.
   // This preserves authored appearance and semantics while reducing package
   // submission; mandatory architecture is never removed to satisfy the cap.
-  collapseCompatibleMergedBatches(runtimeBatches, root);
+  (yield* collapseCompatibleMergedBatchesSteps(runtimeBatches, root));
+  yield;
 
   const runtimeAnimationBindings = new Map<THREE.Object3D, RuntimeAnimationBinding[]>();
-  runtimeBatches.forEach((record) => record.entries.forEach((entry) => {
+  yield;
+  (yield* eachBuildStep(runtimeBatches, (record) => record.entries.forEach((entry) => {
     if (!entry.animationOwner) return;
     const bindings = runtimeAnimationBindings.get(entry.animationOwner) ?? [];
     bindings.push({ record, entry });
     runtimeAnimationBindings.set(entry.animationOwner, bindings);
-  }));
+  })));
+  yield;
 
   // Explicit micro tags that were unsafe to batch are managed directly. An
   // initially hidden source is never adopted, so editor/cutaway intent wins.
-  root.traverse((object) => {
+  (yield* traverseBuildSteps(root, (object) => {
     if (!(object instanceof THREE.Mesh)
       || object.userData.gpuRuntimeBatch === true
       || object.userData.gpuBatchSource === true
@@ -2043,13 +2090,15 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       || resolveRenderImportance(object, root) !== 'micro') return;
     object.userData.renderImportance = 'micro';
     microSources.push({ object, visible: true, lastChangeSeconds: Number.NEGATIVE_INFINITY });
-  });
+  }));
+  yield;
 
   // Older editor/audit consumers discover representation metadata by walking
   // each facility. Keep one zero-geometry, non-rendered semantic anchor per
   // facility while the real draw batch remains package-wide.
   const runtimeSourcesByOwner = new Map<THREE.Object3D, RuntimeBatchEntry[]>();
-  root.traverse((object) => {
+  yield;
+  (yield* traverseBuildSteps(root, (object) => {
     if (object === root) return;
     if (object.userData.exteriorProgram === true
       || object.userData.academicFacility === true
@@ -2057,9 +2106,11 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       || (typeof object.userData.facilityForm === 'string' && typeof object.userData.individualSelectableId === 'string')) {
       runtimeSourcesByOwner.set(object, []);
     }
-  });
+  }));
+  yield;
   const runtimeBatchByEntry = new Map<RuntimeBatchEntry, RuntimeBatchRecord>();
-  runtimeBatches.forEach((record) => {
+  yield;
+  (yield* eachBuildStep(runtimeBatches, (record) => {
     record.entries.forEach((entry) => {
       runtimeBatchByEntry.set(entry, record);
       if (entry.semanticOwner === root) return;
@@ -2067,8 +2118,9 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       entries.push(entry);
       runtimeSourcesByOwner.set(entry.semanticOwner, entries);
     });
-  });
-  runtimeSourcesByOwner.forEach((entries, owner) => {
+  }));
+  yield;
+  (yield* eachBuildStep(runtimeSourcesByOwner, (entries, owner) => {
     const ownerSelectableId = String(owner.userData.individualSelectableId ?? owner.userData.selectableId ?? '');
     const selectableIds = entries.map((entry) => resolveSourceSelectableId(entry.source, entry.semanticOwner, root));
     const sourceNames = entries.map((entry) => entry.source.name);
@@ -2100,43 +2152,61 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     authoredAnchor.userData.gpuAuthoredMetadataAnchor = true;
     authoredAnchor.userData.exportExcluded = true;
     owner.add(authoredAnchor);
-  });
+  }));
+  yield;
 
   root.updateWorldMatrix(true, true);
+  yield;
   const authoredOwners = new Set<THREE.Object3D>(runtimeSourcesByOwner.keys());
-  runtimeBatches.forEach((record) => record.entries.forEach((entry) => authoredOwners.add(entry.semanticOwner)));
+  yield;
+  (yield* eachBuildStep(runtimeBatches, (record) => record.entries.forEach((entry) => authoredOwners.add(entry.semanticOwner))));
+  yield;
   authoredOwners.add(root);
-  authoredOwners.forEach((owner) => {
+  yield;
+  (yield* eachBuildStep(authoredOwners, (owner) => {
     const localBounds = computeAuthoredLocalBounds(owner);
     if (localBounds.isEmpty()) return;
     owner.userData.authoredLocalBounds = localBounds;
     owner.userData.authoredWorldBounds = localBounds.clone().applyMatrix4(owner.matrixWorld);
     owner.userData.authoredBoundsVersion = 1;
-  });
+  }));
+  yield;
 
   const authorityRoot = new THREE.Group();
+  yield;
   authorityRoot.name = `${root.name}__DETACHED_AUTHORING_AUTHORITY`;
+  yield;
   // Detached roots are not render-traversed, so they can remain visible for
   // collision systems that intentionally honor ancestor visibility.
   authorityRoot.visible = true;
+  yield;
   authorityRoot.matrixAutoUpdate = false;
+  yield;
   authorityRoot.matrix.identity();
+  yield;
   authorityRoot.matrixWorld.identity();
+  yield;
   authorityRoot.userData.packageOwnedAuthorityRoot = true;
+  yield;
   authorityRoot.userData.exportExcluded = true;
+  yield;
   const authoritySources: RuntimeBatchEntry[] = [];
+  yield;
   const detachedSourceObjects = new Set<THREE.Mesh>();
-  runtimeBatches.forEach((record) => record.entries.forEach((entry) => {
+  yield;
+  (yield* eachBuildStep(runtimeBatches, (record) => record.entries.forEach((entry) => {
     if (detachedSourceObjects.has(entry.source)) return;
     detachedSourceObjects.add(entry.source);
     authoritySources.push(entry);
-  }));
-  authoritySources.forEach((entry) => {
+  })));
+  yield;
+  (yield* eachBuildStep(authoritySources, (entry) => {
     authorityRoot.add(entry.source);
     entry.source.matrixWorldAutoUpdate = false;
     entry.source.matrixWorld.multiplyMatrices(entry.semanticOwner.matrixWorld, entry.sourceToOwner);
     entry.source.matrixWorldNeedsUpdate = false;
-  });
+  }));
+  yield;
 
   const stats: PackageBatchingStats = {
     backend,
@@ -2155,6 +2225,7 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     ), 0),
     largestBatchIndices: runtimeBatches.reduce((maximum, record) => Math.max(maximum, record.batch.geometry.index?.count ?? 0), 0),
   };
+  yield;
   root.userData.gpuBatching = {
     enabled: true,
     ...stats,
@@ -2162,6 +2233,7 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     sourceGeometryPreserved: true,
     productionExportRestoresSources: true,
   };
+  yield;
   root.userData.detailRenderBudget = {
     maximumDrawCalls: 450,
     maximumTriangles: 250_000,
@@ -2169,6 +2241,7 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
     enforcement: 'gpu-batching-only',
     completeAuthoredExteriorRequired: true,
   };
+  yield;
   return {
     stats,
     runtimeBatches,
@@ -2183,6 +2256,10 @@ function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend
       culledMicro: Math.max(0, microCount - microSources.length),
     },
   };
+}
+
+function batchStaticPackageMeshes(root: THREE.Group, backend: GpuBatchingBackend): PackageBatchingResult {
+  return finishBuild(batchStaticPackageMeshesSteps(root, backend));
 }
 
 function setRuntimeBatchEntryVisible(record: RuntimeBatchRecord, entry: RuntimeBatchEntry, visible: boolean) {
@@ -2211,15 +2288,25 @@ function syncRuntimeBatches(pkg: StreamingPackage) {
   batchRootInverse.copy(pkg.detailRoot.matrixWorld).invert();
   pkg.runtimeBatches.forEach((record) => {
     record.entries.forEach((entry) => {
-      entry.semanticOwner.updateWorldMatrix(true, false);
-      entry.source.matrixWorld.multiplyMatrices(entry.semanticOwner.matrixWorld, entry.sourceToOwner);
+      if (entry.animationOwner) {
+        entry.originalParent.updateWorldMatrix(true, false);
+        entry.source.updateMatrix();
+        entry.source.matrixWorld.multiplyMatrices(entry.originalParent.matrixWorld, entry.source.matrix);
+      } else {
+        entry.semanticOwner.updateWorldMatrix(true, false);
+        entry.source.matrixWorld.multiplyMatrices(entry.semanticOwner.matrixWorld, entry.sourceToOwner);
+      }
       entry.source.matrixWorldNeedsUpdate = false;
     });
     if (!record.packageWide) return;
     let recordDirty = false;
     record.entries.forEach((entry) => {
-      batchOwnerRelative.multiplyMatrices(batchRootInverse, entry.semanticOwner.matrixWorld);
-      instanceMatrix.multiplyMatrices(batchOwnerRelative, entry.sourceToOwner);
+      if (entry.animationOwner) {
+        instanceMatrix.multiplyMatrices(batchRootInverse, entry.source.matrixWorld);
+      } else {
+        batchOwnerRelative.multiplyMatrices(batchRootInverse, entry.semanticOwner.matrixWorld);
+        instanceMatrix.multiplyMatrices(batchOwnerRelative, entry.sourceToOwner);
+      }
       if (entry.sourceInstanceMatrix) instanceMatrix.multiply(entry.sourceInstanceMatrix);
       if (!entry.localMatrix.equals(instanceMatrix)) {
         entry.localMatrix.copy(instanceMatrix);
@@ -2235,7 +2322,7 @@ function syncRuntimeBatches(pkg: StreamingPackage) {
           record.rebuildRequired = true;
           record.batch.userData.runtimeBatchRebuildRequired = true;
         }
-        recordDirty = true;
+        if (!entry.animationOwner) recordDirty = true;
       }
       const nextParentVisible = objectChainVisible(entry.visibilityOwner, pkg.detailRoot);
       if (nextParentVisible !== entry.parentVisible) {
@@ -2301,6 +2388,7 @@ export class WorldStreamingManager {
   private districtLayerEnabled = true;
   private biomeLayerEnabled = true;
   private lastCameraPosition = new THREE.Vector3(Number.POSITIVE_INFINITY, 0, 0);
+  private lastCameraDirection = new THREE.Vector3(0, 0, 0);
   private lastMode: StreamingViewMode | null = null;
   private lastSelectedPackageId: string | null = null;
   private lastInteriorPackageId: string | null = null;
@@ -2374,6 +2462,7 @@ export class WorldStreamingManager {
     kind: StreamedPackageKind,
     detailRoot: THREE.Group,
     parent: THREE.Group,
+    preparedBatching?: PackageBatchingResult,
   ) {
     this.unregister(definition.id);
     const detailEnvelope = new THREE.Group();
@@ -2385,10 +2474,12 @@ export class WorldStreamingManager {
     detailEnvelope.visible = false;
     parent.add(detailEnvelope);
 
-    configureGpuPulseAnimations(detailRoot, this.gpuPulseTimeUniforms);
-    enforcePackageAnimationBudget(detailRoot);
-    enforcePackageShadowPolicy(detailRoot);
-    const batching = batchStaticPackageMeshes(detailRoot, this.batchingBackend);
+    if (!preparedBatching) {
+      configureGpuPulseAnimations(detailRoot, this.gpuPulseTimeUniforms);
+      enforcePackageAnimationBudget(detailRoot);
+      enforcePackageShadowPolicy(detailRoot);
+    }
+    const batching = preparedBatching ?? batchStaticPackageMeshes(detailRoot, this.batchingBackend);
     const fullIslandDisabledLights = collectFullIslandExteriorLights(detailRoot);
     if (this.detailPolicy === 'full-island') {
       fullIslandDisabledLights.forEach(({ light }) => { light.visible = false; });
@@ -2441,10 +2532,33 @@ export class WorldStreamingManager {
       microSources: batching.microSources,
       renderImportance: batching.renderImportance,
       lastRuntimeBatchSyncSeconds: Number.NEGATIVE_INFINITY,
+      constructionPending: detailRoot.userData.constructionPending === true,
     });
     midProxy.visible = false;
     farProxy.visible = this.packageLayerEnabled(this.packages.get(definition.id)!);
+    batching.runtimeBatches.forEach((record) => {
+      record.batch.castShadow = this.highQualityShadowPackageIds.has(definition.id)
+        && record.batch.userData.highQualityShadowEligible === true;
+    });
+    this.lastCameraPosition.set(Infinity, Infinity, Infinity);
     return detailEnvelope;
+  }
+
+  /** Prepare real batches off the visible hierarchy; commit once the complete package exists. */
+  async registerAsync(
+    definition: StreamedWorldDefinition,
+    kind: StreamedPackageKind,
+    detailRoot: THREE.Group,
+    parent: THREE.Group,
+    signal: AbortSignal,
+  ) {
+    configureGpuPulseAnimations(detailRoot, this.gpuPulseTimeUniforms);
+    await yieldBuildTask(signal);
+    enforcePackageAnimationBudget(detailRoot);
+    enforcePackageShadowPolicy(detailRoot);
+    const batching = await finishBuildAsync(batchStaticPackageMeshesSteps(detailRoot, this.batchingBackend), signal);
+    signal.throwIfAborted();
+    return this.register(definition, kind, detailRoot, parent, batching);
   }
 
   private unregister(id: string) {
@@ -2493,6 +2607,8 @@ export class WorldStreamingManager {
 
   /** Limit expensive High-quality shadows to the selected/nearest packages. */
   setHighQualityShadowPackages(ids: readonly string[]) {
+    if (ids.length === this.highQualityShadowPackageIds.size
+      && ids.every((id) => this.highQualityShadowPackageIds.has(id))) return;
     this.highQualityShadowPackageIds.clear();
     ids.forEach((id) => { if (this.packages.has(id)) this.highQualityShadowPackageIds.add(id); });
     this.packages.forEach((pkg) => {
@@ -2552,6 +2668,7 @@ export class WorldStreamingManager {
         runtimeAnimatedWorld.multiplyMatrices(entry.originalParent.matrixWorld, entry.source.matrix);
         runtimeAnimatedOwnerInverse.copy(record.owner.matrixWorld).invert();
         instanceMatrix.multiplyMatrices(runtimeAnimatedOwnerInverse, runtimeAnimatedWorld);
+        if (entry.sourceInstanceMatrix) instanceMatrix.multiply(entry.sourceInstanceMatrix);
         entry.localMatrix.copy(instanceMatrix);
         entry.source.matrixWorld.copy(runtimeAnimatedWorld);
         entry.source.matrixWorldNeedsUpdate = false;
@@ -2845,6 +2962,7 @@ export class WorldStreamingManager {
     }
     this.packages.forEach((pkg) => {
       const forceVisible = pkg.id === this.lastSelectedPackageId || pkg.id === nearestId;
+      if (!pkg.detailResident && !forceVisible) return;
       let visibleMicro = 0;
       pkg.microSources.forEach((record) => {
         const pixels = forceVisible ? Number.POSITIVE_INFINITY : projectedObjectPixels(record.object, camera, viewportHeightPixels);
@@ -2951,7 +3069,7 @@ export class WorldStreamingManager {
   private rebuildFullIslandLoadQueue() {
     if (this.detailPolicy !== 'full-island') return;
     this.fullIslandLoadQueue = Array.from(this.packages.values())
-      .filter((pkg) => pkg.lifecyclePhase === 'queued')
+      .filter((pkg) => pkg.lifecyclePhase === 'queued' && !pkg.constructionPending)
       .sort((left, right) => right.priorityScore - left.priorityScore || left.distanceMetres - right.distanceMetres)
       .map((pkg) => pkg.id);
   }
@@ -3094,6 +3212,7 @@ export class WorldStreamingManager {
   }
 
   private schedulePackageLoad(pkg: StreamingPackage) {
+    if (pkg.constructionPending) return;
     if (pkg.loadState === 'loading' || pkg.loadState === 'loaded') return;
     this.setLifecycle(pkg, 'building', 0.02);
     pkg.error = undefined;
@@ -3400,14 +3519,29 @@ export class WorldStreamingManager {
       return this.reconcileVisibility();
     }
     const movedEnough = this.lastCameraPosition.distanceToSquared(context.cameraPosition) > 0.25;
+    const rotatedEnough = Boolean(
+      context.cameraDirection
+      && (
+        this.lastCameraDirection.lengthSq() < 0.5
+        || this.lastCameraDirection.dot(context.cameraDirection) < 0.996
+      ),
+    );
+    let hasPendingLevelTransition = false;
+    this.packages.forEach((pkg) => {
+      const targetLevel = pkg.desiredLevel === 'detail' && pkg.loadState !== 'loaded' ? 'mid' : pkg.desiredLevel;
+      if (pkg.visualLevel !== targetLevel) hasPendingLevelTransition = true;
+    });
     const contextChanged = context.force
       || movedEnough
+      || rotatedEnough
+      || hasPendingLevelTransition
       || context.mode !== this.lastMode
       || context.selectedPackageId !== this.lastSelectedPackageId
       || context.interiorPackageId !== this.lastInteriorPackageId;
     if (!contextChanged) return this.reconcileVisibility();
 
     this.lastCameraPosition.copy(context.cameraPosition);
+    if (context.cameraDirection) this.lastCameraDirection.copy(context.cameraDirection);
     this.lastMode = context.mode;
     this.lastSelectedPackageId = context.selectedPackageId;
     this.lastInteriorPackageId = context.interiorPackageId;
@@ -3446,12 +3580,22 @@ export class WorldStreamingManager {
       pkg.desiredLevel = horizontalWorldUnits <= midThreshold && context.mode !== 'plan' ? 'mid' : 'far';
     });
 
+    const visibleIds = context.visiblePackageIds ? new Set(context.visiblePackageIds) : null;
     this.activeDetailLimit = this.detailLimit(context.mode);
-    candidates.sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.distanceMetres - b.distanceMetres);
+    candidates.sort((a, b) => {
+      if (a.pinned !== b.pinned) return Number(b.pinned) - Number(a.pinned);
+      const aVisible = visibleIds ? visibleIds.has(a.id) : true;
+      const bVisible = visibleIds ? visibleIds.has(b.id) : true;
+      if (aVisible !== bVisible) return Number(bVisible) - Number(aVisible);
+      return a.distanceMetres - b.distanceMetres;
+    });
     candidates.forEach((pkg, index) => {
+      const inView = visibleIds ? visibleIds.has(pkg.id) : true;
       if (!pkg.pinned) pkg.priorityReason = index === 0 ? 'nearest' : 'visible';
-      pkg.visibleCandidate = true;
-      if (!pkg.pinned) pkg.priorityScore = (index === 0 ? 500_000 : 300_000) - pkg.distanceMetres;
+      pkg.visibleCandidate = inView;
+      if (!pkg.pinned) {
+        pkg.priorityScore = (inView ? (index === 0 ? 700_000 : 500_000) : 200_000) - pkg.distanceMetres;
+      }
     });
     const desiredDetail = new Set(candidates.slice(0, this.activeDetailLimit).map((pkg) => pkg.id));
     candidates.filter((pkg) => pkg.pinned).forEach((pkg) => desiredDetail.add(pkg.id));
@@ -3473,7 +3617,8 @@ export class WorldStreamingManager {
       if (!desiredDetail.has(pkg.id) && pkg.desiredLevel === 'far' && pkg.loadState === 'loading') this.cancelPackageLoad(pkg);
       let nextLevel = pkg.desiredLevel;
       if (nextLevel === 'detail' && pkg.loadState !== 'loaded') nextLevel = 'mid';
-      const dwellComplete = elapsedSeconds - pkg.lastLevelChangeSeconds >= 0.75;
+      const upgradingToDetail = nextLevel === 'detail' && pkg.visualLevel !== 'detail';
+      const dwellComplete = upgradingToDetail || elapsedSeconds - pkg.lastLevelChangeSeconds >= 0.75;
       if (context.force || pkg.pinned || dwellComplete) {
         if (pkg.visualLevel !== nextLevel) {
           pkg.visualLevel = nextLevel;

@@ -1,0 +1,303 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "name": "Privacy door starts closed in the existing bathroom entrance"
+    },
+    {
+      "passed": true,
+      "name": "Actual closed leaf fits its collider and clears both wall-pocket skins",
+      "evidence": {
+        "bounds": {
+          "min": [
+            0.13750002145767215,
+            0.017999999225139618,
+            -0.17400000004749744
+          ],
+          "max": [
+            1.1984999996125698,
+            2.48799991607666,
+            -0.12599999995250255
+          ]
+        },
+        "collision": {
+          "min": [
+            0.13750000000000007,
+            0.018,
+            -0.178
+          ],
+          "max": [
+            1.2005000000000001,
+            2.488,
+            -0.122
+          ]
+        },
+        "enclosed": true,
+        "skinIntersections": 0,
+        "pocketFaceClearance": 0.010999999952502545,
+        "oldStaticLeaf": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Dragging across the door only changes the view"
+    },
+    {
+      "passed": true,
+      "name": "Opaque scenery blocks clicking the toilet door"
+    },
+    {
+      "passed": true,
+      "name": "Clicking the actual privacy panel opens the door directly"
+    },
+    {
+      "passed": true,
+      "name": "Door retracts into its pocket and clears a full walking passage",
+      "evidence": {
+        "mode": "open",
+        "type": "pocket sliding privacy door",
+        "openFraction": 1,
+        "clearWidth": 0.964,
+        "transitioning": false,
+        "obstructed": false,
+        "leafX": -0.3475,
+        "openingHeight": 2.49
+      }
+    },
+    {
+      "passed": true,
+      "name": "Open leaf and its pulls fit inside the actual wall pocket",
+      "evidence": {
+        "bounds": {
+          "min": [
+            -0.8699999785423278,
+            0.017999999225139618,
+            -0.17400000004749744
+          ],
+          "max": [
+            0.1909999996125698,
+            2.48799991607666,
+            -0.12599999995250255
+          ]
+        },
+        "collision": {
+          "min": [
+            -0.8699999999999999,
+            0.018,
+            -0.178
+          ],
+          "max": [
+            0.19299999999999998,
+            2.488,
+            -0.122
+          ]
+        },
+        "enclosed": true,
+        "skinIntersections": 0,
+        "pocketFaceClearance": 0.010999999952502545,
+        "oldStaticLeaf": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Outside touch plate closes the parked door"
+    },
+    {
+      "passed": true,
+      "name": "Closed door physically blocks walking into the bathroom",
+      "evidence": [
+        0.66,
+        1.65,
+        0.118
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Open door permits walking through the real bathroom entrance",
+      "evidence": [
+        0.66,
+        1.65,
+        -0.551
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Inside touch plate closes the door from the bathroom"
+    },
+    {
+      "passed": true,
+      "name": "Closed door also blocks walking out of the bathroom",
+      "evidence": [
+        0.5,
+        1.65,
+        -0.418
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Clicking the inside panel opens the door"
+    },
+    {
+      "passed": true,
+      "name": "Open door permits walking back into the living room",
+      "evidence": [
+        0.5,
+        1.65,
+        0.838
+      ]
+    },
+    {
+      "passed": true,
+      "name": "Closing pauses safely when the doorway is occupied",
+      "evidence": {
+        "mode": "closed",
+        "type": "pocket sliding privacy door",
+        "openFraction": 0.7919,
+        "clearWidth": 0.7543,
+        "transitioning": true,
+        "obstructed": true,
+        "leafX": -0.1378,
+        "openingHeight": 2.49
+      }
+    },
+    {
+      "passed": true,
+      "name": "Paused leaf collider does not overlap the player body",
+      "evidence": {
+        "bounds": {
+          "min": [
+            -0.6603287166266354,
+            0.017999999225139618,
+            -0.17400000004749744
+          ],
+          "max": [
+            0.4006712615282623,
+            2.48799991607666,
+            -0.12599999995250255
+          ]
+        },
+        "collision": {
+          "min": [
+            -0.6603287380843075,
+            0.018,
+            -0.178
+          ],
+          "max": [
+            0.4026712619156925,
+            2.488,
+            -0.122
+          ]
+        },
+        "enclosed": true,
+        "skinIntersections": 0,
+        "pocketFaceClearance": 0.010999999952502545,
+        "oldStaticLeaf": false
+      }
+    },
+    {
+      "passed": true,
+      "name": "Door finishes closing once the doorway is clear",
+      "evidence": {
+        "mode": "closed",
+        "type": "pocket sliding privacy door",
+        "openFraction": 0,
+        "clearWidth": 0,
+        "transitioning": false,
+        "obstructed": false,
+        "leafX": 0.66,
+        "openingHeight": 2.49
+      }
+    },
+    {
+      "passed": true,
+      "name": "A second click reverses motion without snapping the leaf",
+      "evidence": {
+        "before": {
+          "mode": "open",
+          "type": "pocket sliding privacy door",
+          "openFraction": 0.6583,
+          "clearWidth": 0.6197,
+          "transitioning": true,
+          "obstructed": false,
+          "leafX": -0.0032,
+          "openingHeight": 2.49
+        },
+        "after": {
+          "mode": "closed",
+          "type": "pocket sliding privacy door",
+          "openFraction": 0.6583,
+          "clearWidth": 0.6197,
+          "transitioning": true,
+          "obstructed": false,
+          "leafX": -0.0032,
+          "openingHeight": 2.49
+        }
+      }
+    },
+    {
+      "passed": true,
+      "name": "Live reduced motion opens the door without a slide animation"
+    },
+    {
+      "passed": true,
+      "name": "Reduced motion still prevents closing through the player"
+    },
+    {
+      "passed": true,
+      "name": "Reduced-motion closure completes after the doorway clears"
+    },
+    {
+      "passed": true,
+      "name": "Tapping the privacy door opens it on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Tapping the outside plate closes the open door on a phone"
+    },
+    {
+      "passed": true,
+      "name": "Tapping the inside plate opens the door on a phone"
+    },
+    {
+      "passed": true,
+      "name": "The existing smart WC remains intact and accessible"
+    },
+    {
+      "passed": true,
+      "name": "Soaking tub still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Window still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Weather station still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Bed TV remote still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "Lounge radio still opens its own menu"
+    },
+    {
+      "passed": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "closed-outside",
+    "open-outside",
+    "closed-inside",
+    "open-inside",
+    "phone-closed",
+    "phone-open",
+    "bathroom-with-door-open",
+    "toilet-access",
+    "final-door"
+  ]
+}

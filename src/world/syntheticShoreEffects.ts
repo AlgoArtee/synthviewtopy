@@ -41,7 +41,7 @@ export interface SyntheticShoreEffects {
   waterHeight(x: number, z: number, elapsedSeconds: number): number;
   getCoastSample(x: number, z: number): { distance: number; along: number; normalX: number; normalZ: number };
   setUnderwater(underwater: boolean | null): void;
-  update(camera: THREE.Camera, elapsedSeconds: number): void;
+  update(camera: THREE.Camera, elapsedSeconds: number, precomputedSurfaceY?: number): void;
   renderReflection(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, elapsedSeconds: number): void;
   getCygnusState(): CygnusSkyState;
   getEnvironment(): ShoreEnvironmentState;
@@ -587,7 +587,10 @@ export function createSyntheticShoreEffects(options: SyntheticShoreEffectsOption
   };
   applyEnvironment();
 
-  const update = (camera: THREE.Camera, elapsedSeconds: number): void => {
+  const lastReflectionCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
+  const lastReflectionCamQuat = new THREE.Quaternion(Number.NaN, Number.NaN, Number.NaN, Number.NaN);
+
+  const update = (camera: THREE.Camera, elapsedSeconds: number, precomputedSurfaceY?: number): void => {
     if (disposed) return;
     group.updateWorldMatrix(true, true);
     shoreToWorld.copy(frame.matrixWorld);
@@ -612,7 +615,9 @@ export function createSyntheticShoreEffects(options: SyntheticShoreEffectsOption
     skyMaterial.uniforms.uTime.value = elapsedSeconds;
     rain.position.copy(localCamera.position);
     rain.material.uniforms.uTime.value = currentTime;
-    const surfaceY = sampleWaterHeight(localCamera.position.z, -localCamera.position.x, currentTime);
+    const surfaceY = precomputedSurfaceY !== undefined && Number.isFinite(precomputedSurfaceY)
+      ? precomputedSurfaceY
+      : sampleWaterHeight(localCamera.position.z, -localCamera.position.x, currentTime);
     applyUnderwater(underwaterOverride ?? localCamera.position.y < surfaceY - 0.08);
     skyMaterial.uniforms.uDepth.value = Math.max(0, surfaceY - localCamera.position.y);
     underwaterParticles.position.copy(localCamera.position);
@@ -627,7 +632,12 @@ export function createSyntheticShoreEffects(options: SyntheticShoreEffectsOption
 
   const renderReflection = (renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     camera: THREE.PerspectiveCamera, elapsedSeconds: number): void => {
-    if (disposed || underwater || quality === 'low' || !environment.reflections || !group.visible || elapsedSeconds - lastReflectionTime < 1 / 20) return;
+    if (disposed || underwater || quality === 'low' || !environment.reflections || !group.visible) return;
+    const cameraMoved = camera.position.distanceToSquared(lastReflectionCamPos) > 1e-5
+      || Math.abs(camera.quaternion.dot(lastReflectionCamQuat)) < 0.999995;
+    if (!cameraMoved && elapsedSeconds - lastReflectionTime < (1 / 12)) return;
+    lastReflectionCamPos.copy(camera.position);
+    lastReflectionCamQuat.copy(camera.quaternion);
     if (!reflectionTarget) {
       reflectionTarget = new THREE.WebGLRenderTarget(1, 1, {
         type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter,

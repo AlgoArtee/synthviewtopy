@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CityRoundedBoxGeometry } from './osCityGeometry';
 import type { OsCityWeather } from './osCityExterior';
-import { createCityGhostHolograms } from './osCityHolograms';
+import { createCityStreetHolograms } from './osCityStreetHolograms';
 
 // Exterior miniatures use 0.70 scene units per metre, calibrated to the 1.05-unit car height.
 export const CITY_SCALE = {unitsPerMetre:.70,carHeightMetres:1.50,personMinMetres:1.60,personMaxMetres:1.84,previousMeanScale:.89,personMeshHeight:1.628};
@@ -95,7 +95,7 @@ export function createOsCityLife() {
   const legs=instances('Bridges · walking legs',legGeo,new THREE.MeshStandardMaterial({color:'#1a2631',roughness:.9}),people.length*2);
   const arms=instances('Bridges · swinging arms',armGeo,new THREE.MeshStandardMaterial({color:'#32404c',roughness:.88}),people.length*2);
 
-  const ghosts=createCityGhostHolograms();group.add(ghosts.group);group.userData.ready=ghosts.ready;
+  const projections=createCityStreetHolograms();group.add(projections.group);group.userData.ready=projections.ready;
 
   const steamMap=texture(c=>{for(let i=0;i<15;i++){const x=30+rnd()*68,y=30+rnd()*68,r=18+rnd()*28;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffffff75');g.addColorStop(.45,'#ffffff38');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,128,128);}});
   const vents=[v(-7.97,3.3,-16),v(1.98,.9,-24),v(-7.97,-4.3,-29),v(2.0,-5.7,-41),v(-7.96,7.5,-38),v(2.0,4.4,-60),v(-7.96,-8,-13),v(2.0,-8,-19)];
@@ -115,13 +115,12 @@ export function createOsCityLife() {
   const heights=people.map(p=>p.height*CITY_SCALE.personMeshHeight);
   const scaleReport={...CITY_SCALE,personSceneHeights:[Math.min(...heights),Math.max(...heights)],meanPersonScale:people.reduce((n,p)=>n+p.height,0)/people.length,reductionFraction:1-(people.reduce((n,p)=>n+p.height,0)/people.length)/CITY_SCALE.previousMeanScale,headLengthsReduced:(1-(people.reduce((n,p)=>n+p.height,0)/people.length)/CITY_SCALE.previousMeanScale)*7.5};
   group.traverse(object=>{const material=(object as THREE.Mesh).material;if(material)(Array.isArray(material)?material:[material]).forEach(mat=>{if(mat instanceof THREE.MeshBasicMaterial)neonAtmosphere.register(mat,'neon',object.name);else if(mat instanceof THREE.MeshStandardMaterial)neonAtmosphere.register(mat,'surface',object.name);});});
-  const snapshot={scale:scaleReport,carCount,pedestrianCount:people.length,hologramCount:2,steamVentCount:vents.length,time:0,timeOfDay:'day' as CityTimeOfDay,lighting:neonAtmosphere.snapshot(),carZ:[] as number[],pedestrianX:[] as number[],steamSample:[] as number[],hologramYaw:[] as number[],holograms:ghosts.snapshot};group.userData.animation=snapshot;
-  function setWeather(mode:OsCityWeather,timeOfDay:CityTimeOfDay='day',season:CitySeason='summer'){weather=mode;const p=getCityWeatherPreset(mode,timeOfDay,season),raining=p.wetness>.2;headReflections.visible=tailReflections.visible=raining;underglow.visible=neonPools.visible=raining;steamMat.uniforms.uDensity.value=raining?.34:mode==='snow'?.32:.21;neonAtmosphere.setWeather(mode,timeOfDay,season);snapshot.timeOfDay=timeOfDay;snapshot.lighting=neonAtmosphere.snapshot();}
+  const snapshot={scale:scaleReport,carCount,pedestrianCount:people.length,hologramCount:2,steamVentCount:vents.length,time:0,timeOfDay:'day' as CityTimeOfDay,lighting:neonAtmosphere.snapshot(),carZ:[] as number[],pedestrianX:[] as number[],steamSample:[] as number[],hologramYaw:[] as number[],holograms:projections.snapshot};group.userData.animation=snapshot;
+  function setWeather(mode:OsCityWeather,timeOfDay:CityTimeOfDay='day',season:CitySeason='summer'){weather=mode;projections.setWeather(mode,timeOfDay,season);const p=getCityWeatherPreset(mode,timeOfDay,season),raining=p.wetness>.2;headReflections.visible=tailReflections.visible=raining;underglow.visible=neonPools.visible=raining;steamMat.uniforms.uDensity.value=raining?.34:mode==='snow'?.32:.21;neonAtmosphere.setWeather(mode,timeOfDay,season);snapshot.timeOfDay=timeOfDay;snapshot.lighting=neonAtmosphere.snapshot();}
   let lastTime=-1;
   const personBase=new THREE.Matrix4(), personCombined=new THREE.Matrix4(), reflectionMatrix=new THREE.Matrix4(), hiddenMatrix=new THREE.Matrix4().makeScale(0,0,0).setPosition(-3,-30,-60), reflectionScale=new THREE.Vector3();
   function update(elapsed:number){
     if(elapsed===lastTime)return;lastTime=elapsed;
-    ghosts.update(elapsed);
     const carLanes=[-6.23,-4.09,-1.91,.23];
     cars.forEach((car,i)=>{const direction=car.lane<2?-1:1,speed=[2.25,2.8,2.55,3.1][car.lane];const distance=(car.slot*(126/11)+car.lane*2.13+car.phase-elapsed*speed*direction+12600)%126;car.z=-8-distance;matrix(carLanes[car.lane],roadY,car.z,direction<0?0:Math.PI);dummy.scale.set(1.12,1,1.12+(car.paint%4)*.075);dummy.updateMatrix();const m=dummy.matrix;paints[car.paint].setMatrixAt(car.paintSlot,m);vehicleGlass[car.paint].setMatrixAt(car.paintSlot,m);carParts.forEach(p=>p.setMatrixAt(i,m));reflectionMatrix.copy(m).scale(reflectionScale.set(car.width,1,car.stretch));headReflections.setMatrixAt(i,reflectionMatrix);tailReflections.setMatrixAt(i,reflectionMatrix);});
     [...paints,...vehicleGlass,...carParts].forEach(m=>m.instanceMatrix.needsUpdate=true);
@@ -132,8 +131,8 @@ export function createOsCityLife() {
     });[personBody,longCoats,legs,arms].forEach(m=>m.instanceMatrix.needsUpdate=true);
     for(let i=0;i<steamCount;i++){const origin=vents[Math.floor(i/18)],age=(steamPhases[i]+elapsed*(.075+(i%3)*.006))%1,side=origin.x<-3?1:-1,p=i*3;steamPositions[p]=origin.x+side*(.16+age*.65)+Math.sin(age*8+i)*age*.18;steamPositions[p+1]=origin.y+age*3.9;steamPositions[p+2]=origin.z+Math.sin(age*5+i)*age*.38;steamSizes[i]=.28+age*1.45;steamOpacities[i]=Math.sin(age*Math.PI)**1.6;}
     for(const a of ['position','aSize','aOpacity'])steamGeo.getAttribute(a).needsUpdate=true;
-    snapshot.time=+elapsed.toFixed(3);snapshot.carZ=cars.slice(0,4).map(c=>+c.z.toFixed(3));snapshot.pedestrianX=people.slice(0,4).map(p=>+p.x.toFixed(3));snapshot.steamSample=Array.from(steamPositions.slice(0,3),n=>+n.toFixed(3));snapshot.hologramYaw=ghosts.snapshot.yaw;
+    snapshot.time=+elapsed.toFixed(3);snapshot.carZ=cars.slice(0,4).map(c=>+c.z.toFixed(3));snapshot.pedestrianX=people.slice(0,4).map(p=>+p.x.toFixed(3));snapshot.steamSample=Array.from(steamPositions.slice(0,3),n=>+n.toFixed(3));snapshot.hologramYaw=projections.snapshot.yaw;
   }
   setWeather('rain');update(0);
-  return {group,setWeather,update};
+  return {group,setWeather,update,updateProjections:projections.update};
 }

@@ -19,7 +19,10 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
   });
   camera.layers.enable(1);
   const isCity = !!scene.userData.apartment?.northCity;
-  if (isCity) scene.userData.performance = { lighting: prepareCityLightShaders(scene) };
+  if (isCity) {
+    renderer.transmissionResolutionScale = 0.5;
+    scene.userData.performance = { lighting: prepareCityLightShaders(scene) };
+  }
   const reflections = isCity ? restrictCityReflections(scene, camera) : undefined;
   // The reflection probe renders six faces. Its static shadow maps only need
   // one update, including on the first capture before the composer exists.
@@ -82,6 +85,31 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
           scene.environmentIntensity = citySettings.environmentIntensity;
           renderer.shadowMap.needsUpdate = true;
           await compileCityMaterials(renderer, scene, camera, composer.renderTarget1);
+          reflections?.warmAll(renderer);
+          // Warm all textures, transmission FBO, and shader variants across cardinal directions once on initial load.
+          if (appliedEnvironment === 0) {
+            const savedPos = camera.position.clone();
+            const savedQuat = camera.quaternion.clone();
+            const prevTarget = renderer.getRenderTarget();
+            try {
+              renderer.setRenderTarget(composer.renderTarget1);
+              for (const [px, py, pz, tx, ty, tz] of [
+                [-2.18, 1.65, 3.7, -3, 1.47, -1.5],
+                [0.2, 1.65, 1.8, -0.1, 1.4, 6.0],
+                [3.8, 1.65, -5.0, 55, -17, 10],
+              ] as const) {
+                camera.position.set(px, py, pz);
+                camera.lookAt(tx, ty, tz);
+                camera.updateMatrixWorld(true);
+                renderer.render(scene, camera);
+              }
+            } finally {
+              renderer.setRenderTarget(prevTarget);
+              camera.position.copy(savedPos);
+              camera.quaternion.copy(savedQuat);
+              camera.updateMatrixWorld(true);
+            }
+          }
           appliedEnvironment = revision;
         } finally { target.dispose(); }
       }
@@ -124,8 +152,12 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
     aoFogUniforms.aoCameraNear.value=camera.near;aoFogUniforms.aoCameraFar.value=camera.far;
     aoFogUniforms.aoFogDensity.value=scene.userData.apartment?.northCity&&scene.fog instanceof THREE.FogExp2?scene.fog.density:0;
     camera.layers.disable(1);
+    const restoreAo = scene.userData.applyAoCulling?.(camera) as (() => void) | null | undefined;
     try { renderAO(renderer, writeBuffer, readBuffer, deltaTime, maskActive); }
-    finally { camera.layers.enable(1); }
+    finally {
+      restoreAo?.();
+      camera.layers.enable(1);
+    }
   };
   composer.addPass(ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .12, .35, 1.6);
@@ -152,15 +184,22 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
   renderer.shadowMap.needsUpdate = true;
 
   let composerPixelRatio = renderer.getPixelRatio();
+  let currentWidth = innerWidth;
+  let currentHeight = innerHeight;
+  function updateAoSize() {
+    const scale = renderer.getPixelRatio() * (coarse ? .5 : isCity ? .68 : .75);
+    ao.setSize(Math.max(1, Math.round(currentWidth * scale)), Math.max(1, Math.round(currentHeight * scale)));
+  }
   function resize(width: number, height: number) {
+    currentWidth = width;
+    currentHeight = height;
     if (composerPixelRatio !== renderer.getPixelRatio()) {
       composerPixelRatio = renderer.getPixelRatio();
       composer.setPixelRatio(composerPixelRatio);
     }
     composer.setSize(width, height);
     // Half-resolution denoised AO on touch devices keeps navigation responsive.
-    const scale = renderer.getPixelRatio() * (coarse ? .5 : .75);
-    ao.setSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+    updateAoSize();
     antialias.uniforms.resolution.value.set(1 / (width * renderer.getPixelRatio()), 1 / (height * renderer.getPixelRatio()));
   }
   resize(innerWidth, innerHeight);
@@ -168,7 +207,20 @@ export function createRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.
   return {
     ready,
     getSnapshot: () => ({ environmentPending: requestedEnvironment !== appliedEnvironment, environmentRevision: appliedEnvironment }),
-    render() { if (disposed) return; reflections?.beginFrame();updateColorResponse();renderer.info.reset(); composer.render(); },
+    render() {
+      if (disposed) return;
+      reflections?.beginFrame();
+      updateColorResponse();
+      renderer.info.reset();
+      const restorePortals = renderer.shadowMap.needsUpdate
+        ? null
+        : (scene.userData.applyPortalCulling?.(camera) as (() => void) | null | undefined);
+      try {
+        composer.render();
+      } finally {
+        restorePortals?.();
+      }
+    },
     resize,
     refreshEnvironment,
     dispose() {

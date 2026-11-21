@@ -20,6 +20,7 @@ try {
   await page.addInitScript(() => localStorage.removeItem('youtopy_saved_project'));
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForFunction(() => Boolean(window.labIsland?.getProductionExportPlan));
+  await page.evaluate(() => window.labIsland.ready);
   await page.waitForTimeout(900);
 
   const audit = await page.evaluate(async () => {

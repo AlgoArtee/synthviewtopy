@@ -170,6 +170,7 @@ export class SyntheticShoreScene {
   private dragLookFallback = false;
   private fallbackPointerReady = false;
   private lastUnlockAt = -Infinity;
+  private doorShadowUpdateUntil = -Infinity;
   private readonly onExit: () => void;
 
   constructor(renderer: THREE.WebGLRenderer, onExit: () => void, movement?: { speedKilometresPerHour: number; turboEnabled: boolean }) {
@@ -622,6 +623,7 @@ export class SyntheticShoreScene {
     this.sunlight.color.set(light.sunColor);
     this.sunlight.intensity = light.sunIntensity;
     this.sunlight.position.fromArray(light.sunPosition);
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   setInteractionListener(listener: (() => void) | null) {
@@ -689,6 +691,10 @@ export class SyntheticShoreScene {
     }
     const result = this.venues.perform(actionId);
     this.interactionMessage = result.message;
+    if (actionId === 'toggle-house-door') {
+      this.doorShadowUpdateUntil = this.elapsed + 1.25;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
     if (actionId === 'toggle-music') {
       try { await this.audio.setPlaying(!this.audio.getSnapshot().playing); }
       catch { this.interactionMessage = 'Music could not start. Press Play to try again.'; }
@@ -955,7 +961,9 @@ export class SyntheticShoreScene {
       }
     }
     if (!this.disposed && !this.exiting) {
-      this.localWaterHeight = this.effects.waterHeight(this.camera.position.x, this.camera.position.z, elapsed);
+      if (this.moving && !this.swimming) {
+        this.localWaterHeight = this.effects.waterHeight(this.camera.position.x, this.camera.position.z, elapsed);
+      }
       this.localWaterDepth = Math.max(0, this.localWaterHeight - this.groundY);
       const submerged = this.underwater
         ? this.camera.position.y < this.localWaterHeight + 0.08
@@ -966,8 +974,11 @@ export class SyntheticShoreScene {
         this.applyLighting();
         this.interactionListener?.();
       }
-      this.effects.update(this.camera, elapsed);
+      this.effects.update(this.camera, elapsed, this.localWaterHeight);
       this.venues.update(elapsed, this.audio.getSnapshot().playing);
+      if (elapsed <= this.doorShadowUpdateUntil) {
+        this.renderer.shadowMap.needsUpdate = true;
+      }
       this.refreshNearbyHotspot();
       this.effects.renderReflection(this.renderer, this.scene, this.camera, elapsed);
       this.movementHudElapsed += dt;

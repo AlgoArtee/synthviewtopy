@@ -10,6 +10,7 @@ import {
   WALK_JUMP_TAP_HEIGHT_METRES,
   WALK_JUMP_TAP_SPEED,
   WALK_RADIUS,
+  WALK_FAST_SPEED,
   WALK_SPEED,
   WALK_STEP_HEIGHT,
   WALK_TURBO_SPEED,
@@ -156,6 +157,7 @@ export class WalkController {
   private readonly onInteract?: () => void;
   private readonly raycaster = new THREE.Raycaster();
   private readonly walkables: THREE.Object3D[] = [];
+  private readonly walkableBounds: THREE.Box3[] = [];
   private readonly underwalkSurfaces: UnderwalkSurface[] = [];
   private readonly obstacleBounds: THREE.Box3[] = [];
   // `obstacleBounds` remains the cheap broad phase (and is intentionally kept
@@ -472,9 +474,11 @@ export class WalkController {
         this.residentSpatialCandidates[kind] = 0;
       });
     this.residentSpatialCellCount = 0;
+    this.walkableBounds.length = 0;
 
     this.walkables.forEach((walkable, index) => {
       const bounds = new THREE.Box3().setFromObject(walkable, true);
+      this.walkableBounds[index] = bounds;
       this.addSpatialBounds('walkables', index, bounds);
     });
     this.obstacleBounds.forEach((bounds, index) => {
@@ -707,7 +711,11 @@ export class WalkController {
       // The WALK speed field is authoritative for ordinary movement. Keeping
       // it independent of keyboard modifiers makes an entered km/h value
       // predictable and suitable for accessibility or scale checks.
-      const speed = this.turboEnabled ? WALK_TURBO_SPEED : this.walkSpeed;
+      const speed = this.turboEnabled
+        ? WALK_TURBO_SPEED
+        : this.externalIntent.sprint
+          ? Math.max(this.walkSpeed, WALK_FAST_SPEED)
+          : this.walkSpeed;
       this.currentSpeed = Math.hypot(inputX, inputZ) > 0 ? speed : 0;
 
       if (this.currentSpeed > 0) {
@@ -777,18 +785,7 @@ export class WalkController {
     }
 
     if (!this.isJumping && this.grounded && this.groundY !== null) {
-      const insideRaisedSurface = this.findUnderwalkSurface(
-        this.camera.position.x,
-        this.camera.position.z,
-        this.groundY,
-        this.groundY + 0.015,
-        this.groundY + WALK_EYE_HEIGHT,
-      ) !== null;
-      if (insideRaisedSurface) {
-        this.restoreLastSafePosition();
-      } else {
-        this.rememberSafePosition();
-      }
+      this.rememberSafePosition();
     }
   }
 
@@ -854,7 +851,16 @@ export class WalkController {
     this.walkableQueryObjects.length = 0;
     walkableIndices.forEach((index) => {
       const walkable = this.walkables[index];
-      if (walkable) this.walkableQueryObjects.push(walkable);
+      if (!walkable) return;
+      const bounds = this.walkableBounds[index];
+      if (
+        bounds
+        && !bounds.isEmpty()
+        && (x < bounds.min.x - 0.05 || x > bounds.max.x + 0.05 || z < bounds.min.z - 0.05 || z > bounds.max.z + 0.05)
+      ) {
+        return;
+      }
+      this.walkableQueryObjects.push(walkable);
     });
     const intersections = this.raycaster.intersectObjects(this.walkableQueryObjects, false);
     const hit = intersections[0];
@@ -1047,18 +1053,9 @@ export class WalkController {
     bodyBottom: number,
     bodyTop: number,
   ) {
-    const underwalkAccessIndices = this.queryNavigationSpatialIndices(
-      'underwalkAccessVolumes',
-      x,
-      z,
-    );
-    const insideUnderwalkAccess = underwalkAccessIndices.some(
-      (index) => {
-        const volume = this.underwalkAccessVolumes[index];
-        return Boolean(volume) && this.isInsideAccessVolume(volume, x, z, bodyBottom, bodyTop);
-      },
-    );
-    if (insideUnderwalkAccess) return null;
+    const surfaceIndices = this.queryNavigationSpatialIndices('underwalkSurfaces', x, z);
+    if (surfaceIndices.length === 0) return null;
+    let accessChecked = false;
     const sampleOffset = WALK_RADIUS * 0.78;
     const samples: readonly (readonly [number, number])[] = [
       [0, 0],
@@ -1067,7 +1064,6 @@ export class WalkController {
       [0, sampleOffset],
       [0, -sampleOffset],
     ];
-    const surfaceIndices = this.queryNavigationSpatialIndices('underwalkSurfaces', x, z);
     for (const index of surfaceIndices) {
       const surface = this.underwalkSurfaces[index];
       if (!surface) continue;
@@ -1082,6 +1078,21 @@ export class WalkController {
         || bounds.max.y <= ground + NAVIGATION_LAYER_EPSILON
       ) {
         continue;
+      }
+      if (!accessChecked) {
+        accessChecked = true;
+        const underwalkAccessIndices = this.queryNavigationSpatialIndices(
+          'underwalkAccessVolumes',
+          x,
+          z,
+        );
+        const insideUnderwalkAccess = underwalkAccessIndices.some(
+          (accessIndex) => {
+            const volume = this.underwalkAccessVolumes[accessIndex];
+            return Boolean(volume) && this.isInsideAccessVolume(volume, x, z, bodyBottom, bodyTop);
+          },
+        );
+        if (insideUnderwalkAccess) return null;
       }
       for (const [offsetX, offsetZ] of samples) {
         const sampleX = x + offsetX;

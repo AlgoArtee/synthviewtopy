@@ -1,0 +1,614 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "The workstation has a new RGB gaming chair"
+    },
+    {
+      "pass": true,
+      "name": "Finite native geometry replaces the old stool and has a live collider",
+      "evidence": {
+        "meshes": 89,
+        "triangles": 203840,
+        "finite": true,
+        "bounds": {
+          "min": [
+            -0.4274857422709465,
+            0.0020000003278255463,
+            3.7529056444273405
+          ],
+          "max": [
+            0.449355605181182,
+            1.5661182833133374,
+            4.776519932604212
+          ]
+        },
+        "oldStool": false,
+        "casters": [
+          {
+            "name": "Chair · ten soft twin-caster wheels",
+            "count": 10
+          },
+          {
+            "name": "Chair · caster axle hubs",
+            "count": 10
+          },
+          {
+            "name": "Chair · illuminated caster rings",
+            "count": 10
+          }
+        ],
+        "liveCollider": true,
+        "earGroups": 12
+      }
+    },
+    {
+      "pass": true,
+      "name": "Five twin casters rest on the floor",
+      "evidence": {
+        "meshes": 89,
+        "triangles": 203840,
+        "finite": true,
+        "bounds": {
+          "min": [
+            -0.4274857422709465,
+            0.0020000003278255463,
+            3.7529056444273405
+          ],
+          "max": [
+            0.449355605181182,
+            1.5661182833133374,
+            4.776519932604212
+          ]
+        },
+        "oldStool": false,
+        "casters": [
+          {
+            "name": "Chair · ten soft twin-caster wheels",
+            "count": 10
+          },
+          {
+            "name": "Chair · caster axle hubs",
+            "count": 10
+          },
+          {
+            "name": "Chair · illuminated caster rings",
+            "count": 10
+          }
+        ],
+        "liveCollider": true,
+        "earGroups": 12
+      }
+    },
+    {
+      "pass": true,
+      "name": "Rainbow colors continuously animate around the chair"
+    },
+    {
+      "pass": true,
+      "name": "Clicking the actual chair opens its own menu"
+    },
+    {
+      "pass": true,
+      "name": "The transparent crystal frame also opens the chair menu"
+    },
+    {
+      "pass": true,
+      "name": "The chair menu pauses walking"
+    },
+    {
+      "pass": true,
+      "name": "A color swatch selects a fixed glowing color"
+    },
+    {
+      "pass": true,
+      "name": "Fixed lighting retains the selected color"
+    },
+    {
+      "pass": true,
+      "name": "The frame lights can be switched off"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes the rainbow animation"
+    },
+    {
+      "pass": true,
+      "name": "Reduced-motion adjustments set the visible mechanisms directly",
+      "evidence": {
+        "model": "Felis R9 · crystal cat-ear gaming chair",
+        "settings": {
+          "height": 0.58,
+          "recline": 140,
+          "swivel": 0,
+          "tilt": 0,
+          "tension": 0.6,
+          "footrest": 1,
+          "roll": 0.15,
+          "seatDepth": 0.035,
+          "headrest": 0.08,
+          "lumbar": 1,
+          "armHeight": 0.3,
+          "armWidth": 0.4,
+          "armDepth": 0.06,
+          "armAngle": 15,
+          "brightness": 0.75,
+          "speed": 1.2,
+          "lighting": "rainbow",
+          "color": "#ff72ce",
+          "tiltLocked": true,
+          "castersLocked": true,
+          "ventilation": 0,
+          "heat": 0,
+          "massage": false
+        },
+        "actual": {
+          "height": 0.58,
+          "recline": 140,
+          "swivel": 0,
+          "tilt": 0,
+          "footrest": 1,
+          "roll": 0.15,
+          "seatDepth": 0.035,
+          "headrest": 0.08,
+          "lumbar": 1,
+          "armHeight": 0.3,
+          "armWidth": 0.4,
+          "armDepth": 0.06,
+          "armAngle": 15
+        },
+        "position": [
+          0,
+          0,
+          4.33
+        ],
+        "transitioning": false,
+        "obstructed": false,
+        "obstruction": "none",
+        "saved": true,
+        "reducedMotion": true,
+        "lightTime": 8.3,
+        "lighting": "rainbow",
+        "renderedBrightness": 0.75,
+        "currentColor": "#0055ff",
+        "collider": {
+          "min": [
+            -0.49897416762251756,
+            0.3141279113821417,
+            3.1228654766105186
+          ],
+          "max": [
+            0.4989741676225176,
+            1.325637964693355,
+            5.245
+          ]
+        },
+        "features": [
+          "Gas lift",
+          "95–145° recline",
+          "360° swivel",
+          "Synchronous tilt and tension",
+          "4D armrests",
+          "Seat-depth slider",
+          "Headrest and lumbar adjustment",
+          "Retractable footrest",
+          "Twin-wheel caster brakes",
+          "Seat ventilation",
+          "Heated cushion",
+          "Lumbar massage",
+          "Rainbow or fixed RGB lighting",
+          "Woven upholstery and double stitching",
+          "Neck and waist comfort pillows",
+          "RGB suspension panels"
+        ],
+        "panelOpen": false,
+        "seated": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Normal posture adjustments animate"
+    },
+    {
+      "pass": true,
+      "name": "Posture adjustments finish at the selected values"
+    },
+    {
+      "pass": true,
+      "name": "Locked caster brakes prevent rolling"
+    },
+    {
+      "pass": true,
+      "name": "Unlocked casters allow pulling the chair back"
+    },
+    {
+      "pass": true,
+      "name": "Seat ventilation drives the real impeller"
+    },
+    {
+      "pass": true,
+      "name": "Opaque scenery blocks selecting the chair behind it"
+    },
+    {
+      "pass": true,
+      "name": "The chair physically stops walking through its seat"
+    },
+    {
+      "pass": true,
+      "name": "The chair menu fits a phone"
+    },
+    {
+      "pass": true,
+      "name": "Touching the chair opens the same controls"
+    },
+    {
+      "pass": true,
+      "name": "Color and ergonomic adjustments survive reload"
+    },
+    {
+      "pass": true,
+      "name": "The room guide includes the gaming chair"
+    },
+    {
+      "pass": true,
+      "name": "Owned GPU resources and colliders dispose exactly once",
+      "evidence": {
+        "counts": {
+          "geometry": 89,
+          "material": 15,
+          "texture": 4,
+          "instance": 3
+        },
+        "expected": {
+          "geometry": 89,
+          "material": 15,
+          "texture": 4,
+          "instance": 3
+        },
+        "colliders": 0,
+        "sanitized": {
+          "model": "Felis R9 · crystal cat-ear gaming chair",
+          "settings": {
+            "height": 0.5,
+            "recline": 105,
+            "swivel": 0,
+            "tilt": 0,
+            "tension": 0.6,
+            "footrest": 0,
+            "roll": 0.15,
+            "seatDepth": 0,
+            "headrest": 0.025,
+            "lumbar": 0.45,
+            "armHeight": 0.23,
+            "armWidth": 0.36,
+            "armDepth": 0,
+            "armAngle": 0,
+            "brightness": 0.75,
+            "speed": 0.8,
+            "lighting": "rainbow",
+            "color": "#8d72ff",
+            "tiltLocked": true,
+            "castersLocked": true,
+            "ventilation": 0,
+            "heat": 0,
+            "massage": false
+          },
+          "actual": {
+            "height": 0.5,
+            "recline": 105,
+            "swivel": 0,
+            "tilt": 0,
+            "footrest": 0,
+            "roll": 0.15,
+            "seatDepth": 0,
+            "headrest": 0.025,
+            "lumbar": 0.45,
+            "armHeight": 0.23,
+            "armWidth": 0.36,
+            "armDepth": 0,
+            "armAngle": 0
+          },
+          "position": [
+            0,
+            0,
+            4.33
+          ],
+          "transitioning": false,
+          "obstructed": false,
+          "obstruction": "none",
+          "saved": true,
+          "reducedMotion": false,
+          "lightTime": 0,
+          "lighting": "rainbow",
+          "renderedBrightness": 0.75,
+          "currentColor": "#ff0000",
+          "collider": {
+            "min": [
+              -0.4274857422709465,
+              0.23412791138214176,
+              3.7529056444273405
+            ],
+            "max": [
+              0.4274857422709465,
+              1.5661182833133374,
+              4.705
+            ]
+          },
+          "features": [
+            "Gas lift",
+            "95–145° recline",
+            "360° swivel",
+            "Synchronous tilt and tension",
+            "4D armrests",
+            "Seat-depth slider",
+            "Headrest and lumbar adjustment",
+            "Retractable footrest",
+            "Twin-wheel caster brakes",
+            "Seat ventilation",
+            "Heated cushion",
+            "Lumbar massage",
+            "Rainbow or fixed RGB lighting",
+            "Woven upholstery and double stitching",
+            "Neck and waist comfort pillows",
+            "RGB suspension panels"
+          ]
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Invalid stored settings cannot create broken geometry"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "front-rainbow",
+    "upholstery-close",
+    "back-rainbow",
+    "side-mechanisms",
+    "comfort-pillows-and-panels",
+    "suspension-panel-close",
+    "woven-stitching-close",
+    "rainbow-motion",
+    "menu-position",
+    "menu-lighting",
+    "fixed-pink",
+    "lights-off",
+    "adjusted-recline",
+    "reclined-side-footrest",
+    "menu-support",
+    "phone-lighting-menu",
+    "guide-saved-cyan",
+    "final-reference"
+  ],
+  "geometry": {
+    "meshes": 89,
+    "triangles": 203840,
+    "finite": true,
+    "bounds": {
+      "min": [
+        -0.4274857422709465,
+        0.0020000003278255463,
+        3.7529056444273405
+      ],
+      "max": [
+        0.449355605181182,
+        1.5661182833133374,
+        4.776519932604212
+      ]
+    },
+    "oldStool": false,
+    "casters": [
+      {
+        "name": "Chair · ten soft twin-caster wheels",
+        "count": 10
+      },
+      {
+        "name": "Chair · caster axle hubs",
+        "count": 10
+      },
+      {
+        "name": "Chair · illuminated caster rings",
+        "count": 10
+      }
+    ],
+    "liveCollider": true,
+    "earGroups": 12
+  },
+  "disposal": {
+    "counts": {
+      "geometry": 89,
+      "material": 15,
+      "texture": 4,
+      "instance": 3
+    },
+    "expected": {
+      "geometry": 89,
+      "material": 15,
+      "texture": 4,
+      "instance": 3
+    },
+    "colliders": 0,
+    "sanitized": {
+      "model": "Felis R9 · crystal cat-ear gaming chair",
+      "settings": {
+        "height": 0.5,
+        "recline": 105,
+        "swivel": 0,
+        "tilt": 0,
+        "tension": 0.6,
+        "footrest": 0,
+        "roll": 0.15,
+        "seatDepth": 0,
+        "headrest": 0.025,
+        "lumbar": 0.45,
+        "armHeight": 0.23,
+        "armWidth": 0.36,
+        "armDepth": 0,
+        "armAngle": 0,
+        "brightness": 0.75,
+        "speed": 0.8,
+        "lighting": "rainbow",
+        "color": "#8d72ff",
+        "tiltLocked": true,
+        "castersLocked": true,
+        "ventilation": 0,
+        "heat": 0,
+        "massage": false
+      },
+      "actual": {
+        "height": 0.5,
+        "recline": 105,
+        "swivel": 0,
+        "tilt": 0,
+        "footrest": 0,
+        "roll": 0.15,
+        "seatDepth": 0,
+        "headrest": 0.025,
+        "lumbar": 0.45,
+        "armHeight": 0.23,
+        "armWidth": 0.36,
+        "armDepth": 0,
+        "armAngle": 0
+      },
+      "position": [
+        0,
+        0,
+        4.33
+      ],
+      "transitioning": false,
+      "obstructed": false,
+      "obstruction": "none",
+      "saved": true,
+      "reducedMotion": false,
+      "lightTime": 0,
+      "lighting": "rainbow",
+      "renderedBrightness": 0.75,
+      "currentColor": "#ff0000",
+      "collider": {
+        "min": [
+          -0.4274857422709465,
+          0.23412791138214176,
+          3.7529056444273405
+        ],
+        "max": [
+          0.4274857422709465,
+          1.5661182833133374,
+          4.705
+        ]
+      },
+      "features": [
+        "Gas lift",
+        "95–145° recline",
+        "360° swivel",
+        "Synchronous tilt and tension",
+        "4D armrests",
+        "Seat-depth slider",
+        "Headrest and lumbar adjustment",
+        "Retractable footrest",
+        "Twin-wheel caster brakes",
+        "Seat ventilation",
+        "Heated cushion",
+        "Lumbar massage",
+        "Rainbow or fixed RGB lighting",
+        "Woven upholstery and double stitching",
+        "Neck and waist comfort pillows",
+        "RGB suspension panels"
+      ]
+    }
+  },
+  "final": {
+    "model": "Felis R9 · crystal cat-ear gaming chair",
+    "settings": {
+      "height": 0.5,
+      "recline": 105,
+      "swivel": 0,
+      "tilt": 0,
+      "tension": 0.6,
+      "footrest": 0,
+      "roll": 0.15,
+      "seatDepth": 0,
+      "headrest": 0.025,
+      "lumbar": 0.45,
+      "armHeight": 0.23,
+      "armWidth": 0.36,
+      "armDepth": 0,
+      "armAngle": 0,
+      "brightness": 0.75,
+      "speed": 0.8,
+      "lighting": "rainbow",
+      "color": "#8d72ff",
+      "tiltLocked": true,
+      "castersLocked": true,
+      "ventilation": 0,
+      "heat": 0,
+      "massage": false
+    },
+    "actual": {
+      "height": 0.5,
+      "recline": 105,
+      "swivel": 0,
+      "tilt": 0,
+      "footrest": 0,
+      "roll": 0.15,
+      "seatDepth": 0,
+      "headrest": 0.025,
+      "lumbar": 0.45,
+      "armHeight": 0.23,
+      "armWidth": 0.36,
+      "armDepth": 0,
+      "armAngle": 0
+    },
+    "position": [
+      0,
+      0,
+      4.33
+    ],
+    "transitioning": false,
+    "obstructed": false,
+    "obstruction": "none",
+    "saved": true,
+    "reducedMotion": false,
+    "lightTime": 3.0832,
+    "lighting": "rainbow",
+    "renderedBrightness": 0.75,
+    "currentColor": "#ff00bf",
+    "collider": {
+      "min": [
+        -0.4274857422709465,
+        0.23412791138214176,
+        3.7529056444273405
+      ],
+      "max": [
+        0.4274857422709465,
+        1.5661182833133374,
+        4.705
+      ]
+    },
+    "features": [
+      "Gas lift",
+      "95–145° recline",
+      "360° swivel",
+      "Synchronous tilt and tension",
+      "4D armrests",
+      "Seat-depth slider",
+      "Headrest and lumbar adjustment",
+      "Retractable footrest",
+      "Twin-wheel caster brakes",
+      "Seat ventilation",
+      "Heated cushion",
+      "Lumbar massage",
+      "Rainbow or fixed RGB lighting",
+      "Woven upholstery and double stitching",
+      "Neck and waist comfort pillows",
+      "RGB suspension panels"
+    ],
+    "panelOpen": false,
+    "seated": false
+  }
+}

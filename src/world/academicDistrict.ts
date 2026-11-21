@@ -1,3 +1,5 @@
+import { buildAcademicTreeSystemSteps } from './academicTrees';
+import { finishBuild, eachBuildStep, mapBuildSteps, traverseBuildSteps, type BuildSteps } from './cooperativeBuild';
 import * as THREE from 'three';
 import {
   BIOME_RING_RADIUS,
@@ -2483,38 +2485,52 @@ function createAcademicEntrancePathNetwork(
  * Repeated windows, vegetation, columns, and paving share geometry/materials;
  * semantic roots remain separate so navigation, interaction, and export stay editable.
  */
-export function buildAcademicDistrictExtension(
+export function *buildAcademicDistrictExtensionSteps(
   definition: DistrictDefinition,
   districtGroup: THREE.Group,
   hub: THREE.Vector3,
   tangent: THREE.Vector3,
   radial: THREE.Vector3,
-): AcademicDistrictBuildResult {
+): BuildSteps<AcademicDistrictBuildResult> {
   const materials = createMaterials();
+  yield;
   const facilities: THREE.Group[] = [];
+  yield;
   const features: THREE.Object3D[] = [];
+  yield;
   const localRoads: THREE.Mesh[] = [];
+  yield;
   const extensionRecords = ACADEMIC_CAMPUS_BUILDINGS.filter((record) => !record.existing);
+  yield;
 
-  extensionRecords.forEach((record) => {
+  (yield* eachBuildStep(extensionRecords, (record) => {
     const position = campusPoint(hub, tangent, radial, record.location);
     const building = createBuilding(definition, record, position, facingYaw(position, hub), materials);
     districtGroup.add(building);
     facilities.push(building);
-  });
+  }));
+  yield;
 
   const primaryHall = districtGroup.children.find((child) => child.userData.academicPrimary === true);
+  yield;
   const primaryRouteStart = primaryHall?.userData.walkAccess?.routeStart as [number, number, number] | undefined;
+  yield;
   const processionalStart = campusPoint(hub, tangent, radial, [0, -54]);
+  yield;
   const processionalEnd = primaryRouteStart
     ? new THREE.Vector3().fromArray(primaryRouteStart)
     : campusPoint(hub, tangent, radial, [0, -5]);
+  yield;
   const processionalBaseName = `${definition.id}__ACADEMIC_PROCESSIONAL_ROAD`;
+  yield;
   const fountainCourt = districtGroup.children.find(
     (child) => child.userData.semanticName === ACADEMIC_FOUNTAIN_COURT_NAME,
   );
+  yield;
   const processionalDirection = processionalEnd.clone().sub(processionalStart).setY(0).normalize();
+  yield;
   const courtCenter = fountainCourt?.position.clone().setY(0);
+  yield;
   const courtProjection = courtCenter
     ? THREE.MathUtils.clamp(
       courtCenter.clone().sub(processionalStart).dot(processionalDirection),
@@ -2522,13 +2538,18 @@ export function buildAcademicDistrictExtension(
       processionalStart.distanceTo(processionalEnd),
     )
     : 0;
+  yield;
   const projectedCourtCenter = processionalStart.clone().addScaledVector(processionalDirection, courtProjection);
+  yield;
   const courtOffsetFromAxis = courtCenter?.distanceTo(projectedCourtCenter) ?? Number.POSITIVE_INFINITY;
+  yield;
   const courtLiesOnRoute = Boolean(courtCenter)
     && courtProjection > 3.2
     && courtProjection < processionalStart.distanceTo(processionalEnd) - 3.2
     && courtOffsetFromAxis < 1.6;
+  yield;
   const processionalWaypoints = [processionalStart];
+  yield;
 
   if (courtCenter && courtLiesOnRoute) {
     // The Well occupies the old straight ceremonial axis. A broad, symmetric
@@ -2543,9 +2564,11 @@ export function buildAcademicDistrictExtension(
       projectedCourtCenter.clone().addScaledVector(processionalDirection, 2.3),
     );
   }
+  yield;
   processionalWaypoints.push(processionalEnd);
+  yield;
 
-  const processionalPaths = processionalWaypoints.slice(0, -1).map((start, index) => {
+  const processionalPaths = (yield* mapBuildSteps(processionalWaypoints.slice(0, -1), (start, index) => {
     const path = addGroundPath(
       districtGroup,
       definition.id,
@@ -2567,8 +2590,10 @@ export function buildAcademicDistrictExtension(
     path.userData.servesFacility = 'Blackwood University Great Hall';
     path.userData.servesFacilities = ['Blackwood University Great Hall'];
     return path;
-  });
+  }));
+  yield;
   localRoads.push(...processionalPaths);
+  yield;
 
   const entrancePaths = createAcademicEntrancePathNetwork(
     definition,
@@ -2579,28 +2604,43 @@ export function buildAcademicDistrictExtension(
     materials,
     processionalPaths,
   );
+  yield;
   localRoads.push(...entrancePaths);
+  yield;
   const leafLitter = createPathLeafLitter(definition, localRoads, materials);
+  yield;
   districtGroup.add(leafLitter);
+  yield;
   features.push(leafLitter);
+  yield;
 
   const mainGate = createMainGate(definition, hub, tangent, radial, materials);
+  yield;
   const gothicBoundary = createCollegiateGothicBoundary(definition, hub, tangent, radial, materials);
+  yield;
   const vintageBenches = createVintageCampusBenches(definition, districtGroup, hub, tangent, radial, materials);
-  const academicTrees = buildAcademicTreeSystem(hub, vintageBenches.userData.benchAnchors);
-  academicTrees.traverse((object) => {
+  yield;
+  const academicTrees = (yield* buildAcademicTreeSystemSteps(hub, vintageBenches.userData.benchAnchors));
+  yield;
+  (yield* traverseBuildSteps(academicTrees, (object) => {
     object.userData.districtId = definition.id;
-  });
+  }));
+  yield;
   const canalEdge = createCanalEdge(definition, hub, tangent, radial, materials);
+  yield;
   districtGroup.userData.academicCanal = canalEdge.userData.academicCanal;
+  yield;
   districtGroup.userData.academicGateOpen = true;
+  yield;
   districtGroup.userData.academicGateLightPhase = 'day';
-  mainGate.traverse((object) => {
+  yield;
+  (yield* traverseBuildSteps(mainGate, (object) => {
     if (object.userData.academicGateLeaf === true) object.rotation.y = Number(object.userData.openYaw);
     if (object.userData.academicGateCollider === true) object.userData.navObstacle = false;
-  });
+  }));
+  yield;
 
-  [
+  (yield* eachBuildStep([
     mainGate,
     gothicBoundary,
     createCentralQuadrangle(definition, hub, tangent, radial, materials),
@@ -2612,15 +2652,17 @@ export function buildAcademicDistrictExtension(
     vintageBenches,
     academicTrees,
     addHiddenDiscoveries(definition, hub, tangent, radial, materials),
-  ].forEach((feature) => {
+  ], (feature) => {
     districtGroup.add(feature);
     features.push(feature);
-  });
+  }));
+  yield;
 
   districtGroup.userData.academicMaterialsProcedural = [
     'weathered limestone', 'dark slate', 'old oak', 'tarnished brass', 'oxidized copper',
     'wet cobblestone', 'leaf-strewn earth path', 'leaded glass', 'iron', 'moss', 'aged plaster',
   ];
+  yield;
   districtGroup.userData.academicComponentHierarchy = {
     entrance: ['gatehouses', 'porter lodge', 'wrought-iron leaves', 'notice board', 'processional road'],
     quadrangles: ['central lawn', 'cloisters', 'statue', 'reading gardens', 'second court'],
@@ -2633,6 +2675,7 @@ export function buildAcademicDistrictExtension(
     boundary: ['carved stone piers', 'wrought-iron railings', 'pointed arches', 'quatrefoils', 'botanical ironwork', 'biodome garden gates', 'coastal railway gate'],
     service: ['boiler court', 'delivery alleys', 'coal doors', 'maintenance sheds'],
   };
+  yield;
   districtGroup.userData.academicOptimization = {
     sharedProceduralMaterials: true,
     sharedGeometry: true,
@@ -2642,11 +2685,26 @@ export function buildAcademicDistrictExtension(
     staticBakedLook: 'emissive windows and lantern pools replace per-window lights',
     navigation: 'precise wall and fence segments with explicit gate gaps; decorative detail is non-colliding unless needed',
   };
+  yield;
   districtGroup.userData.interiorAvailable = false;
+  yield;
   districtGroup.userData.academicInteriors = 'removed';
+  yield;
   districtGroup.userData.academicTreePopulation = academicTrees.userData.academicTreePopulation;
+  yield;
   districtGroup.userData.academicBoundary = gothicBoundary.userData;
+  yield;
   return { facilities, features, localRoads };
+}
+
+export function buildAcademicDistrictExtension(
+  definition: DistrictDefinition,
+  districtGroup: THREE.Group,
+  hub: THREE.Vector3,
+  tangent: THREE.Vector3,
+  radial: THREE.Vector3,
+): AcademicDistrictBuildResult {
+  return finishBuild(buildAcademicDistrictExtensionSteps(definition, districtGroup, hub, tangent, radial));
 }
 
 const ASHCROFT_INSCRIPTION_SURFACE = 'ACADEMIC__ASHCROFT_EDITABLE_DOOR_INSCRIPTION';

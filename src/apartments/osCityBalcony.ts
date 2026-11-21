@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCityConditionsDisplay } from './osCityWeatherStation';
 import { CITY_BALCONY as B, CITY_BALCONY_DOOR as D } from './osCityLayout';
 import { createOsCityBalconyDoor } from './osCityBalconyDoor';
@@ -146,6 +147,51 @@ export function createOsCityBalcony(colliders: THREE.Box3[]) {
   for(const z of [-8.8,-7.1,-5.4,-3.6])box('Wall pipe fixing clip',[B.minX+.07,.375,z],[.04,.12,.026],metal);
   const doorFixture=createOsCityBalconyDoor(colliders,window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   group.add(doorFixture.group);group.userData.doorFixture=doorFixture;
+  // Batch static balcony pavers, balustrade hardware, drains, and foliage by material.
+  group.updateMatrixWorld(true);
+  const skip = new Set<THREE.Object3D>([station, doorFixture.group]);
+  const isSkipped = (object: THREE.Object3D) => {
+    for (let p: THREE.Object3D | null = object; p && p !== group; p = p.parent) if (skip.has(p)) return true;
+    return false;
+  };
+  type Bucket = { material: THREE.Material; castShadow: boolean; receiveShadow: boolean; geometries: THREE.BufferGeometry[] };
+  const buckets = new Map<string, Bucket>();
+  const matIds = new Map<THREE.Material, number>();
+  const toRemove: THREE.Mesh[] = [];
+  const originals = new Set<THREE.BufferGeometry>();
+  const inverse = group.matrixWorld.clone().invert();
+  const transform = new THREE.Matrix4();
+  group.traverse(o => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || isSkipped(o)) return;
+    const mat = o.material;
+    let matId = matIds.get(mat);
+    if (matId === undefined) { matId = matIds.size; matIds.set(mat, matId); }
+    const key = `${matId}|${o.castShadow ? 1 : 0}|${o.receiveShadow ? 1 : 0}`;
+    let bucket = buckets.get(key);
+    if (!bucket) { bucket = { material: mat, castShadow: o.castShadow, receiveShadow: o.receiveShadow, geometries: [] }; buckets.set(key, bucket); }
+    const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    transform.multiplyMatrices(inverse, o.matrixWorld);
+    geo.applyMatrix4(transform);
+    bucket.geometries.push(geo);
+    originals.add(o.geometry);
+    toRemove.push(o);
+  });
+  for (const mesh of toRemove) mesh.removeFromParent();
+  originals.forEach(g => g.dispose());
+  for (const bucket of buckets.values()) {
+    const commonAttrs = Object.keys(bucket.geometries[0].attributes).filter(name => bucket.geometries.every(g => g.hasAttribute(name)));
+    for (const g of bucket.geometries) {
+      for (const name of Object.keys(g.attributes)) if (!commonAttrs.includes(name)) g.deleteAttribute(name);
+    }
+    const merged = mergeGeometries(bucket.geometries, false);
+    bucket.geometries.forEach(g => g.dispose());
+    if (!merged) continue;
+    const batch = new THREE.Mesh(merged, bucket.material);
+    batch.name = 'Balcony · static architectural batch';
+    batch.castShadow = bucket.castShadow;
+    batch.receiveShadow = bucket.receiveShadow;
+    group.add(batch);
+  }
   group.userData.layout={...B,door:{...D,state:'open',type:'sliding',clearWidth:D.maxX-D.minX},railHeight:1.15,floorHeight:0,ceiling:ceiling.userData.cover};
   group.userData.setWetness=(wetness:number)=>{paving.roughness=.6-.3*wetness;paving.clearcoat=.12+.53*wetness;};
   return group;

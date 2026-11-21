@@ -12,20 +12,81 @@
       "active": true,
       "scene": "synthetic-shore",
       "view": "ocean",
+      "camera": {
+        "requestedFieldOfView": 45,
+        "effectiveFieldOfView": 45,
+        "horizontalFieldOfView": 67.06819283404866,
+        "aspect": 1.6
+      },
       "position": [
         0,
-        2.42,
+        2.4818515069217097,
         18
       ],
       "direction": [
         0,
-        0.04254571051432262,
-        -0.9990945213125892
+        0.04219916553509743,
+        -0.999109218468202
       ],
       "surface": "silver sand",
       "moving": false,
+      "movement": {
+        "eyeHeightMetres": 1.62,
+        "configuredWalkSpeedKilometresPerHour": 6.5,
+        "turboEnabled": false,
+        "speedKilometresPerHour": 0,
+        "grounded": true,
+        "groundY": 0.8618515069217096,
+        "jumpState": "grounded",
+        "jumpHeld": false,
+        "jumpHeightMetres": 0,
+        "jumpHeightRangeMetres": [
+          0.55,
+          1.6
+        ],
+        "pointerLocked": false,
+        "lookMode": "idle",
+        "swimming": {
+          "mode": "walking",
+          "swimming": false,
+          "underwater": false,
+          "depthMetres": 0,
+          "waterDepthMetres": 0,
+          "waterHeightMetres": 0,
+          "floorHeightMetres": 0.862,
+          "floorClearanceMetres": 1.62,
+          "buoyancy": "standing",
+          "controls": {
+            "dive": "Ctrl / Q",
+            "ascend": "Space / E",
+            "swimming": "WASD / arrows; look to steer underwater"
+          }
+        }
+      },
+      "swimming": {
+        "mode": "walking",
+        "swimming": false,
+        "underwater": false,
+        "depthMetres": 0,
+        "waterDepthMetres": 0,
+        "waterHeightMetres": 0,
+        "floorHeightMetres": 0.862,
+        "floorClearanceMetres": 1.62,
+        "buoyancy": "standing",
+        "controls": {
+          "dive": "Ctrl / Q",
+          "ascend": "Space / E",
+          "swimming": "WASD / arrows; look to steer underwater"
+        }
+      },
+      "coast": {
+        "distance": -25.097614397491544,
+        "along": 320.60096821674074,
+        "normalX": 0.25823367724049434,
+        "normalZ": -0.9660824850595584
+      },
       "dragging": false,
-      "elapsed": 15.4156,
+      "elapsed": 9.7507,
       "cygnusX1": {
         "visible": true,
         "fixedWorldBearing": true,
@@ -35,8 +96,8 @@
           "inViewport": true,
           "elevationDegrees": 19.2,
           "screenPosition": {
-            "x": 0.426,
-            "y": 0.246
+            "x": 0.393,
+            "y": 0.131
           }
         },
         "companion": {
@@ -44,16 +105,71 @@
           "inViewport": true,
           "elevationDegrees": 22.8,
           "screenPosition": {
-            "x": 0.598,
-            "y": 0.185
+            "x": 0.642,
+            "y": 0.042
           }
         },
         "animation": {
           "coronaPeriodSeconds": 8,
-          "coronaPhase": 0.9269499999999999,
-          "coronaPulse": -0.8965018959394675,
+          "coronaPhase": 0.21883750000000002,
+          "coronaPulse": -0.19455107768907934,
           "streamTransitSeconds": 10,
           "streamDirection": "companion-to-black-hole"
+        }
+      },
+      "environment": {
+        "timeOfDay": "day",
+        "weather": "clear",
+        "waveHeight": 1.2,
+        "waterSpeed": 1,
+        "waterColor": "#047888",
+        "reflections": true
+      },
+      "interactions": {
+        "nearby": null,
+        "active": null,
+        "message": "",
+        "venues": {
+          "club": {
+            "name": "Silver Frequency",
+            "position": [
+              -48,
+              1.9905143329994617,
+              46
+            ],
+            "musicPlaying": false,
+            "canopyClearHeight": 8.4,
+            "canopySoffitY": 10.390514332999462,
+            "roofTopY": 10.990514332999462,
+            "signBottomY": 11.290514332999463,
+            "signTopY": 15.290514332999463,
+            "signFacesOcean": true,
+            "signDoubleSided": false
+          },
+          "house": {
+            "name": "Tidal House",
+            "position": [
+              68,
+              2.1688502968970376,
+              60
+            ],
+            "doorOpen": false,
+            "doorProgress": 0,
+            "lightsOn": true
+          },
+          "cocktail": null,
+          "hotspotIds": [
+            "club-dj",
+            "club-bar",
+            "beach-house"
+          ]
+        },
+        "audio": {
+          "playing": false,
+          "volume": 0.32,
+          "track": "tidal",
+          "trackName": "Tidal / 86 BPM",
+          "available": true
         }
       },
       "landmarks": {
@@ -68,9 +184,9 @@
           58
         ],
         "island": [
-          0,
+          42,
           16,
-          850
+          560
         ],
         "citySide": "right",
         "oceanSide": "left",
@@ -91,20 +207,81 @@
       "active": true,
       "scene": "synthetic-shore",
       "view": "ocean",
+      "camera": {
+        "requestedFieldOfView": 45,
+        "effectiveFieldOfView": 45,
+        "horizontalFieldOfView": 67.06819283404866,
+        "aspect": 1.6
+      },
       "position": [
         0,
-        2.3528,
-        16.319999999999993
+        2.4396269264939487,
+        16.515652777734775
       ],
       "direction": [
         0,
-        0.04254571051432262,
-        -0.9990945213125892
+        0.04219916553509743,
+        -0.999109218468202
       ],
       "surface": "silver sand",
-      "moving": true,
+      "moving": false,
+      "movement": {
+        "eyeHeightMetres": 1.62,
+        "configuredWalkSpeedKilometresPerHour": 6.5,
+        "turboEnabled": false,
+        "speedKilometresPerHour": 0,
+        "grounded": true,
+        "groundY": 0.8196269264939489,
+        "jumpState": "grounded",
+        "jumpHeld": false,
+        "jumpHeightMetres": 0,
+        "jumpHeightRangeMetres": [
+          0.55,
+          1.6
+        ],
+        "pointerLocked": false,
+        "lookMode": "idle",
+        "swimming": {
+          "mode": "walking",
+          "swimming": false,
+          "underwater": false,
+          "depthMetres": 0,
+          "waterDepthMetres": 0,
+          "waterHeightMetres": 0,
+          "floorHeightMetres": 0.82,
+          "floorClearanceMetres": 1.62,
+          "buoyancy": "standing",
+          "controls": {
+            "dive": "Ctrl / Q",
+            "ascend": "Space / E",
+            "swimming": "WASD / arrows; look to steer underwater"
+          }
+        }
+      },
+      "swimming": {
+        "mode": "walking",
+        "swimming": false,
+        "underwater": false,
+        "depthMetres": 0,
+        "waterDepthMetres": 0,
+        "waterHeightMetres": 0,
+        "floorHeightMetres": 0.82,
+        "floorClearanceMetres": 1.62,
+        "buoyancy": "standing",
+        "controls": {
+          "dive": "Ctrl / Q",
+          "ascend": "Space / E",
+          "swimming": "WASD / arrows; look to steer underwater"
+        }
+      },
+      "coast": {
+        "distance": -23.665994400198034,
+        "along": 320.20885744209176,
+        "normalX": 0.2663577994167314,
+        "normalZ": -0.9638742255553242
+      },
       "dragging": false,
-      "elapsed": 16.565699999999982,
+      "elapsed": 10.1506,
       "cygnusX1": {
         "visible": true,
         "fixedWorldBearing": true,
@@ -114,8 +291,8 @@
           "inViewport": true,
           "elevationDegrees": 19.2,
           "screenPosition": {
-            "x": 0.426,
-            "y": 0.246
+            "x": 0.393,
+            "y": 0.131
           }
         },
         "companion": {
@@ -123,16 +300,71 @@
           "inViewport": true,
           "elevationDegrees": 22.8,
           "screenPosition": {
-            "x": 0.598,
-            "y": 0.185
+            "x": 0.642,
+            "y": 0.042
           }
         },
         "animation": {
           "coronaPeriodSeconds": 8,
-          "coronaPhase": 0.07071249999999774,
-          "coronaPulse": -0.9029118760584403,
+          "coronaPhase": 0.2688250000000001,
+          "coronaPulse": 0.11800535687531452,
           "streamTransitSeconds": 10,
           "streamDirection": "companion-to-black-hole"
+        }
+      },
+      "environment": {
+        "timeOfDay": "day",
+        "weather": "clear",
+        "waveHeight": 1.2,
+        "waterSpeed": 1,
+        "waterColor": "#047888",
+        "reflections": true
+      },
+      "interactions": {
+        "nearby": null,
+        "active": null,
+        "message": "",
+        "venues": {
+          "club": {
+            "name": "Silver Frequency",
+            "position": [
+              -48,
+              1.9905143329994617,
+              46
+            ],
+            "musicPlaying": false,
+            "canopyClearHeight": 8.4,
+            "canopySoffitY": 10.390514332999462,
+            "roofTopY": 10.990514332999462,
+            "signBottomY": 11.290514332999463,
+            "signTopY": 15.290514332999463,
+            "signFacesOcean": true,
+            "signDoubleSided": false
+          },
+          "house": {
+            "name": "Tidal House",
+            "position": [
+              68,
+              2.1688502968970376,
+              60
+            ],
+            "doorOpen": false,
+            "doorProgress": 0,
+            "lightsOn": true
+          },
+          "cocktail": null,
+          "hotspotIds": [
+            "club-dj",
+            "club-bar",
+            "beach-house"
+          ]
+        },
+        "audio": {
+          "playing": false,
+          "volume": 0.32,
+          "track": "tidal",
+          "trackName": "Tidal / 86 BPM",
+          "available": true
         }
       },
       "landmarks": {
@@ -147,9 +379,9 @@
           58
         ],
         "island": [
-          0,
+          42,
           16,
-          850
+          560
         ],
         "citySide": "right",
         "oceanSide": "left",
@@ -161,20 +393,81 @@
     "active": true,
     "scene": "synthetic-shore",
     "view": "ocean",
+    "camera": {
+      "requestedFieldOfView": 45,
+      "effectiveFieldOfView": 45,
+      "horizontalFieldOfView": 67.06819283404866,
+      "aspect": 1.6
+    },
     "position": [
       0,
-      2.42,
+      2.4818515069217097,
       18
     ],
     "direction": [
       0,
-      0.04254571051432262,
-      -0.9990945213125892
+      0.04219916553509743,
+      -0.999109218468202
     ],
     "surface": "silver sand",
     "moving": false,
+    "movement": {
+      "eyeHeightMetres": 1.62,
+      "configuredWalkSpeedKilometresPerHour": 6.5,
+      "turboEnabled": false,
+      "speedKilometresPerHour": 0,
+      "grounded": true,
+      "groundY": 0.8618515069217096,
+      "jumpState": "grounded",
+      "jumpHeld": false,
+      "jumpHeightMetres": 0,
+      "jumpHeightRangeMetres": [
+        0.55,
+        1.6
+      ],
+      "pointerLocked": false,
+      "lookMode": "idle",
+      "swimming": {
+        "mode": "walking",
+        "swimming": false,
+        "underwater": false,
+        "depthMetres": 0,
+        "waterDepthMetres": 0,
+        "waterHeightMetres": 0,
+        "floorHeightMetres": 0.862,
+        "floorClearanceMetres": 1.62,
+        "buoyancy": "standing",
+        "controls": {
+          "dive": "Ctrl / Q",
+          "ascend": "Space / E",
+          "swimming": "WASD / arrows; look to steer underwater"
+        }
+      }
+    },
+    "swimming": {
+      "mode": "walking",
+      "swimming": false,
+      "underwater": false,
+      "depthMetres": 0,
+      "waterDepthMetres": 0,
+      "waterHeightMetres": 0,
+      "floorHeightMetres": 0.862,
+      "floorClearanceMetres": 1.62,
+      "buoyancy": "standing",
+      "controls": {
+        "dive": "Ctrl / Q",
+        "ascend": "Space / E",
+        "swimming": "WASD / arrows; look to steer underwater"
+      }
+    },
+    "coast": {
+      "distance": -25.097614397491544,
+      "along": 320.60096821674074,
+      "normalX": 0.25823367724049434,
+      "normalZ": -0.9660824850595584
+    },
     "dragging": false,
-    "elapsed": 15.449,
+    "elapsed": 9.7674,
     "cygnusX1": {
       "visible": true,
       "fixedWorldBearing": true,
@@ -184,8 +477,8 @@
         "inViewport": true,
         "elevationDegrees": 19.2,
         "screenPosition": {
-          "x": 0.426,
-          "y": 0.246
+          "x": 0.393,
+          "y": 0.131
         }
       },
       "companion": {
@@ -193,16 +486,71 @@
         "inViewport": true,
         "elevationDegrees": 22.8,
         "screenPosition": {
-          "x": 0.598,
-          "y": 0.185
+          "x": 0.642,
+          "y": 0.042
         }
       },
       "animation": {
         "coronaPeriodSeconds": 8,
-        "coronaPhase": 0.931125,
-        "coronaPulse": -0.9078140791757671,
+        "coronaPhase": 0.22092500000000004,
+        "coronaPulse": -0.1816691811248405,
         "streamTransitSeconds": 10,
         "streamDirection": "companion-to-black-hole"
+      }
+    },
+    "environment": {
+      "timeOfDay": "day",
+      "weather": "clear",
+      "waveHeight": 1.2,
+      "waterSpeed": 1,
+      "waterColor": "#047888",
+      "reflections": true
+    },
+    "interactions": {
+      "nearby": null,
+      "active": null,
+      "message": "",
+      "venues": {
+        "club": {
+          "name": "Silver Frequency",
+          "position": [
+            -48,
+            1.9905143329994617,
+            46
+          ],
+          "musicPlaying": false,
+          "canopyClearHeight": 8.4,
+          "canopySoffitY": 10.390514332999462,
+          "roofTopY": 10.990514332999462,
+          "signBottomY": 11.290514332999463,
+          "signTopY": 15.290514332999463,
+          "signFacesOcean": true,
+          "signDoubleSided": false
+        },
+        "house": {
+          "name": "Tidal House",
+          "position": [
+            68,
+            2.1688502968970376,
+            60
+          ],
+          "doorOpen": false,
+          "doorProgress": 0,
+          "lightsOn": true
+        },
+        "cocktail": null,
+        "hotspotIds": [
+          "club-dj",
+          "club-bar",
+          "beach-house"
+        ]
+      },
+      "audio": {
+        "playing": false,
+        "volume": 0.32,
+        "track": "tidal",
+        "trackName": "Tidal / 86 BPM",
+        "available": true
       }
     },
     "landmarks": {
@@ -217,9 +565,9 @@
         58
       ],
       "island": [
-        0,
+        42,
         16,
-        850
+        560
       ],
       "citySide": "right",
       "oceanSide": "left",
@@ -227,8 +575,8 @@
     }
   },
   "stats": {
-    "calls": 73,
-    "triangles": 111879,
+    "calls": 95,
+    "triangles": 423141,
     "snapshot": {
       "application": "YouTopy Synthetic Shore",
       "mode": "synthetic-shore",
@@ -246,20 +594,81 @@
           "active": true,
           "scene": "synthetic-shore",
           "view": "pier",
+          "camera": {
+            "requestedFieldOfView": 45,
+            "effectiveFieldOfView": 45,
+            "horizontalFieldOfView": 67.06819283404866,
+            "aspect": 1.6
+          },
           "position": [
             -5,
-            1.98,
+            2.2081333375804895,
             7
           ],
           "direction": [
-            0.7342090183928305,
-            0.07580212027731384,
-            0.674678557442061
+            0.7344535635055774,
+            0.0712988991851593,
+            0.6749032745726926
           ],
           "surface": "silver sand",
           "moving": false,
+          "movement": {
+            "eyeHeightMetres": 1.62,
+            "configuredWalkSpeedKilometresPerHour": 6.5,
+            "turboEnabled": false,
+            "speedKilometresPerHour": 0,
+            "grounded": true,
+            "groundY": 0.5881333375804894,
+            "jumpState": "grounded",
+            "jumpHeld": false,
+            "jumpHeightMetres": 0,
+            "jumpHeightRangeMetres": [
+              0.55,
+              1.6
+            ],
+            "pointerLocked": false,
+            "lookMode": "idle",
+            "swimming": {
+              "mode": "walking",
+              "swimming": false,
+              "underwater": false,
+              "depthMetres": 0,
+              "waterDepthMetres": 0,
+              "waterHeightMetres": 0,
+              "floorHeightMetres": 0.588,
+              "floorClearanceMetres": 1.62,
+              "buoyancy": "standing",
+              "controls": {
+                "dive": "Ctrl / Q",
+                "ascend": "Space / E",
+                "swimming": "WASD / arrows; look to steer underwater"
+              }
+            }
+          },
+          "swimming": {
+            "mode": "walking",
+            "swimming": false,
+            "underwater": false,
+            "depthMetres": 0,
+            "waterDepthMetres": 0,
+            "waterHeightMetres": 0,
+            "floorHeightMetres": 0.588,
+            "floorClearanceMetres": 1.62,
+            "buoyancy": "standing",
+            "controls": {
+              "dive": "Ctrl / Q",
+              "ascend": "Space / E",
+              "swimming": "WASD / arrows; look to steer underwater"
+            }
+          },
+          "coast": {
+            "distance": -16.24217760090536,
+            "along": 314.773114031562,
+            "normalX": 0.3708293355880284,
+            "normalZ": -0.9287010304007105
+          },
           "dragging": false,
-          "elapsed": 16.5323,
+          "elapsed": 11.200700000000001,
           "cygnusX1": {
             "visible": true,
             "fixedWorldBearing": true,
@@ -269,8 +678,8 @@
               "inViewport": false,
               "elevationDegrees": 19.2,
               "screenPosition": {
-                "x": 0.941,
-                "y": 0.954
+                "x": 1.138,
+                "y": 1.151
               }
             },
             "companion": {
@@ -278,16 +687,71 @@
               "inViewport": false,
               "elevationDegrees": 22.8,
               "screenPosition": {
-                "x": 1.399,
-                "y": 1.276
+                "x": 1.798,
+                "y": 1.616
               }
             },
             "animation": {
               "coronaPeriodSeconds": 8,
-              "coronaPhase": 0.06653749999999992,
-              "coronaPulse": -0.913875255301778,
+              "coronaPhase": 0.40008750000000015,
+              "coronaPulse": 0.8093400239136307,
               "streamTransitSeconds": 10,
               "streamDirection": "companion-to-black-hole"
+            }
+          },
+          "environment": {
+            "timeOfDay": "day",
+            "weather": "clear",
+            "waveHeight": 1.2,
+            "waterSpeed": 1,
+            "waterColor": "#047888",
+            "reflections": true
+          },
+          "interactions": {
+            "nearby": null,
+            "active": null,
+            "message": "",
+            "venues": {
+              "club": {
+                "name": "Silver Frequency",
+                "position": [
+                  -48,
+                  1.9905143329994617,
+                  46
+                ],
+                "musicPlaying": false,
+                "canopyClearHeight": 8.4,
+                "canopySoffitY": 10.390514332999462,
+                "roofTopY": 10.990514332999462,
+                "signBottomY": 11.290514332999463,
+                "signTopY": 15.290514332999463,
+                "signFacesOcean": true,
+                "signDoubleSided": false
+              },
+              "house": {
+                "name": "Tidal House",
+                "position": [
+                  68,
+                  2.1688502968970376,
+                  60
+                ],
+                "doorOpen": false,
+                "doorProgress": 0,
+                "lightsOn": true
+              },
+              "cocktail": null,
+              "hotspotIds": [
+                "club-dj",
+                "club-bar",
+                "beach-house"
+              ]
+            },
+            "audio": {
+              "playing": false,
+              "volume": 0.32,
+              "track": "tidal",
+              "trackName": "Tidal / 86 BPM",
+              "available": true
             }
           },
           "landmarks": {
@@ -302,9 +766,9 @@
               58
             ],
             "island": [
-              0,
+              42,
               16,
-              850
+              560
             ],
             "citySide": "right",
             "oceanSide": "left",
@@ -313,8 +777,8 @@
         }
       },
       "performance": {
-        "drawCalls": 73,
-        "triangles": 111879,
+        "drawCalls": 95,
+        "triangles": 423141,
         "islandUpdatePaused": true
       }
     }
@@ -330,7 +794,7 @@
       0.8000000000000004,
       -566
     ],
-    "geometries": 140
+    "geometries": 97
   },
   "after": {
     "position": [
@@ -354,7 +818,7 @@
     "positionWorld": [
       0,
       1.692,
-      -547.003
+      -547.001
     ],
     "positionMetres": [
       0,
@@ -385,10 +849,10 @@
     "collisionSpatialIndex": {
       "cellSizeWorld": 8,
       "cellSizeMetres": 80,
-      "occupiedCellCount": 1262,
+      "occupiedCellCount": 1281,
       "residentCellCount": 1,
       "residentCandidates": {
-        "walkables": 16,
+        "walkables": 17,
         "obstacles": 0,
         "accessBounds": 0,
         "underwalkAccessVolumes": 0,
@@ -396,27 +860,27 @@
         "barriers": 1
       },
       "totalCandidates": {
-        "walkables": 41,
+        "walkables": 42,
         "obstacles": 102,
         "accessBounds": 60,
         "underwalkAccessVolumes": 2,
         "underwalkSurfaces": 6,
-        "barriers": 89
+        "barriers": 92
       }
     }
   },
   "memory": [
     {
-      "geometries": 325,
-      "textures": 44
+      "geometries": 260,
+      "textures": 62
     },
     {
-      "geometries": 325,
-      "textures": 44
+      "geometries": 260,
+      "textures": 62
     },
     {
-      "geometries": 325,
-      "textures": 44
+      "geometries": 260,
+      "textures": 62
     }
   ],
   "errors": []

@@ -1,0 +1,707 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Dancers are opt-in and absent on a fresh visit"
+    },
+    {
+      "pass": true,
+      "name": "Morning/day leave stair neon, lamps and upward projection off"
+    },
+    {
+      "pass": true,
+      "name": "Evening lights every stair line, terrace rim and all three brighter wall lamps"
+    },
+    {
+      "pass": true,
+      "name": "Club menu keyboard toggle adds the terrace and rooftop crowd with five instanced batches"
+    },
+    {
+      "pass": true,
+      "name": "Each landing has a distinct arrangement, with three dance styles and individual timing",
+      "evidence": [
+        {
+          "id": 0,
+          "level": 0,
+          "area": "terrace",
+          "activity": "dancing",
+          "position": [
+            7.210000000000001,
+            4.212,
+            9.940000000000001
+          ],
+          "height": 1.69,
+          "heading": -0.36,
+          "danceStyle": "sway",
+          "tempo": 0.94
+        },
+        {
+          "id": 1,
+          "level": 0,
+          "area": "terrace",
+          "activity": "dancing",
+          "position": [
+            8.235,
+            4.212,
+            8.635
+          ],
+          "height": 1.7249999999999999,
+          "heading": 0.55,
+          "danceStyle": "groove",
+          "tempo": 1.06
+        },
+        {
+          "id": 2,
+          "level": 1,
+          "area": "terrace",
+          "activity": "dancing",
+          "position": [
+            7.3125,
+            8.412,
+            8.519000000000002
+          ],
+          "height": 1.75,
+          "heading": 0.48,
+          "danceStyle": "hands-up",
+          "tempo": 1.02
+        },
+        {
+          "id": 3,
+          "level": 1,
+          "area": "terrace",
+          "activity": "dancing",
+          "position": [
+            8.235,
+            8.412,
+            10.027000000000001
+          ],
+          "height": 1.785,
+          "heading": -0.52,
+          "danceStyle": "sway",
+          "tempo": 0.91
+        },
+        {
+          "id": 4,
+          "level": 2,
+          "area": "terrace",
+          "activity": "dancing",
+          "position": [
+            7.7225,
+            12.612,
+            8.461
+          ],
+          "height": 1.69,
+          "heading": 1.05,
+          "danceStyle": "groove",
+          "tempo": 0.98
+        },
+        {
+          "id": 5,
+          "level": 2,
+          "area": "terrace",
+          "activity": "dancing",
+          "position": [
+            7.948,
+            12.612,
+            10.027000000000001
+          ],
+          "height": 1.7249999999999999,
+          "heading": -0.95,
+          "danceStyle": "hands-up",
+          "tempo": 1.08
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Relaxed guests also occupy different spots on each landing"
+    },
+    {
+      "pass": true,
+      "name": "Native dancing moves the bodies while every shoe stays planted"
+    },
+    {
+      "pass": true,
+      "name": "Half a minute of dancing preserves actual deck contact and fixed limb lengths",
+      "evidence": {
+        "minRailClearance": 0.2957793682813641,
+        "minGateClearance": 0.11085826978087443,
+        "minPairGap": 0.49420612956137155,
+        "maxFootGap": 0.012000160217285227,
+        "maxBoneError": 1.9833014563985785e-8,
+        "feetFixed": true,
+        "reducedFrozen": true,
+        "hiddenFrozen": true,
+        "geometryDisposals": 5,
+        "materialDisposals": 4,
+        "residents": [
+          {
+            "id": 0,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.210000000000001,
+              4.212,
+              9.940000000000001
+            ],
+            "height": 1.69,
+            "heading": -0.36,
+            "danceStyle": "sway",
+            "tempo": 0.94
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.235,
+              4.212,
+              8.635
+            ],
+            "height": 1.7249999999999999,
+            "heading": 0.55,
+            "danceStyle": "groove",
+            "tempo": 1.06
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.3125,
+              8.412,
+              8.519000000000002
+            ],
+            "height": 1.75,
+            "heading": 0.48,
+            "danceStyle": "hands-up",
+            "tempo": 1.02
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.235,
+              8.412,
+              10.027000000000001
+            ],
+            "height": 1.785,
+            "heading": -0.52,
+            "danceStyle": "sway",
+            "tempo": 0.91
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.7225,
+              12.612,
+              8.461
+            ],
+            "height": 1.69,
+            "heading": 1.05,
+            "danceStyle": "groove",
+            "tempo": 0.98
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.948,
+              12.612,
+              10.027000000000001
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.95,
+            "danceStyle": "hands-up",
+            "tempo": 1.08
+          },
+          {
+            "id": 6,
+            "level": 0,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              4.212,
+              8.45
+            ],
+            "height": 1.72,
+            "heading": 0.45,
+            "danceStyle": "sway",
+            "tempo": 1
+          },
+          {
+            "id": 7,
+            "level": 1,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              4.65,
+              8.412,
+              8.25
+            ],
+            "height": 1.72,
+            "heading": 0.10000000000000003,
+            "danceStyle": "sway",
+            "tempo": 1
+          },
+          {
+            "id": 8,
+            "level": 2,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.9,
+              12.612,
+              9.5
+            ],
+            "height": 1.72,
+            "heading": -0.24999999999999994,
+            "danceStyle": "sway",
+            "tempo": 1
+          }
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "All dancer poses clear railings, stair gates and each other",
+      "evidence": {
+        "minRailClearance": 0.2957793682813641,
+        "minGateClearance": 0.11085826978087443,
+        "minPairGap": 0.49420612956137155,
+        "maxFootGap": 0.012000160217285227,
+        "maxBoneError": 1.9833014563985785e-8,
+        "feetFixed": true,
+        "reducedFrozen": true,
+        "hiddenFrozen": true,
+        "geometryDisposals": 5,
+        "materialDisposals": 4,
+        "residents": [
+          {
+            "id": 0,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.210000000000001,
+              4.212,
+              9.940000000000001
+            ],
+            "height": 1.69,
+            "heading": -0.36,
+            "danceStyle": "sway",
+            "tempo": 0.94
+          },
+          {
+            "id": 1,
+            "level": 0,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.235,
+              4.212,
+              8.635
+            ],
+            "height": 1.7249999999999999,
+            "heading": 0.55,
+            "danceStyle": "groove",
+            "tempo": 1.06
+          },
+          {
+            "id": 2,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.3125,
+              8.412,
+              8.519000000000002
+            ],
+            "height": 1.75,
+            "heading": 0.48,
+            "danceStyle": "hands-up",
+            "tempo": 1.02
+          },
+          {
+            "id": 3,
+            "level": 1,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              8.235,
+              8.412,
+              10.027000000000001
+            ],
+            "height": 1.785,
+            "heading": -0.52,
+            "danceStyle": "sway",
+            "tempo": 0.91
+          },
+          {
+            "id": 4,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.7225,
+              12.612,
+              8.461
+            ],
+            "height": 1.69,
+            "heading": 1.05,
+            "danceStyle": "groove",
+            "tempo": 0.98
+          },
+          {
+            "id": 5,
+            "level": 2,
+            "area": "terrace",
+            "activity": "dancing",
+            "position": [
+              7.948,
+              12.612,
+              10.027000000000001
+            ],
+            "height": 1.7249999999999999,
+            "heading": -0.95,
+            "danceStyle": "hands-up",
+            "tempo": 1.08
+          },
+          {
+            "id": 6,
+            "level": 0,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.85,
+              4.212,
+              8.45
+            ],
+            "height": 1.72,
+            "heading": 0.45,
+            "danceStyle": "sway",
+            "tempo": 1
+          },
+          {
+            "id": 7,
+            "level": 1,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              4.65,
+              8.412,
+              8.25
+            ],
+            "height": 1.72,
+            "heading": 0.10000000000000003,
+            "danceStyle": "sway",
+            "tempo": 1
+          },
+          {
+            "id": 8,
+            "level": 2,
+            "area": "terrace",
+            "activity": "relaxing",
+            "position": [
+              3.9,
+              12.612,
+              9.5
+            ],
+            "height": 1.72,
+            "heading": -0.24999999999999994,
+            "danceStyle": "sway",
+            "tempo": 1
+          }
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Dancers freeze when hidden/reduced-motion and release resources once"
+    },
+    {
+      "pass": true,
+      "name": "Projection slider drives three upward roof lights alongside three plaza lights",
+      "evidence": [
+        {
+          "position": [
+            -4.45,
+            16.05,
+            6.7
+          ],
+          "target": [
+            -4.486489242016748,
+            47.71868872326278,
+            19.375582016084614
+          ],
+          "intensity": 216
+        },
+        {
+          "position": [
+            -1.45,
+            16.05,
+            6.7
+          ],
+          "target": [
+            2.328068013017478,
+            43.910103078813236,
+            14.745758604557839
+          ],
+          "intensity": 216
+        },
+        {
+          "position": [
+            1.55,
+            16.05,
+            6.7
+          ],
+          "target": [
+            5.669086960336756,
+            41.471321792691114,
+            13.291748801950225
+          ],
+          "intensity": 216
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Visible beam meshes actually extend upward from the roof",
+      "evidence": [
+        {
+          "start": [
+            62.05,
+            -21.95,
+            -40.1
+          ],
+          "end": [
+            62.0403635819555,
+            9.603229684664615,
+            -27.66383129459795
+          ],
+          "gain": 0.061200000000000004
+        },
+        {
+          "start": [
+            65.05,
+            -21.95,
+            -40.1
+          ],
+          "end": [
+            68.57263827821559,
+            5.781134406298111,
+            -32.22713538451537
+          ],
+          "gain": 0.061200000000000004
+        },
+        {
+          "start": [
+            68.05,
+            -21.95,
+            -40.1
+          ],
+          "end": [
+            71.86621558696304,
+            3.4474166889999367,
+            -33.455667929301136
+          ],
+          "gain": 0.061200000000000004
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes dancers, color cycling and both beam directions"
+    },
+    {
+      "pass": true,
+      "name": "Zero projection switches off every beam while people and stair lighting remain independent"
+    },
+    {
+      "pass": true,
+      "name": "Dancer checkbox removes people independently of disco lights"
+    },
+    {
+      "pass": true,
+      "name": "Extended club panel fits mobile and scrolls vertically"
+    },
+    {
+      "pass": true,
+      "name": "Daytime hides dancers and extinguishes every added light while preserving the choice"
+    },
+    {
+      "pass": true,
+      "name": "Evening restores the selected crowd without starting audio"
+    },
+    {
+      "pass": true,
+      "name": "Crowd and shared projection preferences survive reload without autoplay"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "geometry": {
+    "minRailClearance": 0.2957793682813641,
+    "minGateClearance": 0.11085826978087443,
+    "minPairGap": 0.49420612956137155,
+    "maxFootGap": 0.012000160217285227,
+    "maxBoneError": 1.9833014563985785e-8,
+    "feetFixed": true,
+    "reducedFrozen": true,
+    "hiddenFrozen": true,
+    "geometryDisposals": 5,
+    "materialDisposals": 4,
+    "residents": [
+      {
+        "id": 0,
+        "level": 0,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.210000000000001,
+          4.212,
+          9.940000000000001
+        ],
+        "height": 1.69,
+        "heading": -0.36,
+        "danceStyle": "sway",
+        "tempo": 0.94
+      },
+      {
+        "id": 1,
+        "level": 0,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          8.235,
+          4.212,
+          8.635
+        ],
+        "height": 1.7249999999999999,
+        "heading": 0.55,
+        "danceStyle": "groove",
+        "tempo": 1.06
+      },
+      {
+        "id": 2,
+        "level": 1,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.3125,
+          8.412,
+          8.519000000000002
+        ],
+        "height": 1.75,
+        "heading": 0.48,
+        "danceStyle": "hands-up",
+        "tempo": 1.02
+      },
+      {
+        "id": 3,
+        "level": 1,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          8.235,
+          8.412,
+          10.027000000000001
+        ],
+        "height": 1.785,
+        "heading": -0.52,
+        "danceStyle": "sway",
+        "tempo": 0.91
+      },
+      {
+        "id": 4,
+        "level": 2,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.7225,
+          12.612,
+          8.461
+        ],
+        "height": 1.69,
+        "heading": 1.05,
+        "danceStyle": "groove",
+        "tempo": 0.98
+      },
+      {
+        "id": 5,
+        "level": 2,
+        "area": "terrace",
+        "activity": "dancing",
+        "position": [
+          7.948,
+          12.612,
+          10.027000000000001
+        ],
+        "height": 1.7249999999999999,
+        "heading": -0.95,
+        "danceStyle": "hands-up",
+        "tempo": 1.08
+      },
+      {
+        "id": 6,
+        "level": 0,
+        "area": "terrace",
+        "activity": "relaxing",
+        "position": [
+          3.85,
+          4.212,
+          8.45
+        ],
+        "height": 1.72,
+        "heading": 0.45,
+        "danceStyle": "sway",
+        "tempo": 1
+      },
+      {
+        "id": 7,
+        "level": 1,
+        "area": "terrace",
+        "activity": "relaxing",
+        "position": [
+          4.65,
+          8.412,
+          8.25
+        ],
+        "height": 1.72,
+        "heading": 0.10000000000000003,
+        "danceStyle": "sway",
+        "tempo": 1
+      },
+      {
+        "id": 8,
+        "level": 2,
+        "area": "terrace",
+        "activity": "relaxing",
+        "position": [
+          3.9,
+          12.612,
+          9.5
+        ],
+        "height": 1.72,
+        "heading": -0.24999999999999994,
+        "danceStyle": "sway",
+        "tempo": 1
+      }
+    ]
+  }
+}

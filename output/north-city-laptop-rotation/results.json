@@ -1,0 +1,2207 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Fresh workspace starts open on the original bed table"
+    },
+    {
+      "pass": true,
+      "name": "Refined laptop has sharp workspace graphics and a full haptic keyboard"
+    },
+    {
+      "pass": true,
+      "name": "Clicking the laptop opens its controls"
+    },
+    {
+      "pass": true,
+      "name": "Laptop menu pauses walking"
+    },
+    {
+      "pass": true,
+      "name": "Close control first folds the auxiliary panel while holding the main lid open"
+    },
+    {
+      "pass": true,
+      "name": "Laptop lid finishes fully closed"
+    },
+    {
+      "pass": true,
+      "name": "Closed metal lid fits the base above the keyboard, with projections off",
+      "evidence": {
+        "min": [
+          -0.22550000250339775,
+          0.025999999620019976,
+          -0.13999999411031627
+        ],
+        "max": [
+          0.2255000025033933,
+          0.03499999961256983,
+          0.14100000119209355
+        ],
+        "screen": false,
+        "hud": false,
+        "auxiliary": 3.141592653589793
+      }
+    },
+    {
+      "pass": true,
+      "name": "Closing the laptop stops its screen animation"
+    },
+    {
+      "pass": true,
+      "name": "Bed tray mode still levels the laptop deck"
+    },
+    {
+      "pass": true,
+      "name": "Work mode still tilts the laptop deck ten degrees"
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at bed-window",
+      "evidence": [
+        -4.85,
+        0,
+        -8
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at bed-window",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0021839696600215452,
+          0.0015837799186901869,
+          0.0017685173457052672,
+          0.0018084034029528517
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -5.472069137298968,
+            0.9290694431470442,
+            -8.409400916906868
+          ],
+          "max": [
+            -4.227930862701031,
+            1.7349118315687364,
+            -7.590599083093132
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Bed table rests on all four duvet feet, clear of pillows and remote at bed-window",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0021839696600215452,
+          0.0015837799186901869,
+          0.0017685173457052672,
+          0.0018084034029528517
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -5.472069137298968,
+            0.9290694431470442,
+            -8.409400916906868
+          ],
+          "max": [
+            -4.227930862701031,
+            1.7349118315687364,
+            -7.590599083093132
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at bed-center",
+      "evidence": [
+        -5.55,
+        0,
+        -5.25
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at bed-center",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0018809685109346663,
+          0.0050469446327015,
+          0.00789818363371464,
+          0.004996688338673616
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -6.131499993801117,
+            0.9656964469976453,
+            -5.581499993801117
+          ],
+          "max": [
+            -4.968500006198883,
+            1.8708032024975818,
+            -4.918500006198883
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Bed table rests on all four duvet feet, clear of pillows and remote at bed-center",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0018809685109346663,
+          0.0050469446327015,
+          0.00789818363371464,
+          0.004996688338673616
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -6.131499993801117,
+            0.9656964469976453,
+            -5.581499993801117
+          ],
+          "max": [
+            -4.968500006198883,
+            1.8708032024975818,
+            -4.918500006198883
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at bed-left",
+      "evidence": [
+        -7.35,
+        0,
+        -5.5
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at bed-left",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0019267510344100902,
+          0.0017936990478346626,
+          0.0017224234014068251,
+          0.0028898731022893864
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -7.967002811568913,
+            0.9232483651034008,
+            -5.898728704427676
+          ],
+          "max": [
+            -6.732997188431086,
+            1.7321144254181844,
+            -5.101271295572324
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Bed table rests on all four duvet feet, clear of pillows and remote at bed-left",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0019267510344100902,
+          0.0017936990478346626,
+          0.0017224234014068251,
+          0.0028898731022893864
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -7.967002811568913,
+            0.9232483651034008,
+            -5.898728704427676
+          ],
+          "max": [
+            -6.732997188431086,
+            1.7321144254181844,
+            -5.101271295572324
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at bed-right",
+      "evidence": [
+        -3.45,
+        0,
+        -5.25
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at bed-right",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0027656126875703624,
+          0.0010947390741151697,
+          0.0011378216874106117,
+          0.0014342221900470742
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -4.067002811568914,
+            0.9464404446574788,
+            -5.648728704427676
+          ],
+          "max": [
+            -2.8329971884310865,
+            1.7365788093625594,
+            -4.851271295572324
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Bed table rests on all four duvet feet, clear of pillows and remote at bed-right",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0027656126875703624,
+          0.0010947390741151697,
+          0.0011378216874106117,
+          0.0014342221900470742
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -4.067002811568914,
+            0.9464404446574788,
+            -5.648728704427676
+          ],
+          "max": [
+            -2.8329971884310865,
+            1.7365788093625594,
+            -4.851271295572324
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at bed-foot",
+      "evidence": [
+        -5.55,
+        0,
+        -2.7
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at bed-foot",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0016804568778254758,
+          0.0013541055087752385,
+          0.0035134829408989265,
+          0.004601091565381132
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -6.131499993801117,
+            0.949219501419891,
+            -3.031499993801117
+          ],
+          "max": [
+            -4.968500006198883,
+            1.817537451311665,
+            -2.3685000061988832
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Bed table rests on all four duvet feet, clear of pillows and remote at bed-foot",
+      "evidence": {
+        "tableVisible": true,
+        "feet": [
+          0.0016804568778254758,
+          0.0013541055087752385,
+          0.0035134829408989265,
+          0.004601091565381132
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -6.131499993801117,
+            0.949219501419891,
+            -3.031499993801117
+          ],
+          "max": [
+            -4.968500006198883,
+            1.817537451311665,
+            -2.3685000061988832
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at desk-left",
+      "evidence": [
+        -0.97,
+        0,
+        5.7
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at desk-left",
+      "evidence": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -1.3685663897763556,
+            0.8034999999869614,
+            5.549999994039536
+          ],
+          "max": [
+            -0.7409999978542328,
+            1.1094979816960227,
+            5.903448011680314
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Laptop rests on the actual tabletop without its bed table at desk-left",
+      "evidence": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -1.3685663897763556,
+            0.8034999999869614,
+            5.549999994039536
+          ],
+          "max": [
+            -0.7409999978542328,
+            1.1094979816960227,
+            5.903448011680314
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at desk-right",
+      "evidence": [
+        0.85,
+        0,
+        5.7
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at desk-right",
+      "evidence": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            0.4514336102236444,
+            0.8034999999869614,
+            5.549999994039536
+          ],
+          "max": [
+            1.0790000021457673,
+            1.1094979816960227,
+            5.903448011680314
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Laptop rests on the actual tabletop without its bed table at desk-right",
+      "evidence": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            0.4514336102236444,
+            0.8034999999869614,
+            5.549999994039536
+          ],
+          "max": [
+            1.0790000021457673,
+            1.1094979816960227,
+            5.903448011680314
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Menu places the laptop at balcony",
+      "evidence": [
+        3.99,
+        0,
+        -8.68
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Finite geometry and live collider at balcony",
+      "evidence": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            3.727698054998482,
+            0.7949999999869615,
+            -8.983543218198433
+          ],
+          "max": [
+            4.374294354697227,
+            1.1009979816960227,
+            -8.408239344380203
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Laptop rests on the actual tabletop without its bed table at balcony",
+      "evidence": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            3.727698054998482,
+            0.7949999999869615,
+            -8.983543218198433
+          ],
+          "max": [
+            4.374294354697227,
+            1.1009979816960227,
+            -8.408239344380203
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "pass": true,
+      "name": "Furniture occupies the reference outer northeast corner",
+      "evidence": {
+        "x": 3.99,
+        "z": -8.68,
+        "surface": 0.795,
+        "width": 1.04,
+        "depth": 0.86,
+        "radius": 0.55,
+        "chairX": 3.16,
+        "chairZ": -7.98,
+        "chairYaw": 2.271430761079727,
+        "laptopYaw": -0.8701618925100666,
+        "corner": "northeast outer corner",
+        "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+        "innerWalkingRouteX": 2.03
+      }
+    },
+    {
+      "pass": true,
+      "name": "Both furnishings stay inside and clear of the two outer railings",
+      "evidence": {
+        "layout": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "table": {
+          "min": [
+            3.468500008583069,
+            -2.6077032026783353e-11,
+            -9.111499987840652
+          ],
+          "max": [
+            4.511499991416931,
+            0.7975,
+            -8.247499999986962
+          ]
+        },
+        "chair": {
+          "min": [
+            2.7275364020871917,
+            -2.6077032026783353e-11,
+            -8.365638193436904
+          ],
+          "max": [
+            3.5451592720279863,
+            1.121848943444241,
+            -7.551266326859844
+          ]
+        },
+        "eastClearance": 0.17350000858306824,
+        "northClearance": 0.22850001215934768,
+        "facingDot": 1,
+        "parts": [
+          "Balcony café · graphite lower chassis",
+          "Balcony café · machined armored skirt",
+          "Balcony café · faceted composite tabletop",
+          "Balcony café · cyan perimeter light",
+          "Balcony café · magenta chassis split",
+          "Balcony café · magenta corner marker",
+          "Balcony café · split cantilever pylon",
+          "Balcony café · titanium pylon face",
+          "Balcony café · powered pylon seam",
+          "Balcony café · broad stabilizer sled",
+          "Balcony café · table contact pad",
+          "Balcony café · table contact pad",
+          "Balcony café · split cantilever pylon",
+          "Balcony café · titanium pylon face",
+          "Balcony café · powered pylon seam",
+          "Balcony café · broad stabilizer sled",
+          "Balcony café · table contact pad",
+          "Balcony café · table contact pad",
+          "Balcony café · underside power cartridge",
+          "Balcony café · cartridge heat sink",
+          "Balcony café · cartridge heat sink",
+          "Balcony café · cartridge heat sink",
+          "Balcony café · cartridge heat sink",
+          "Balcony café · cartridge heat sink",
+          "Balcony café · structural cross brace",
+          "Balcony café · inset touch-strip bezel",
+          "Balcony café · illuminated touch strip",
+          "Balcony café · recessed deck fastener",
+          "Balcony café · recessed deck fastener",
+          "Balcony café · recessed deck fastener",
+          "Balcony café · recessed deck fastener",
+          "Balcony café · front USB-C port",
+          "Balcony café · front USB-C port",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · etched corner circuitry",
+          "Balcony café · armored chair seat pan",
+          "Balcony café · segmented woven seat",
+          "Balcony café · illuminated seat undercut",
+          "Balcony café · angular chair skid",
+          "Balcony café · chair ground pad",
+          "Balcony café · chair ground pad",
+          "Balcony café · swept seat support",
+          "Balcony café · rear tension strut",
+          "Balcony café · illuminated swept frame",
+          "Balcony café · angular chair skid",
+          "Balcony café · chair ground pad",
+          "Balcony café · chair ground pad",
+          "Balcony café · swept seat support",
+          "Balcony café · rear tension strut",
+          "Balcony café · illuminated swept frame",
+          "Balcony café · faceted back armor",
+          "Balcony café · rear armored light trace",
+          "Balcony café · rear armored light trace",
+          "Balcony café · padded lumbar module",
+          "Balcony café · padded thoracic module",
+          "Balcony café · violet head pad",
+          "Balcony café · exoskeleton light guide",
+          "Balcony café · exoskeleton light guide",
+          "Balcony café · rear service spine",
+          "Balcony café · rear power bus",
+          "Balcony café · rear power bus",
+          "Balcony café · rear status badge",
+          "Balcony café · rear ventilation louver",
+          "Balcony café · rear ventilation louver",
+          "Balcony café · rear ventilation louver",
+          "Balcony café · rear ventilation louver",
+          "Balcony café · rear ventilation louver",
+          "Balcony café · armrest cantilever",
+          "Balcony café · compact arm cap",
+          "Balcony café · arm interface light",
+          "Balcony café · armrest cantilever",
+          "Balcony café · compact arm cap",
+          "Balcony café · arm interface light",
+          "Balcony café · backrest mounting strut",
+          "Balcony café · backrest mounting strut"
+        ],
+        "pads": [
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11,
+          -2.6077032026783353e-11
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Chair faces the corner table diagonally",
+      "evidence": 1
+    },
+    {
+      "pass": true,
+      "name": "Table and chair contact pads rest on the balcony floor",
+      "evidence": [
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11,
+        -2.6077032026783353e-11
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Cyberpunk frames, rear lighting and segmented cushions are present"
+    },
+    {
+      "pass": true,
+      "name": "Bed table controls are disabled at a laptop-only location"
+    },
+    {
+      "pass": true,
+      "name": "Balcony table and chair leave an unobstructed inner walking route"
+    },
+    {
+      "pass": true,
+      "name": "The former café-table location is walkable"
+    },
+    {
+      "pass": true,
+      "name": "The balcony table opens the laptop placement menu"
+    },
+    {
+      "pass": true,
+      "name": "View laptop closes the menu and frames the current location"
+    },
+    {
+      "pass": true,
+      "name": "Reload restores the closed laptop on the balcony without the bed table"
+    },
+    {
+      "pass": false,
+      "name": "Touching the closed lid opens its menu"
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "bed-workspace",
+    "bed-workspace-wide",
+    "laptop-menu",
+    "closed-bed-laptop",
+    "location-bed-window",
+    "location-bed-center",
+    "location-bed-left",
+    "location-bed-right",
+    "location-bed-foot",
+    "location-desk-left",
+    "location-desk-right",
+    "location-balcony",
+    "balcony-cafe-open",
+    "cyberpunk-chair-front-and-table",
+    "cyberpunk-corner-wide",
+    "balcony-closed-laptop",
+    "balcony-cafe-context"
+  ],
+  "locations": [
+    {
+      "id": "bed-window",
+      "state": {
+        "mode": "work",
+        "location": "bed-window",
+        "locationLabel": "Bed · by the window",
+        "withTable": true,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 188.02140913183155,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": true,
+        "angle": 0.17453,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 8.35,
+        "screenRevision": 64,
+        "position": [
+          -4.85,
+          0,
+          -8
+        ],
+        "yaw": -0.14000000000000037,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 1.3157830219703035,
+        "support": "Four compliant feet seated on the actual duvet",
+        "feet": [
+          {
+            "x": -0.46,
+            "z": -0.235,
+            "y": 0.929069442759614,
+            "world": {
+              "x": -5.272706726316417,
+              "z": -8.296890591846317
+            }
+          },
+          {
+            "x": 0.46,
+            "z": -0.235,
+            "y": 0.9559594542659332,
+            "world": {
+              "x": -4.3617080098007905,
+              "z": -8.16851092637362
+            }
+          },
+          {
+            "x": -0.46,
+            "z": 0.235,
+            "y": 0.9588730633320508,
+            "world": {
+              "x": -5.338291990199209,
+              "z": -7.831489073626378
+            }
+          },
+          {
+            "x": 0.46,
+            "z": 0.235,
+            "y": 0.9657830219703035,
+            "world": {
+              "x": -4.427293273683582,
+              "z": -7.703109408153681
+            }
+          }
+        ],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            -4.701617918331927,
+            1.4032458931525378,
+            -7.978001858502508
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.3345498938139029,
+                0.09019981502154817,
+                -0.12933523192268392
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": true,
+        "feet": [
+          0.0021839696600215452,
+          0.0015837799186901869,
+          0.0017685173457052672,
+          0.0018084034029528517
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -5.472069137298968,
+            0.9290694431470442,
+            -8.409400916906868
+          ],
+          "max": [
+            -4.227930862701031,
+            1.7349118315687364,
+            -7.590599083093132
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "bed-center",
+      "state": {
+        "mode": "work",
+        "location": "bed-center",
+        "locationLabel": "Bed · centre",
+        "withTable": true,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 180,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": true,
+        "angle": 0.17453,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 10.35,
+        "screenRevision": 79,
+        "position": [
+          -5.55,
+          0,
+          -5.25
+        ],
+        "yaw": 0,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 1.451674392899149,
+        "support": "Four compliant feet seated on the actual duvet",
+        "feet": [
+          {
+            "x": -0.46,
+            "z": -0.235,
+            "y": 0.9656964466102151,
+            "world": {
+              "x": -6.01,
+              "z": -5.485
+            }
+          },
+          {
+            "x": 0.46,
+            "z": -0.235,
+            "y": 1.0588981682099166,
+            "world": {
+              "x": -5.09,
+              "z": -5.485
+            }
+          },
+          {
+            "x": -0.46,
+            "z": 0.235,
+            "y": 1.101674392899149,
+            "world": {
+              "x": -6.01,
+              "z": -5.015
+            }
+          },
+          {
+            "x": 0.46,
+            "z": 0.235,
+            "y": 0.9984569161147009,
+            "world": {
+              "x": -5.09,
+              "z": -5.015
+            }
+          }
+        ],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            -5.3999999999999995,
+            1.5391372640813832,
+            -5.2489227862355925
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.33454989381390465,
+                0.09019981502154828,
+                -0.1293352319226857
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": true,
+        "feet": [
+          0.0018809685109346663,
+          0.0050469446327015,
+          0.00789818363371464,
+          0.004996688338673616
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -6.131499993801117,
+            0.9656964469976453,
+            -5.581499993801117
+          ],
+          "max": [
+            -4.968500006198883,
+            1.8708032024975818,
+            -4.918500006198883
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "bed-left",
+      "state": {
+        "mode": "work",
+        "location": "bed-left",
+        "locationLabel": "Bed · left side",
+        "withTable": true,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 173.12450645843012,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": true,
+        "angle": 0.17453,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 12.35,
+        "screenRevision": 94,
+        "position": [
+          -7.35,
+          0,
+          -5.5
+        ],
+        "yaw": 0.12000000000000004,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 1.3129856158197515,
+        "support": "Four compliant feet seated on the actual duvet",
+        "feet": [
+          {
+            "x": -0.46,
+            "z": -0.235,
+            "y": 0.9232483647159706,
+            "world": {
+              "x": -7.834824341205675,
+              "z": -5.678242414072756
+            }
+          },
+          {
+            "x": 0.46,
+            "z": -0.235,
+            "y": 0.9412229277537804,
+            "world": {
+              "x": -6.921440396220117,
+              "z": -5.788377644778562
+            }
+          },
+          {
+            "x": -0.46,
+            "z": 0.235,
+            "y": 0.9242490567931959,
+            "world": {
+              "x": -7.7785596037798825,
+              "z": -5.211622355221438
+            }
+          },
+          {
+            "x": 0.46,
+            "z": 0.235,
+            "y": 0.9629856158197514,
+            "world": {
+              "x": -6.865175658794325,
+              "z": -5.321757585927244
+            }
+          }
+        ],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            -7.200949748984461,
+            1.4004484870019858,
+            -5.516887363965374
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.33454989381390465,
+                0.09019981502154856,
+                -0.12933523192268392
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": true,
+        "feet": [
+          0.0019267510344100902,
+          0.0017936990478346626,
+          0.0017224234014068251,
+          0.0028898731022893864
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -7.967002811568913,
+            0.9232483651034008,
+            -5.898728704427676
+          ],
+          "max": [
+            -6.732997188431086,
+            1.7321144254181844,
+            -5.101271295572324
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "bed-right",
+      "state": {
+        "mode": "work",
+        "location": "bed-right",
+        "locationLabel": "Bed · right side",
+        "withTable": true,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 186.87549354156988,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": true,
+        "angle": 0.17453,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 14.35,
+        "screenRevision": 109,
+        "position": [
+          -3.45,
+          0,
+          -5.25
+        ],
+        "yaw": -0.12000000000000004,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 1.3174499997641265,
+        "support": "Four compliant feet seated on the actual duvet",
+        "feet": [
+          {
+            "x": -0.46,
+            "z": -0.235,
+            "y": 0.9552156300628402,
+            "world": {
+              "x": -3.8785596037798826,
+              "z": -5.538377644778562
+            }
+          },
+          {
+            "x": 0.46,
+            "z": -0.235,
+            "y": 0.9674499997641264,
+            "world": {
+              "x": -2.9651756587943257,
+              "z": -5.428242414072756
+            }
+          },
+          {
+            "x": -0.46,
+            "z": 0.235,
+            "y": 0.9464404442700486,
+            "world": {
+              "x": -3.9348243412056747,
+              "z": -5.071757585927244
+            }
+          },
+          {
+            "x": 0.46,
+            "z": 0.235,
+            "y": 0.9634084417961141,
+            "world": {
+              "x": -3.0214403962201177,
+              "z": -4.961622355221438
+            }
+          }
+        ],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            -3.3012076602593794,
+            1.4049128709463607,
+            -5.230973701778698
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.3345498938139051,
+                0.09019981502154839,
+                -0.1293352319226848
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": true,
+        "feet": [
+          0.0027656126875703624,
+          0.0010947390741151697,
+          0.0011378216874106117,
+          0.0014342221900470742
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -4.067002811568914,
+            0.9464404446574788,
+            -5.648728704427676
+          ],
+          "max": [
+            -2.8329971884310865,
+            1.7365788093625594,
+            -4.851271295572324
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "bed-foot",
+      "state": {
+        "mode": "work",
+        "location": "bed-foot",
+        "locationLabel": "Bed · foot of the bed",
+        "withTable": true,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 180,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": true,
+        "angle": 0.17453,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 16.35,
+        "screenRevision": 124,
+        "position": [
+          -5.55,
+          0,
+          -2.7
+        ],
+        "yaw": 0,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 1.3984086417132322,
+        "support": "Four compliant feet seated on the actual duvet",
+        "feet": [
+          {
+            "x": -0.46,
+            "z": -0.235,
+            "y": 0.9521782410422978,
+            "world": {
+              "x": -6.01,
+              "z": -2.935
+            }
+          },
+          {
+            "x": 0.46,
+            "z": -0.235,
+            "y": 0.9492195010324608,
+            "world": {
+              "x": -5.09,
+              "z": -2.935
+            }
+          },
+          {
+            "x": -0.46,
+            "z": 0.235,
+            "y": 1.0436245674734248,
+            "world": {
+              "x": -6.01,
+              "z": -2.4650000000000003
+            }
+          },
+          {
+            "x": 0.46,
+            "z": 0.235,
+            "y": 1.0484086417132321,
+            "world": {
+              "x": -5.09,
+              "z": -2.4650000000000003
+            }
+          }
+        ],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            -5.3999999999999995,
+            1.4858715128954665,
+            -2.698922786235593
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.33454989381390465,
+                0.09019981502154839,
+                -0.1293352319226848
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": true,
+        "feet": [
+          0.0016804568778254758,
+          0.0013541055087752385,
+          0.0035134829408989265,
+          0.004601091565381132
+        ],
+        "pads": [],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -6.131499993801117,
+            0.949219501419891,
+            -3.031499993801117
+          ],
+          "max": [
+            -4.968500006198883,
+            1.817537451311665,
+            -2.3685000061988832
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "desk-left",
+      "state": {
+        "mode": "work",
+        "location": "desk-left",
+        "locationLabel": "Apartment desk · left",
+        "withTable": false,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 0,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": false,
+        "angle": 0,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 18.35,
+        "screenRevision": 139,
+        "position": [
+          -0.97,
+          0,
+          5.7
+        ],
+        "yaw": 3.141592653589793,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 0.8035,
+        "support": "Laptop silicone pads on a solid tabletop",
+        "feet": [],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            -0.97,
+            0.8069999999999999,
+            5.7
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.33454989381390465,
+                0.09019981502154828,
+                -0.1293352319226848
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            -1.3685663897763556,
+            0.8034999999869614,
+            5.549999994039536
+          ],
+          "max": [
+            -0.7409999978542328,
+            1.1094979816960227,
+            5.903448011680314
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "desk-right",
+      "state": {
+        "mode": "work",
+        "location": "desk-right",
+        "locationLabel": "Apartment desk · right",
+        "withTable": false,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 0,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": false,
+        "angle": 0,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 20.35,
+        "screenRevision": 154,
+        "position": [
+          0.85,
+          0,
+          5.7
+        ],
+        "yaw": 3.141592653589793,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 0.8035,
+        "support": "Laptop silicone pads on a solid tabletop",
+        "feet": [],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            0.85,
+            0.8069999999999999,
+            5.7
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.33454989381390476,
+                0.09019981502154828,
+                -0.1293352319226848
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            0.4514336102236444,
+            0.8034999999869614,
+            5.549999994039536
+          ],
+          "max": [
+            1.0790000021457673,
+            1.1094979816960227,
+            5.903448011680314
+          ]
+        },
+        "collider": true
+      }
+    },
+    {
+      "id": "balcony",
+      "state": {
+        "mode": "work",
+        "location": "balcony",
+        "locationLabel": "Balcony corner deck",
+        "withTable": false,
+        "saved": true,
+        "placementBlocked": false,
+        "rotationBlocked": false,
+        "heading": 229.85660393394323,
+        "headings": {
+          "bed-window": 188.02140913183155,
+          "bed-center": 180,
+          "bed-left": 173.12450645843012,
+          "bed-right": 186.87549354156988,
+          "bed-foot": 180,
+          "desk-left": 0,
+          "desk-right": 0,
+          "balcony": 229.85660393394323
+        },
+        "rotationIncludesTable": false,
+        "angle": 0,
+        "transitioning": false,
+        "obstructed": false,
+        "screenTime": 22.35,
+        "screenRevision": 169,
+        "position": [
+          3.99,
+          0,
+          -8.68
+        ],
+        "yaw": -0.8701618925100669,
+        "width": 1.16,
+        "depth": 0.66,
+        "topY": 0.795,
+        "support": "Laptop silicone pads on a solid tabletop",
+        "feet": [],
+        "balconyCafe": {
+          "x": 3.99,
+          "z": -8.68,
+          "surface": 0.795,
+          "width": 1.04,
+          "depth": 0.86,
+          "radius": 0.55,
+          "chairX": 3.16,
+          "chairZ": -7.98,
+          "chairYaw": 2.271430761079727,
+          "laptopYaw": -0.8701618925100666,
+          "corner": "northeast outer corner",
+          "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+          "innerWalkingRouteX": 2.03
+        },
+        "laptop": {
+          "name": "Aster Atelier portable workstation",
+          "state": "open",
+          "lidAngle": -0.2,
+          "position": [
+            3.99,
+            0.7985,
+            -8.68
+          ],
+          "screen": "Neural workspace, study notes and cord-supported transparent side display",
+          "width": 0.455,
+          "keyCount": 80,
+          "keyboard": {
+            "layout": "Compact ISO-DE QWERTZ",
+            "rows": 6,
+            "pitch": 0.021,
+            "gap": 0.0025,
+            "legendsOnKeycaps": true,
+            "atlasResolution": [
+              2048,
+              1024
+            ],
+            "topY": 0.0226
+          },
+          "auxiliaryAngle": -0.08,
+          "auxiliary": {
+            "connection": "Flexible reinforced cord with crimped base and panel fittings and molded strain relief",
+            "foldsBehindLid": true,
+            "glassThickness": 0.0015,
+            "cord": {
+              "style": "Malleable reinforced gooseneck cord with ribbed sheath, molded strain relief and crimped ferrules",
+              "radius": 0.0032,
+              "restLength": 0.28,
+              "length": 0.280083,
+              "base": [
+                0.239,
+                0.0105,
+                -0.077
+              ],
+              "panel": [
+                0.33454989381390465,
+                0.09019981502154839,
+                -0.1293352319226866
+              ]
+            }
+          },
+          "screenResolution": [
+            2560,
+            1600
+          ]
+        },
+        "panelOpen": false
+      },
+      "geometry": {
+        "tableVisible": false,
+        "feet": [],
+        "pads": [
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11,
+          -1.3038570223500301e-11
+        ],
+        "obstacles": [],
+        "finite": true,
+        "bounds": {
+          "min": [
+            3.727698054998482,
+            0.7949999999869615,
+            -8.983543218198433
+          ],
+          "max": [
+            4.374294354697227,
+            1.1009979816960227,
+            -8.408239344380203
+          ]
+        },
+        "collider": true
+      }
+    }
+  ],
+  "corner": {
+    "layout": {
+      "x": 3.99,
+      "z": -8.68,
+      "surface": 0.795,
+      "width": 1.04,
+      "depth": 0.86,
+      "radius": 0.55,
+      "chairX": 3.16,
+      "chairZ": -7.98,
+      "chairYaw": 2.271430761079727,
+      "laptopYaw": -0.8701618925100666,
+      "corner": "northeast outer corner",
+      "style": "Faceted cyberpunk armor, split pylons, segmented upholstery, cyan and magenta guides",
+      "innerWalkingRouteX": 2.03
+    },
+    "table": {
+      "min": [
+        3.468500008583069,
+        -2.6077032026783353e-11,
+        -9.111499987840652
+      ],
+      "max": [
+        4.511499991416931,
+        0.7975,
+        -8.247499999986962
+      ]
+    },
+    "chair": {
+      "min": [
+        2.7275364020871917,
+        -2.6077032026783353e-11,
+        -8.365638193436904
+      ],
+      "max": [
+        3.5451592720279863,
+        1.121848943444241,
+        -7.551266326859844
+      ]
+    },
+    "eastClearance": 0.17350000858306824,
+    "northClearance": 0.22850001215934768,
+    "facingDot": 1,
+    "parts": [
+      "Balcony café · graphite lower chassis",
+      "Balcony café · machined armored skirt",
+      "Balcony café · faceted composite tabletop",
+      "Balcony café · cyan perimeter light",
+      "Balcony café · magenta chassis split",
+      "Balcony café · magenta corner marker",
+      "Balcony café · split cantilever pylon",
+      "Balcony café · titanium pylon face",
+      "Balcony café · powered pylon seam",
+      "Balcony café · broad stabilizer sled",
+      "Balcony café · table contact pad",
+      "Balcony café · table contact pad",
+      "Balcony café · split cantilever pylon",
+      "Balcony café · titanium pylon face",
+      "Balcony café · powered pylon seam",
+      "Balcony café · broad stabilizer sled",
+      "Balcony café · table contact pad",
+      "Balcony café · table contact pad",
+      "Balcony café · underside power cartridge",
+      "Balcony café · cartridge heat sink",
+      "Balcony café · cartridge heat sink",
+      "Balcony café · cartridge heat sink",
+      "Balcony café · cartridge heat sink",
+      "Balcony café · cartridge heat sink",
+      "Balcony café · structural cross brace",
+      "Balcony café · inset touch-strip bezel",
+      "Balcony café · illuminated touch strip",
+      "Balcony café · recessed deck fastener",
+      "Balcony café · recessed deck fastener",
+      "Balcony café · recessed deck fastener",
+      "Balcony café · recessed deck fastener",
+      "Balcony café · front USB-C port",
+      "Balcony café · front USB-C port",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · etched corner circuitry",
+      "Balcony café · armored chair seat pan",
+      "Balcony café · segmented woven seat",
+      "Balcony café · illuminated seat undercut",
+      "Balcony café · angular chair skid",
+      "Balcony café · chair ground pad",
+      "Balcony café · chair ground pad",
+      "Balcony café · swept seat support",
+      "Balcony café · rear tension strut",
+      "Balcony café · illuminated swept frame",
+      "Balcony café · angular chair skid",
+      "Balcony café · chair ground pad",
+      "Balcony café · chair ground pad",
+      "Balcony café · swept seat support",
+      "Balcony café · rear tension strut",
+      "Balcony café · illuminated swept frame",
+      "Balcony café · faceted back armor",
+      "Balcony café · rear armored light trace",
+      "Balcony café · rear armored light trace",
+      "Balcony café · padded lumbar module",
+      "Balcony café · padded thoracic module",
+      "Balcony café · violet head pad",
+      "Balcony café · exoskeleton light guide",
+      "Balcony café · exoskeleton light guide",
+      "Balcony café · rear service spine",
+      "Balcony café · rear power bus",
+      "Balcony café · rear power bus",
+      "Balcony café · rear status badge",
+      "Balcony café · rear ventilation louver",
+      "Balcony café · rear ventilation louver",
+      "Balcony café · rear ventilation louver",
+      "Balcony café · rear ventilation louver",
+      "Balcony café · rear ventilation louver",
+      "Balcony café · armrest cantilever",
+      "Balcony café · compact arm cap",
+      "Balcony café · arm interface light",
+      "Balcony café · armrest cantilever",
+      "Balcony café · compact arm cap",
+      "Balcony café · arm interface light",
+      "Balcony café · backrest mounting strut",
+      "Balcony café · backrest mounting strut"
+    ],
+    "pads": [
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11,
+      -2.6077032026783353e-11
+    ]
+  },
+  "failure": "AssertionError [ERR_ASSERTION]: Touching the closed lid opens its menu\n    at check (file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-laptop-placements-check.mjs:5:145)\n    at file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-laptop-placements-check.mjs:53:94\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:459:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)"
+}

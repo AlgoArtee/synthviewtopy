@@ -1,0 +1,35 @@
+{
+  "properties": {
+    "lensMaterials": [
+      {
+        "name": "",
+        "transmission": 0.9,
+        "thickness": 0.025,
+        "opacity": 0.4
+      }
+    ],
+    "texture": {
+      "width": 768,
+      "height": 1024,
+      "anisotropy": 8
+    },
+    "screenPosition": [
+      -0.133,
+      0,
+      0.012
+    ]
+  },
+  "disposal": {
+    "expected": {
+      "geometry": 103,
+      "material": 17,
+      "texture": 6
+    },
+    "counts": {
+      "geometry": 103,
+      "material": 17,
+      "texture": 6
+    }
+  },
+  "errors": []
+}

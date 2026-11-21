@@ -121,6 +121,24 @@ over HTTP rather than by double-clicking `dist/index.html`.
 
 ## Streamed browser preview and Unreal migration
 
+The island first opens an interactive overview with district proxies, then
+prepares exact geometry and GPU batches in the background. Selecting a district
+prioritizes its construction. Walking, editing and saved environment controls
+become available after the complete authored layout and saved assets hydrate;
+save and export operations wait for that state. Full Island Detail continues to
+prepare all 41 packages while the overview remains usable.
+
+Browser integrations can await `window.labIsland.ready` before inspecting the
+complete building registry or exporting. `ensurePackageReady(id)` waits for a
+specific district or biome's exact geometry; GPU residency is reported separately
+by `getStreamingSnapshot()`. `getLoadingSnapshot()` separates interactive and
+complete readiness. Existing `onReady` callbacks retain their complete-ready
+meaning; `onInteractiveReady` announces the earlier overview.
+
+Run `npm run test:island-loading` for real-frame startup and transition measurements,
+including cancellation and saved-layout reload. See
+[island loading and rendering measurements](docs/island-performance-2026-10-26.md).
+
 The browser is now explicitly a **sandbox editor and lightweight preview**.
 Explore renders all 35 district and six biome exterior packages, with interiors
 hidden, so the island remains a complete atmospheric 3D map. Walk keeps nearby
@@ -166,6 +184,13 @@ the same controls. The tap stops at full; your color is remembered, while reload
 starts with an empty tub. The Room guide includes dedicated tub and toilet views.
 The Halloween projection sits beside the lounge bookshelf.
 [Bathroom changes and validation](docs/north-city/bathroom-water-2026-10-16.md).
+
+Choose **Weather station → Holidays → Halloween** for apartment and balcony lanterns,
+an expanded pumpkin plaza, costumed residents, and amber/violet Loop Club lighting.
+**Play creepy sounds** starts the holiday wind/bell/ghost soundscape; the club's
+**Play** button starts its seasonal **Haunted Loop** track in evening/night.
+**None** restores everyday decorations and your previous club preferences.
+[Halloween additions and validation](docs/north-city/halloween-festival-2026-10-31.md).
 
 ### Island menu and Lux Umbrarum Student Spaces
 

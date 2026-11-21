@@ -66,6 +66,8 @@ export function createOsCityRadio() {
   const status=box('amber status slash',.055,.004,.003,amber,.303,1.056,.13,.001);status.rotation.z=-.56;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');let lastDraw=-1,signature='';
   const update=(time:number)=>{
+    // Keep the radio, its feet and the clear table moving as a single assembly.
+    group.position.y=reduced.matches?0:Math.sin(time*Math.PI*2/7.6+.65)*.016;
     const state=audio.getSnapshot(),key=state.program+state.playing+state.loading+state.volume;
     if(key===signature&&(!state.playing||reduced.matches||time-lastDraw<.12))return;
     signature=key;lastDraw=time;

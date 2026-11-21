@@ -77,8 +77,9 @@ export function createOsCityWindow() {
     // Close one mechanism before engaging the other, matching tilt-and-turn hardware.
     const targetTurn=mode==='open'&&tiltAngle<.001?-Math.PI/2:0;
     const targetTilt=mode==='tilt'&&Math.abs(turnAngle)<.001?.15:0;
+    const prevTurn=turnAngle,prevTilt=tiltAngle;
     if(!reduced){turnAngle=THREE.MathUtils.damp(turnAngle,targetTurn,8,dt);tiltAngle=THREE.MathUtils.damp(tiltAngle,targetTilt,8,dt);if(Math.abs(turnAngle-targetTurn)<.0001)turnAngle=targetTurn;if(Math.abs(tiltAngle-targetTilt)<.0001)tiltAngle=targetTilt;}
-    sync();
+    if(turnAngle!==prevTurn||tiltAngle!==prevTilt)sync();
   }
   sync();
   return {group,setMode,update,snapshot,options:[{id:'closed',label:'Closed'},{id:'open',label:'Fully open · left hinge'},{id:'tilt',label:'Tilt open · Kippöffnung'}]};

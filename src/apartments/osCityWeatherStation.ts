@@ -25,7 +25,7 @@ export function createCityConditionsDisplay(format: 'station' | 'projection') {
   canvas.width = wide ? 1536 : 768; canvas.height = wide ? 256 : 480;
   const c = canvas.getContext('2d')!;
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+  texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter; texture.anisotropy = 4;
   const material = new THREE.MeshBasicMaterial({
     map: texture, transparent: wide, opacity: wide ? .97 : 1,
     color: wide ? new THREE.Color(1.1, 1.36, 1.42) : '#ffffff',

@@ -29,6 +29,7 @@ try {
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForFunction(() => Boolean(window.labIsland?.getTextSnapshot));
   await page.waitForSelector('#loading-screen', { state: 'hidden' });
+  await page.evaluate(() => window.labIsland.ready);
   await settle(250);
 
   const overview = await read();

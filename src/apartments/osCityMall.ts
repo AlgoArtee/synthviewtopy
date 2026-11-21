@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { createCityNeonAtmosphere } from './osCityNeonAtmosphere';
 import { createCityStreamClock } from './osCityStreamClock';
 import { createOsCityMallVisitors, type CityMallVisitorLane } from './osCityMallVisitors';
+import {createCityMallLifts} from './osCityMallLifts';
 
 export type CityMallSignSide = 'left' | 'right';
 export interface CityMallLevelLabel { level:number; left:string; right:string }
@@ -13,6 +14,7 @@ export interface CityMallSigns {
   isSaved:()=>boolean;
 }
 export const CITY_MALL_LABEL_LIMIT=36;
+export const CITY_MALL_DOOR_Z=7.06;
 const STORAGE_KEY='north-city-data-mall-labels-v1';
 const levelText=(level:number)=>`LEVEL ${String(level).padStart(2,'0')}`;
 
@@ -60,9 +62,12 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
   const interiors=new THREE.MeshStandardMaterial({map:texture,emissiveMap:texture,color:'#c1d5df',emissive:'#b6e2ff',emissiveIntensity:.62,roughness:.7,metalness:.03});
   interiors.name='Data Mall · reference shop interiors behind real galleries';materials.push(interiors);neon.register(interiors,'window',interiors.name);
   const crops=[[151,100,658,137],[150,260,664,309],[157,420,681,474],[161,518,676,562],[1157,335,1657,385]];
-  function interior(x:number,y:number,z:number,w:number,h:number,tile:number) {
+  function interior(x:number,y:number,z:number,w:number,h:number,tile:number,fullW=w,fullH=h,offsetX=0,offsetY=0) {
     const [x1,y1,x2,y2]=crops[tile%crops.length],g=new THREE.PlaneGeometry(w,h),uv=g.getAttribute('uv');
-    for(let i=0;i<uv.count;i++)uv.setXY(i,(x1+uv.getX(i)*(x2-x1))/1808,1-(y2-uv.getY(i)*(y2-y1))/1152);
+    for(let i=0;i<uv.count;i++){
+      const u=(offsetX+w*(uv.getX(i)-.5))/fullW+.5,v=(offsetY+h*(uv.getY(i)-.5))/fullH+.5;
+      uv.setXY(i,(x1+u*(x2-x1))/1808,1-(y2-v*(y2-y1))/1152);
+    }
     push(g,interiors,x,y,z);
   }
   // Both wings have a closed back and outer walls, open galleries and a recessed central bridge.
@@ -94,7 +99,8 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
       for(const offset of [-7,-3.5,3.5,7])box(edge,center+offset,top-.13,front+.158,.022,.52,.015);
       box(dark,center,base+1.65,1.55,wingWidth-.5,2.8,.18);
       interior(center,base+1.67,1.66,wingWidth-.65,2.73,level+(side<0?0:2));
-      box(glass,center,base+1.65,4.75,wingWidth-.5,2.72,.022);
+      // A real opening through the shop glazing connects each gallery to its lift.
+      for(const side of [-1,1])box(glass,center+side*4.8,base+1.65,4.75,7.5,2.72,.022);
       box(glass,center,base+.85,front-.12,wingWidth-.7,1.06,.026);
       box(rail,center,base+1.39,front-.11,wingWidth-.6,.045,.055);
       for(let col=0;col<=5;col++){
@@ -142,11 +148,54 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
     for(let lane=0;lane<3;lane++)circuit([[side*(6.15+lane*.19),.2,7.5],[side*(5.8+lane*.19),4.1,7.5],[side*(5.2+lane*.19),4.6,7.5],[0,4.6+lane*.19,7.5]],lane%2,.035);
     for(let seam=0;seam<3;seam++)box(edge,side*(11.6+seam*2.1),3.2,7.40,.025,5.2,.015);
   }
-  box(edge,0,2.25,5.6,11.4,4.5,.16);interior(0,2.2,5.70,11,4.2,2);
-  for(let pane=0;pane<6;pane++){box(glass,(pane-2.5)*1.75,2.1,7.15,1.67,4.1,.03);box(rail,(pane-3)*1.75,2.1,7.2,.065,4.2,.1);}
+  // Ground-level lift lobbies connect the recessed galleries to the two street portals.
+  box(edge,0,3.625,5.6,11.4,1.75,.16);
+  for(const [x,w] of [[-5.125,1.15],[0,4.9],[5.125,1.15]])box(edge,x,1.375,5.6,w,2.75,.16);
+  interior(0,3.5,5.70,11,1.6,2,11,4.2,0,1.3);
+  for(const [x,w] of [[-5.025,.95],[0,4.9],[5.025,.95]])interior(x,1.4,5.70,w,2.6,2,11,4.2,x,-.8);
+  // Two automatic portals leave the central circuit trunk and its fixed glazing clear.
+  box(glass,0,2.22,7.15,4.94,3.92,.03);
+  for(const side of [-1,1]){
+    box(glass,side*5.42,2.22,7.15,1.80,3.92,.03);
+    for(const x of [2.5,4.5,6.34])box(rail,side*x,2.22,7.2,.065,3.96,.1);
+    box(side<0?blue:pink,side*3.5,4.19,7.24,1.92,.045,.04);
+  }
+  const doorLeaves:THREE.Group[]=[];
+  for(const side of [-1,1]){
+    // Recess the moving track behind the fixed side glazing and mullions.
+    const leaf=new THREE.Group();leaf.name=`Data Mall · ${side<0?'entry':'exit'} sliding door`;leaf.position.set(side*3.5,0,CITY_MALL_DOOR_Z);
+    const pane=new THREE.Mesh(new THREE.BoxGeometry(1.94,3.92,.04),glass);pane.position.y=2.22;leaf.add(pane);
+    const pieces=[[0,.28,1.94,.055],[0,4.16,1.94,.055],[-.95,2.22,.045,3.92],[.95,2.22,.045,3.92]];
+    const frames=pieces.map(([x,y,w,h])=>new THREE.BoxGeometry(w,h,.07).translate(x,y,0));
+    const frame=new THREE.Mesh(mergeGeometries(frames,false),rail);frames.forEach(g=>g.dispose());leaf.add(frame);
+    doorLeaves.push(leaf);group.add(leaf);
+  }
+  let entranceRequested=false,entranceFraction=0;
+  const setEntranceOpen=(open:boolean)=>{entranceRequested=open;};
+  const doorReady=()=>entranceFraction>.97;
+  function updateEntrance(delta:number,reducedMotion=false){
+    if(document.hidden)return;
+    const target=entranceRequested?1:0;
+    entranceFraction=reducedMotion?target:THREE.MathUtils.clamp(entranceFraction+Math.sign(target-entranceFraction)*Math.min(Math.abs(target-entranceFraction),Math.max(0,delta)/1.1),0,1);
+    doorLeaves.forEach((leaf,i)=>{const side=i===0?-1:1;leaf.position.x=side*(3.5+2.02*THREE.MathUtils.smoothstep(entranceFraction,0,1));});
+  }
   box(rail,0,4.27,7.2,10.6,.09,.2);
-  visitorLanes.push({x:0,y:.18,z:6.35,halfLength:4.1,radius:.28,count:2,seed:33});
+  // Browsers stand on the new landing, behind both through-traffic lanes.
+  visitorLanes.push({x:0,y:.26,z:6.1,halfLength:2.1,radius:.12,count:2,seed:33});
   for(let step=0;step<3;step++)box(shell,0,.06+step*.07,8.2-step*.25,13.3,.12,1.5-step*.3);
+  box(floor,0,.13,6.70,10.5,.26,1.8);
+  // Match the visible landing and each tread in district coordinates, including per-shoe probes.
+  function supportHeight(x:number,z:number){
+    const dx=x-group.position.x,dz=z-group.position.z,c=Math.cos(group.rotation.y),s=Math.sin(group.rotation.y);
+    const localX=c*dx-s*dz,localZ=s*dx+c*dz;let y=-.018;
+    if(Math.abs(localX)<=width/2&&Math.abs(localZ)<=depth/2)y=.16;
+    if(Math.abs(localX)<=5.25&&localZ>=5.8&&localZ<=7.6)y=.26;
+    if(Math.abs(Math.abs(localX)-3.5)<=1.05&&localZ>=4.6&&localZ<=5.9)y=.26;
+    if(Math.abs(localX)<=6.65)for(let step=0;step<3;step++){
+      if(Math.abs(localZ-(8.2-step*.25))<=(1.5-step*.3)/2)y=Math.max(y,.12+step*.07);
+    }
+    return group.position.y+y;
+  }
   // Roof fascia, exposed mechanical plant and return walls complete the silhouette.
   slab(0,height,51.8,13.6,0,.30);
   for(const side of [-1,1])for(let unit=0;unit<3;unit++){
@@ -177,6 +226,7 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
   }
   const persist=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(labels));saved=true;}catch{saved=false;}};
   const signs:CityMallSigns={getLabels:()=>labels.map(l=>({...l})),setLabel:(level,side,text)=>{if(!Number.isInteger(level)||level<1||level>10||!['left','right'].includes(side))return;labels[level-1][side]=normalize(text);drawLabel(level,side);persist();},resetLevel:level=>{if(!Number.isInteger(level)||level<1||level>10)return;labels[level-1].left=labels[level-1].right=levelText(level);drawLabel(level,'left');drawLabel(level,'right');persist();},isSaved:()=>saved};
+  const lifts=createCityMallLifts(visitorLanes,{frame:rail,dark,signal:blue,floor},box);group.add(lifts.group);
   for(const [m,geometries] of batches){const merged=mergeGeometries(geometries,false);geometries.forEach(g=>g.dispose());const mesh=new THREE.Mesh(merged,m);mesh.name=m.name;group.add(mesh);}
   const visitors=createOsCityMallVisitors(visitorLanes,clothes,skin,dark);group.add(visitors.group);
   // Constant-speed luminous packets travel along the actual bent channels, with short tapered tails.
@@ -198,7 +248,9 @@ export function createOsCityMall(neon:ReturnType<typeof createCityNeonAtmosphere
     packets.instanceMatrix.needsUpdate=true;
   }
   update(0);
-  const snapshot=()=>({width,depth,height,retailLevels:10,interiorBays:30,atriumDepth:6.6,labels:signs.getLabels(),labelPositions,labelsSaved:saved,editableLabels:20,visitorCount:visitors.count,visitors:visitors.snapshot(),circuitPaths:paths.length,circuitPalette:['#48b3ff','#ff79c7'],stream:{...clock.snapshot(),packets:packets.count,speedMetresPerSecond:3.8,headPositions:paths.slice(0,4).map((_,i)=>{packets.getMatrixAt(i*packetsPerPath*tailCount,matrix);return new THREE.Vector3().setFromMatrixPosition(matrix).toArray();})},reference:'data-mall-reference.png'});
+  const snapshot=()=>({width,depth,height,retailLevels:10,interiorBays:30,atriumDepth:6.6,automaticDoors:{requested:entranceRequested,openFraction:entranceFraction,type:'sliding',portals:2,laneCenters:[-3.5,3.5],localDoorZ:CITY_MALL_DOOR_Z},labels:signs.getLabels(),labelPositions,labelsSaved:saved,editableLabels:20,visitorCount:visitors.count,visitors:visitors.snapshot(),circuitPaths:paths.length,circuitPalette:['#48b3ff','#ff79c7'],stream:{...clock.snapshot(),packets:packets.count,speedMetresPerSecond:3.8,headPositions:paths.slice(0,4).map((_,i)=>{packets.getMatrixAt(i*packetsPerPath*tailCount,matrix);return new THREE.Vector3().setFromMatrixPosition(matrix).toArray();})},reference:'data-mall-reference.png'});
   group.userData.snapshot=snapshot;
-  return {group,ready,signs,update,setStreamSpeed:clock.setSpeed,snapshot,dispose:()=>{packets.dispose();visitors.dispose();}};
+  const residentControls={getResidents:visitors.getResidents,setMotionSampler:visitors.setMotionSampler,resumeResident:visitors.resumeResident,
+    lifts:lifts.portals,liftReady:lifts.ready,requestLifts:lifts.setRequested};
+  return {group,ready,signs,update,residentControls,updateResidents:visitors.update,updateLifts:lifts.update,liftSnapshot:lifts.snapshot,setEntranceOpen,updateEntrance,doorReady,supportHeight,setStreamSpeed:clock.setSpeed,snapshot,dispose:()=>{packets.dispose();visitors.dispose();lifts.dispose();}};
 }

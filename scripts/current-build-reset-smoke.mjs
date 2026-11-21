@@ -30,6 +30,7 @@ page.on('pageerror', (error) => pageErrors.push(error.message));
 async function waitForReady() {
   await page.waitForFunction(() => Boolean(window.labIsland?.getTextSnapshot));
   await page.waitForFunction(() => document.querySelector('#loading-screen')?.classList.contains('done'));
+  await page.evaluate(() => window.labIsland.ready);
   await page.waitForTimeout(300);
   if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') {
     await page.locator('#island-menu-toggle').click();

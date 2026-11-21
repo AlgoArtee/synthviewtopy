@@ -1,0 +1,81 @@
+{
+  "legacyGlobalRouteCheck": {
+    "beforeCount": 1918,
+    "afterCount": 1918,
+    "newConflicts": [],
+    "unchanged": true,
+    "example": {
+      "route": 4,
+      "sample": 0,
+      "side": -0.64,
+      "obstacle": {
+        "x": 66.5,
+        "z": -42.34,
+        "halfWidth": 9.45,
+        "halfDepth": 11.96
+      }
+    }
+  },
+  "facingAisle": [
+    {
+      "name": "SMART FABRIC",
+      "facingAisle": true
+    },
+    {
+      "name": "MEMORY DREAM",
+      "facingAisle": true
+    },
+    {
+      "name": "RETRO / VINYL",
+      "facingAisle": true
+    },
+    {
+      "name": "SYNTH FRUIT",
+      "facingAisle": true
+    },
+    {
+      "name": "KURO · MECH",
+      "facingAisle": true
+    }
+  ],
+  "aisleClearWidth": 6.599999999999998,
+  "northCrossPassage": 3.700000000000003,
+  "drawCalls": {
+    "before": 31,
+    "after": 31
+  },
+  "triangles": {
+    "before": 88302,
+    "after": 90742
+  },
+  "festoons": [
+    {
+      "start": [
+        56.3,
+        -10.7,
+        28.8
+      ],
+      "end": [
+        55.3,
+        -10.7,
+        36.2
+      ],
+      "bulbs": 7,
+      "minimumClearance": 2.89
+    },
+    {
+      "start": [
+        72.1,
+        -10.7,
+        28.6
+      ],
+      "end": [
+        75.45,
+        -10.7,
+        36.3
+      ],
+      "bulbs": 7,
+      "minimumClearance": 2.89
+    }
+  ]
+}

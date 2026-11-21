@@ -1,3 +1,4 @@
+import { finishBuild, eachBuildStep, mapBuildSteps, traverseBuildSteps, type BuildSteps } from './cooperativeBuild';
 import * as THREE from 'three';
 import type { DistrictDefinition } from '../data/districts';
 import { metresToWorldUnits } from '../config/island';
@@ -1111,8 +1112,9 @@ function createIndustrialMaterials() {
   };
 }
 
-export function buildIndustrialDistrict(group: THREE.Group, definition: DistrictDefinition) {
+export function *buildIndustrialDistrictSteps(group: THREE.Group, definition: DistrictDefinition) {
   const mats = createIndustrialMaterials();
+  yield;
   group.userData.industrialDistrict = {
     atmosphere: 'overcast twilight after rain',
     status: 'evacuated; automatic infrastructure remains operational',
@@ -1132,20 +1134,41 @@ export function buildIndustrialDistrict(group: THREE.Group, definition: District
       'maintenance tunnel',
     ],
   };
+  yield;
   addRoadAndYards(group, definition, mats);
+  yield;
   addIndustrialRailCanyon(group, mats);
+  yield;
   addManufacturingHall(group, mats);
+  yield;
   addWarehouse(group, mats);
+  yield;
   addPowerStation(group, mats);
+  yield;
   addAdministration(group, mats);
+  yield;
   addWaterTreatment(group, mats);
+  yield;
   addBoilerHouse(group, mats);
+  yield;
   addRailMaintenance(group, mats);
+  yield;
   addColdStorage(group, mats);
+  yield;
   addRecyclingHall(group, mats);
+  yield;
   addSilos(group, mats);
+  yield;
   addSecurityCheckpoint(group, mats);
+  yield;
   addMaintenanceTunnel(group, mats);
+  yield;
   addDistrictInfrastructure(group, mats);
+  yield;
   buildIndustrialRailway(group, definition);
+  yield;
+}
+
+export function buildIndustrialDistrict(group: THREE.Group, definition: DistrictDefinition) {
+  return finishBuild(buildIndustrialDistrictSteps(group, definition));
 }

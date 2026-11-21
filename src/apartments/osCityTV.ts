@@ -73,7 +73,7 @@ export function createOsCityTV() {
   const onMotion=()=>notify();motion.addEventListener('change',onMotion);
   group.userData.television={wall:'west / left when facing city',centreZ:CITY_BED.centerZ,bedCentreAligned:true,width:3.72,height:2.02,panelClearance:.2,channels:CITY_TV_CHANNELS.map(item=>item.id),news:'Fictional North City bulletins'};
   sync();
-  return {group,controls,dispose(){motion.removeEventListener('change',onMotion);listeners.clear();},update(t:number){
+  return {group,controls,flush(){if(settings.channel==='news'&&playhead!==lastDraw)draw();},dispose(){motion.removeEventListener('change',onMotion);listeners.clear();},update(t:number,visible=true){
     const dt=lastTime===undefined?0:Math.max(0,t-lastTime);lastTime=t;
     if(settings.paused||motion.matches)return;
     const previousStory=Math.floor(playhead/14);playhead+=dt;cycleElapsed+=dt;
@@ -83,8 +83,8 @@ export function createOsCityTV() {
       cycleElapsed%=60;playhead=cycleElapsed;persist();sync();notify();
     }
     uniforms.time.value=playhead;
-    // Only the news graphic uploads a changing texture, capped at 24 fps.
-    if(settings.channel==='news'&&playhead-lastDraw>=1/24)draw();
+    // Only the news graphic uploads a changing texture, capped at 12 fps while in view.
+    if(visible&&settings.channel==='news'&&playhead-lastDraw>=1/12)draw();
     if(settings.channel==='news'&&Math.floor(playhead/14)!==previousStory)notify();
   }};
 }

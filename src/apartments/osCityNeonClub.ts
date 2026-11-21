@@ -4,6 +4,7 @@ import {type CityTimeOfDay} from './osCityWeather';
 import {createCityNeonAtmosphere} from './osCityNeonAtmosphere';
 import {createCityClubAudio} from './osCityClubAudio';
 import {createCityClubDancers} from './osCityClubDancers';
+import {createCityHalloweenFestival} from './osCityHalloweenFestival';
 
 export const CITY_CLUB_SIZE={width:18.4,depth:14.4,height:15.4};
 export const CITY_CLUB_STAIR_FOOTPRINT={minX:3.05,maxX:9.1,minZ:7.56,maxZ:16.12};
@@ -13,8 +14,10 @@ export function createOsCityNeonClub(atmosphere:ReturnType<typeof createCityNeon
   const group=new THREE.Group();group.name='Neon Loop Club · comic noir';
   const listeners=new Set<()=>void>(),notify=()=>listeners.forEach(fn=>fn()),audio=createCityClubAudio(notify);
   let timeOfDay:CityTimeOfDay='day',enabled=false,projection=false,dancersEnabled=false,amount=45,phase=0,disposed=false;
+  let halloween=false,previousParty:{projection:boolean;dancersEnabled:boolean;amount:number}|undefined;
+  const festival=createCityHalloweenFestival(true);group.add(festival.group);
   try{const saved=JSON.parse(localStorage.getItem('north-city-neon-club-lights-v1')??'null');if(typeof saved?.projection==='boolean')projection=saved.projection;if(typeof saved?.dancersEnabled==='boolean')dancersEnabled=saved.dancersEnabled;if(Number.isFinite(saved?.amount))amount=THREE.MathUtils.clamp(saved.amount,0,100);}catch{/* Optional storage. */}
-  const save=()=>{try{localStorage.setItem('north-city-neon-club-lights-v1',JSON.stringify({projection,amount,dancersEnabled}));}catch{/* Optional storage. */}};
+  const save=()=>{try{localStorage.setItem('north-city-neon-club-lights-v1',JSON.stringify(previousParty??{projection,amount,dancersEnabled}));}catch{/* Optional storage. */}};
   const buckets=new Map<THREE.Material,THREE.BufferGeometry[]>(),textures:THREE.Texture[]=[],materials:THREE.Material[]=[];
   const stairBuckets=new Map<THREE.Material,THREE.BufferGeometry[]>(),roofBuckets=new Map<THREE.Material,THREE.BufferGeometry[]>();let activeBuckets=buckets;
   const doorBuckets=[new Map<THREE.Material,THREE.BufferGeometry[]>(),new Map<THREE.Material,THREE.BufferGeometry[]>()];
@@ -241,15 +244,17 @@ export function createOsCityNeonClub(atmosphere:ReturnType<typeof createCityNeon
   }
   const activeProjection=()=>enabled&&projection&&amount>0;
   function apply(){
-    const hue=(phase/32+.91)%1,color=new THREE.Color().setHSL(hue,1,.45);
+    const hue=(phase/32+.91)%1,color=halloween?new THREE.Color('#ff962f'):new THREE.Color().setHSL(hue,1,.45);
     neon.color.copy(color);neon.emissive.copy(color);letters.color.copy(color).lerp(new THREE.Color('#ffffff'),.25);letters.emissive.copy(color);
     atmosphere.setPulse(neon,enabled?1:0);atmosphere.setPulse(letters,enabled?1:0);
     stairNeon.color.copy(color);stairNeon.emissive.copy(color);stairPink.color.copy(color);stairPink.emissive.copy(color);
+    if(halloween){stairPink.color.set('#b57aff');stairPink.emissive.copy(stairPink.color);}
     for(const m of [stairNeon,stairPink,stairFixture])atmosphere.setPulse(m,enabled?1:0);
     stairLights.forEach(l=>{l.intensity=enabled?26:0;});roofLights.forEach(l=>{l.intensity=enabled?26:0;});dancers.group.visible=enabled&&dancersEnabled;
+    stairLights.forEach(l=>l.color.set(halloween?'#ffad61':'#d9e8ff'));roofLights.forEach((l,i)=>l.color.set(halloween?(i%2?'#ffad61':'#bd83ff'):'#f0dcf0'));
     projectionGroup.visible=activeProjection();
     for(let i=0;i<3;i++){
-      colors[i].setHSL((hue+i*.16)%1,1,.45);const x=cx+(i-1)*7+Math.sin(phase*.32+i)*3,z=f+13+i*3+Math.cos(phase*.24+i)*3;
+      if(halloween)colors[i].set(i%2?'#b57aff':'#ff962f');else colors[i].setHSL((hue+i*.16)%1,1,.45);const x=cx+(i-1)*7+Math.sin(phase*.32+i)*3,z=f+13+i*3+Math.cos(phase*.24+i)*3;
       lights[i].target.position.set(x,.03,z);lights[i].color.copy(colors[i]);lights[i].intensity=activeProjection()?amount*5:0;
       const target=new THREE.Vector3(x,.03,z),direction=target.clone().sub(lights[i].position);beams[i].quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),direction.clone().normalize());beams[i].scale.y=direction.length();
       (beams[i].material as THREE.ShaderMaterial).uniforms.power.value=amount/100*.055;
@@ -263,7 +268,7 @@ export function createOsCityNeonClub(atmosphere:ReturnType<typeof createCityNeon
     group,audio,
     setEntranceOpen:(value:boolean)=>{if(!disposed)entranceRequested=enabled&&value;},
     subscribe:(fn:()=>void)=>{listeners.add(fn);return()=>listeners.delete(fn);},
-    getSnapshot:()=>({enabled,timeOfDay,projection,amount,projectionActive:activeProjection(),entrance:{requested:entranceRequested,openFraction:entranceFraction,leafAngles:doorLeaves.map(l=>l.rotation.y)},color:'#'+neon.color.getHexString(),phase,projectorIntensities:lights.map(l=>l.intensity),upwardProjectors:skyLights.map(l=>({position:l.position.toArray(),target:l.target.position.toArray(),intensity:l.intensity})),dancersEnabled,dancers:dancers.snapshot(),audio:audio.snapshot(),stairs:{floorHeights:stairFloors,flights:flights.length,flightDimensions:flights.map(({risers,riser,treadDepth,width})=>({risers,riser,treadDepth,width})),clearFlightWidth:1.3,terraces,turns,roofLanding,facadeBacked:true,neonColor:'#'+stairNeon.color.getHexString(),rimColor:'#'+stairPink.color.getHexString(),neonEmission:stairNeon.emissiveIntensity,rimEmission:stairPink.emissiveIntensity,lampIntensities:stairLights.map(l=>l.intensity)},roof:{...roofGroup.userData.layout,neonColor:'#'+stairNeon.color.getHexString(),neonEmission:stairNeon.emissiveIntensity,lampIntensities:roofLights.map(l=>l.intensity)}}),
+    getSnapshot:()=>({enabled,timeOfDay,halloween,festival:festival.snapshot(),projection,amount,projectionActive:activeProjection(),entrance:{requested:entranceRequested,openFraction:entranceFraction,leafAngles:doorLeaves.map(l=>l.rotation.y)},color:'#'+neon.color.getHexString(),phase,projectorIntensities:lights.map(l=>l.intensity),upwardProjectors:skyLights.map(l=>({position:l.position.toArray(),target:l.target.position.toArray(),intensity:l.intensity})),dancersEnabled,dancers:dancers.snapshot(),audio:audio.snapshot(),stairs:{floorHeights:stairFloors,flights:flights.length,flightDimensions:flights.map(({risers,riser,treadDepth,width})=>({risers,riser,treadDepth,width})),clearFlightWidth:1.3,terraces,turns,roofLanding,facadeBacked:true,neonColor:'#'+stairNeon.color.getHexString(),rimColor:'#'+stairPink.color.getHexString(),neonEmission:stairNeon.emissiveIntensity,rimEmission:stairPink.emissiveIntensity,lampIntensities:stairLights.map(l=>l.intensity)},roof:{...roofGroup.userData.layout,neonColor:'#'+stairNeon.color.getHexString(),neonEmission:stairNeon.emissiveIntensity,lampIntensities:roofLights.map(l=>l.intensity)}}),
     setDancers:(value:boolean)=>{if(disposed||!enabled)return;dancersEnabled=value;save();apply();notify();},
     setProjection:(value:boolean)=>{if(disposed||!enabled)return;projection=value;save();apply();notify();},
     setAmount:(value:number)=>{if(disposed||!enabled||!Number.isFinite(value))return;amount=THREE.MathUtils.clamp(value,0,100);save();apply();notify();},
@@ -273,9 +278,10 @@ export function createOsCityNeonClub(atmosphere:ReturnType<typeof createCityNeon
   };
   apply();
   return {group,controls,
+    setHalloween:(active:boolean)=>{if(disposed||active===halloween)return;halloween=active;festival.setActive(active);dancers.setHalloween(active);audio.setHalloween(active);if(active){previousParty={projection,dancersEnabled,amount};projection=dancersEnabled=true;amount=Math.max(45,amount);}else if(previousParty){({projection,dancersEnabled,amount}=previousParty);previousParty=undefined;}apply();notify();},
     setTimeOfDay:(time:CityTimeOfDay)=>{if(disposed)return;timeOfDay=time;enabled=time==='evening'||time==='night';if(!enabled){audio.stop();entranceRequested=false;entranceFraction=0;doorLeaves.forEach(l=>l.rotation.y=0);}apply();notify();},
-    update:(delta:number,reducedMotion=false)=>{if(disposed)return;if(enabled&&!reducedMotion)phase+=Math.max(0,Math.min(delta,.1));const goal=entranceRequested?1:0;entranceFraction=reducedMotion?goal:THREE.MathUtils.clamp(entranceFraction+Math.sign(goal-entranceFraction)*Math.min(Math.abs(goal-entranceFraction),Math.max(0,Math.min(delta,.1))*1.5),0,1);doorLeaves.forEach((leaf,i)=>leaf.rotation.y=(i===0?1:-1)*entranceFraction*Math.PI*.44);apply();const track=audio.snapshot().selected;dancers.update(delta,reducedMotion,track==='pulse'?120:track==='afterhours'?80:96);},
-    dispose:()=>{if(disposed)return;disposed=true;audio.dispose();dancers.dispose();listeners.clear();group.traverse(o=>{if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh))o.geometry.dispose();});materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());},
+    update:(delta:number,reducedMotion=false)=>{if(disposed)return;if(enabled&&!reducedMotion)phase+=Math.max(0,Math.min(delta,.1));const goal=entranceRequested?1:0;entranceFraction=reducedMotion?goal:THREE.MathUtils.clamp(entranceFraction+Math.sign(goal-entranceFraction)*Math.min(Math.abs(goal-entranceFraction),Math.max(0,Math.min(delta,.1))*1.5),0,1);doorLeaves.forEach((leaf,i)=>leaf.rotation.y=(i===0?1:-1)*entranceFraction*Math.PI*.44);apply();const track=audio.snapshot().selected;dancers.update(delta,reducedMotion,track==='haunted'?104:track==='pulse'?120:track==='afterhours'?80:96);},
+    dispose:()=>{if(disposed)return;disposed=true;audio.dispose();dancers.dispose();festival.group.removeFromParent();festival.dispose();listeners.clear();group.traverse(o=>{if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh))o.geometry.dispose();});materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());},
   };
 }
 export type CityNeonClubControls=ReturnType<typeof createOsCityNeonClub>['controls'];

@@ -1056,6 +1056,11 @@ function cycleFountainStateTo(
 }
 
 function setMode(mode: ViewMode) {
+  if ((mode === 'walk' || mode === 'edit') && !world.getLoadingSnapshot().ready) {
+    toast('Preparing island', 'You can explore now. Walking and editing will open when your saved island is ready.');
+    void world.ready.then(() => setMode(mode)).catch(() => undefined);
+    return;
+  }
   currentMode = mode;
   islandMenu.setMode(mode);
   document.querySelectorAll<HTMLButtonElement>('.mode').forEach((button) => {
@@ -1103,6 +1108,15 @@ function refreshSelectedState(definition: SceneDefinition, state: ObjectState) {
 let worldReadyForFullIslandActivation = false;
 
 const world = new IslandWorld(viewport, {
+  onInteractiveReady: () => {
+    loadingStatus.textContent = 'Island ready · preparing district detail';
+    loadingScreen.classList.add('done');
+    worldReadyForFullIslandActivation = true;
+    applyPersistedFullIslandDetailPreference();
+  },
+  onLoadingProgress: (completed, total) => {
+    loadingStatus.textContent = `Preparing district detail · ${completed}/${total}`;
+  },
   onSelection: (definition) => {
     updateInspector(definition);
     inspector.classList.toggle('hidden-panel', currentMode === 'walk' || (!definition && currentMode !== 'edit'));
@@ -1150,6 +1164,9 @@ const world = new IslandWorld(viewport, {
     syncEnvironmentUI();
     syncFountainControlPanel();
     syncDefinitionCacheFromWorld();
+    renderAtlas(districtSearch.value);
+    inspectorContent.inert = false;
+    [envTimeSelect, envWeatherSelect, envSeasonSelect].forEach((control) => { control.disabled = false; });
     loadingStatus.textContent = 'Spatial twin ready';
     window.setTimeout(() => {
       loadingScreen.classList.add('done');
@@ -1225,6 +1242,8 @@ const world = new IslandWorld(viewport, {
 });
 
 window.labIsland = world;
+inspectorContent.inert = true;
+[envTimeSelect, envWeatherSelect, envSeasonSelect].forEach((control) => { control.disabled = true; });
 window.render_game_to_text = () => JSON.stringify(world.getRenderTextSnapshot());
 window.advanceTime = (milliseconds: number) => world.advanceTime(milliseconds);
 document.body.classList.toggle('object-interactions-disabled', !OBJECT_INTERACTIONS_ENABLED);

@@ -11,14 +11,14 @@ page.setDefaultTimeout(120000);
 const errors = [], checks = [], samples = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-const ready = () => page.waitForFunction(() => window.labIsland && document.querySelector('#loading-screen')?.classList.contains('done'));
+const ready = async () => { await page.waitForFunction(() => window.labIsland && document.querySelector('#loading-screen')?.classList.contains('done')); await page.evaluate(() => window.labIsland.ready); };
 const snapshot = () => page.evaluate(() => window.labIsland.getPersistenceSnapshot());
 async function reload() { const t = performance.now(); await page.reload({ waitUntil: 'domcontentloaded' }); await ready(); return performance.now() - t; }
 async function openMenu() { if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click(); }
 // Count real scene construction calls, without changing their behavior.
 await page.route('**/src/world/IslandWorld.ts*', async route => {
   const response = await route.fetch();
-  await route.fulfill({ response, body: `${await response.text()}\nconst auditBuild = IslandWorld.prototype.createDistrictsAndBiomes; IslandWorld.prototype.createDistrictsAndBiomes = function (...args) { window.__auditBuildCount = (window.__auditBuildCount || 0) + 1; return auditBuild.apply(this, args); };` });
+  await route.fulfill({ response, body: `${await response.text()}\nconst auditBuild = IslandWorld.prototype.initializeProgressiveWorld; IslandWorld.prototype.initializeProgressiveWorld = function (...args) { window.__auditBuildCount = (window.__auditBuildCount || 0) + 1; return auditBuild.apply(this, args); };` });
 });
 try {
   const started = performance.now();

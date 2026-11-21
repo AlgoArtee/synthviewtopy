@@ -1,0 +1,22 @@
+{
+  "generator": "built-in image_gen",
+  "transparent_background": true,
+  "prompts": [
+    [
+      "koi",
+      "Use case: stylized-concept. Asset type: premium transparent cutout artwork for a monumental holographic projection in a realistic cyberpunk city. Subject: ONE elegant celestial koi fish swimming upward in a sinuous S curve, full subject visible, long flowing translucent veil-like fins and split tail trailing downward. Three-quarter side view, eye and natural koi anatomy readable, sculpted overlapping scales, gill plates, fine barbel whiskers. Color: icy cyan and electric blue light with a few pearlescent lavender highlights, darker translucent teal internal shading. Fine luminous filaments follow scales and fin rays; beautiful feather-fine membrane edges and selectively bright optical contours, not a wireframe mesh. Cinematic dimensional digital art with the polish of a premium science-fiction film hologram, delicate yet clearly defined volume and realistic material detail. Portrait composition, head in the upper half and tail curled below, fish and all fins fit within canvas with a clear 7 percent transparent margin. The fish should occupy a tall, compact silhouette, not a wide horizontal fish. Genuinely transparent alpha background. This is only the isolated luminous fish, no scenery, no pedestal, no ground, no signage, no letters, no watermark, no interface, no rectangular panel, no smoke cloud, no broad outer glow, no second fish. Preserve dark internal shading; no white-filled silhouette. Prefer 1024x1536 portrait."
+    ],
+    [
+      "moth",
+      "Use case: stylized-concept. Asset type: premium transparent cutout artwork for a monumental holographic projection in a realistic cyberpunk city. Subject: ONE exquisite celestial luna moth, full body and four wings clearly visible, viewed nearly face-on in a graceful slight three-quarter angle. Tall extended swallowtail hindwings trail downward in flowing ribbons, upper wings open in a soft upward V. Precise moth anatomy, delicate feathery antennae and a beautiful slender segmented thorax. Intricate polished rose-gold mechanical tracery follows the natural wing veins; translucent magenta, pink and dusky violet membrane windows, pearl highlights and a few tiny warm amber nodes. Subtle concentric celestial eyespots are organically integrated into the wings, not separate floating circles. Cinematic dimensional digital art with premium science-fiction film hologram polish, refined edge light, detailed layered wing surfaces and deep translucent interior shading. It must feel like an elegant luminous living sculpture, not an icon or a flat diagram, not a skeletal wireframe. Portrait composition with the complete moth and long tails contained within the canvas, clear 7 percent transparent margins. Genuinely transparent alpha background. Only the isolated luminous moth: no human, no scenery, no pedestal, no ground, no text, no signage, no watermark, no interface, no rectangular panel, no smoke or large exterior glow cloud, no extra insects. Prefer 1024x1536 portrait."
+    ]
+  ],
+  "sources": {
+    "koi": "C:/Users/Admin/.codex/generated_images/01a16aa8-76bd-7850-b693-a80e655245bc/exec-ab8c8cb1-e2c6-4164-8a85-418d82a3fa7b.png",
+    "moth": "C:/Users/Admin/.codex/generated_images/01a16aa8-76bd-7850-b693-a80e655245bc/exec-4742d05e-e2af-47b3-ac9d-142bcedc7394.png"
+  },
+  "assets": {
+    "koi": "celestial-koi-v1.png",
+    "moth": "celestial-moth-v1.png"
+  }
+}

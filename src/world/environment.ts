@@ -1918,34 +1918,65 @@ export function createOcean(): WaterSurface {
       uDeep: { value: new THREE.Color('#06151f') },
       uShallow: { value: new THREE.Color('#174e5a') },
       uNight: { value: 1 },
+      uSunDirection: { value: new THREE.Vector3(-0.42, 0.76, 0.49).normalize() },
+      uSkyHorizon: { value: new THREE.Color('#7ca6b8') },
     },
     vertexShader: `
       uniform float uTime;
       varying vec3 vWorld;
       varying float vWave;
+      varying vec2 vSlope;
       void main() {
         vec3 p = position;
-        float wave = sin(p.x * 0.115 + uTime * 0.54) * 0.18;
-        wave += sin(p.y * 0.17 - uTime * 0.38) * 0.11;
-        wave += sin((p.x + p.y) * 0.055 + uTime * 0.26) * 0.08;
+        float w1 = sin(p.x * 0.115 + uTime * 0.54) * 0.18;
+        float w2 = sin(p.y * 0.17 - uTime * 0.38) * 0.11;
+        float w3 = sin((p.x + p.y) * 0.055 + uTime * 0.26) * 0.08;
+        float wave = w1 + w2 + w3;
+        float dwdx = cos(p.x * 0.115 + uTime * 0.54) * (0.18 * 0.115)
+                   + cos((p.x + p.y) * 0.055 + uTime * 0.26) * (0.08 * 0.055);
+        float dwdy = cos(p.y * 0.17 - uTime * 0.38) * (0.11 * 0.17)
+                   + cos((p.x + p.y) * 0.055 + uTime * 0.26) * (0.08 * 0.055);
         p.z += wave;
         vec4 world = modelMatrix * vec4(p, 1.0);
         vWorld = world.xyz;
         vWave = wave;
+        vSlope = vec2(dwdx, dwdy);
         gl_Position = projectionMatrix * viewMatrix * world;
       }
     `,
     fragmentShader: `
+      uniform float uTime;
       uniform vec3 uDeep;
       uniform vec3 uShallow;
       uniform float uNight;
+      uniform vec3 uSunDirection;
+      uniform vec3 uSkyHorizon;
       varying vec3 vWorld;
       varying float vWave;
+      varying vec2 vSlope;
       void main() {
+        float rippleX = cos(vWorld.x * 0.62 + vWorld.z * 0.41 + uTime * 1.15) * 0.018;
+        float rippleZ = sin(vWorld.z * 0.58 - vWorld.x * 0.37 - uTime * 0.95) * 0.018;
+        vec3 normal = normalize(vec3(-(vSlope.x + rippleX), 1.0, -(vSlope.y + rippleZ)));
+        vec3 viewDir = normalize(cameraPosition - vWorld);
+
+        float radialDist = length(vWorld.xz);
+        float shelfFactor = 1.0 - smoothstep(240.0, 520.0, radialDist);
         float bands = sin(vWorld.x * 0.16 + vWorld.z * 0.11) * 0.5 + 0.5;
         float glint = smoothstep(0.82, 1.0, bands + vWave * 0.8);
-        vec3 color = mix(uDeep, uShallow, 0.2 + vWave * 0.5);
+
+        vec3 baseColor = mix(uDeep, uShallow, clamp(0.18 + vWave * 0.45 + shelfFactor * 0.38, 0.0, 1.0));
+        float fresnel = pow(1.0 - max(0.0, dot(normal, viewDir)), 3.4);
+        vec3 horizonReflect = mix(uSkyHorizon, uShallow * 1.35, 0.35);
+        vec3 color = mix(baseColor, horizonReflect, fresnel * (0.38 - uNight * 0.14));
+
+        vec3 sunDir = normalize(uSunDirection);
+        vec3 halfVec = normalize(viewDir + sunDir);
+        float spec = pow(max(0.0, dot(normal, halfVec)), 84.0);
+        vec3 specColor = mix(vec3(1.0, 0.93, 0.78), vec3(0.45, 0.82, 0.95), uNight);
+        color += specColor * spec * (0.65 - uNight * 0.32);
         color += vec3(0.22, 0.55, 0.58) * glint * (0.06 + uNight * 0.08);
+
         float alpha = 0.985;
         gl_FragColor = vec4(color, alpha);
       }

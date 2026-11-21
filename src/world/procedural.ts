@@ -1,3 +1,6 @@
+import { buildAcademicDistrictExtensionSteps } from './academicDistrict';
+import { buildIndustrialLabsDistrictSteps } from './industrialLabsDistrict';
+import { finishBuild, eachBuildStep, mapBuildSteps, traverseBuildSteps, type BuildSteps } from './cooperativeBuild';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -1454,12 +1457,17 @@ function createAccessibleAcademicBuilding(
   return building;
 }
 
-function buildAcademic(group: THREE.Group, definition: DistrictDefinition, _height: number, floorY: number) {
+function *buildAcademicSteps(group: THREE.Group, definition: DistrictDefinition, _height: number, floorY: number) {
   const [width, depth] = definition.footprint;
+  yield;
   const academicMaterials = createAcademicMaterials();
+  yield;
   const entryOutward = new THREE.Vector3(-definition.position[0], 0, -definition.position[2]);
+  yield;
   if (entryOutward.lengthSq() < 0.0001) entryOutward.set(0, 0, 1);
+  yield;
   entryOutward.normalize();
+  yield;
   const greatHall = createAccessibleAcademicBuilding(definition, {
     name: 'Blackwood University Great Hall',
     kind: 'university',
@@ -1473,8 +1481,11 @@ function buildAcademic(group: THREE.Group, definition: DistrictDefinition, _heig
     entranceSteps: 4,
     landmark: true,
   }, academicMaterials);
+  yield;
   greatHall.userData.academicPrimary = true;
+  yield;
   group.add(greatHall);
+  yield;
   group.userData.academicMaterials = {
     brick: '#4A3028',
     stone: '#302C29',
@@ -1483,6 +1494,11 @@ function buildAcademic(group: THREE.Group, definition: DistrictDefinition, _heig
     bronze: '#6F5030',
     windowGlow: '#D7B975',
   };
+  yield;
+}
+
+function buildAcademic(group: THREE.Group, definition: DistrictDefinition, _height: number, floorY: number) {
+  return finishBuild(buildAcademicSteps(group, definition, _height, floorY));
 }
 
 function buildEnvironmental(group: THREE.Group, definition: DistrictDefinition, height: number) {
@@ -1985,7 +2001,7 @@ function createAcademicLandscape(
   return landscape;
 }
 
-function populateAcademicPrecinct(
+function *populateAcademicPrecinctSteps(
   group: THREE.Group,
   definition: DistrictDefinition,
   plan: (typeof DISTRICT_CAMPUS_PLANS)['academic-libraries-theoretical-labs'],
@@ -1996,7 +2012,9 @@ function populateAcademicPrecinct(
   tangentialSpan: number,
 ) {
   const materials = createAcademicMaterials();
+  yield;
   const localHub = campusCenter.clone().sub(new THREE.Vector3(definition.position[0], 0, definition.position[2]));
+  yield;
   const facilityLayout = [
     { tangent: -0.62, radial: -0.58, width: 12.8, depth: 8.5, height: 4.8, kind: 'library' as const, landmark: true },
     { tangent: 0.58, radial: -0.72, width: 10.4, depth: 7.2, height: 4.4, kind: 'library' as const },
@@ -2004,8 +2022,10 @@ function populateAcademicPrecinct(
     { tangent: 0.72, radial: 0.58, width: 13, depth: 8.8, height: 4.6, kind: 'university' as const },
     { tangent: 0.06, radial: 0.94, width: 11, depth: 7.5, height: 3.8, kind: 'library' as const },
   ];
+  yield;
   const academicBuildings: THREE.Group[] = [];
-  plan.facilities.forEach((facilityPlan, index) => {
+  yield;
+  (yield* eachBuildStep(plan.facilities, (facilityPlan, index) => {
     const layout = facilityLayout[index];
     const worldPosition = campusCenter.clone()
       .addScaledVector(tangentDirection, layout.tangent * tangentialSpan)
@@ -2025,7 +2045,8 @@ function populateAcademicPrecinct(
     setSectorAnchor(building, definition, worldPosition);
     group.add(building);
     academicBuildings.push(building);
-  });
+  }));
+  yield;
 
   const parkLayout = [
     { tangent: 0.02, radial: -0.05, radius: 5.3 },
@@ -2034,8 +2055,10 @@ function populateAcademicPrecinct(
     { tangent: 0.04, radial: 0.47, radius: 3.2 },
     { tangent: -0.02, radial: -0.5, radius: 3.4 },
   ];
+  yield;
   const academicParks: THREE.Group[] = [];
-  plan.objects.forEach((objectPlan, index) => {
+  yield;
+  (yield* eachBuildStep(plan.objects, (objectPlan, index) => {
     const layout = parkLayout[index];
     const worldPosition = campusCenter.clone()
       .addScaledVector(tangentDirection, layout.tangent * tangentialSpan)
@@ -2045,41 +2068,52 @@ function populateAcademicPrecinct(
     setSectorAnchor(park, definition, worldPosition);
     group.add(park);
     academicParks.push(park);
-  });
+  }));
+  yield;
 
   const primary = group.children.find((child) => child.userData.academicPrimary) as THREE.Group | undefined;
+  yield;
   let roadIndex = 0;
+  yield;
 
   const primaryName = primary?.userData.semanticName ?? 'Blackwood University Great Hall';
+  yield;
   const existingAcademicBuildings = primary ? [primary, ...academicBuildings] : academicBuildings;
+  yield;
   enrichExistingAcademicBuildings(existingAcademicBuildings, definition.id);
-  const extension = buildAcademicDistrictExtension(
+  yield;
+  const extension = (yield* buildAcademicDistrictExtensionSteps(
     definition,
     group,
     localHub,
     tangentDirection,
     radialDirection,
-  );
-  extension.facilities.forEach((building) => {
+  ));
+  yield;
+  (yield* eachBuildStep(extension.facilities, (building) => {
     const worldPosition = building.position.clone().add(new THREE.Vector3(definition.position[0], 0, definition.position[2]));
     setSectorAnchor(building, definition, worldPosition);
-  });
+  }));
+  yield;
   roadIndex += extension.localRoads.length;
+  yield;
   const allAcademicBuildings = [...existingAcademicBuildings, ...extension.facilities];
-  const buildingNames = allAcademicBuildings.map((building) => building.userData.semanticName as string);
-  const libraryNames = allAcademicBuildings
-    .filter((building) => ['library', 'archive'].includes(building.userData.academicFacilityType))
-    .map((building) => building.userData.semanticName as string);
-  const universityNames = allAcademicBuildings
-    .filter((building) => building.userData.academicFacilityType === 'university')
-    .map((building) => building.userData.semanticName as string);
+  yield;
+  const buildingNames = (yield* mapBuildSteps(allAcademicBuildings, (building) => building.userData.semanticName as string));
+  yield;
+  const libraryNames = (yield* mapBuildSteps(allAcademicBuildings
+    .filter((building) => ['library', 'archive'].includes(building.userData.academicFacilityType)), (building) => building.userData.semanticName as string));
+  yield;
+  const universityNames = (yield* mapBuildSteps(allAcademicBuildings
+    .filter((building) => building.userData.academicFacilityType === 'university'), (building) => building.userData.semanticName as string));
+  yield;
   group.userData.academicPrecinct = {
     style: 'dark academia collegiate gothic campus',
     primaryUniversity: primaryName,
     buildingNames,
     libraryNames,
     universityNames,
-    parkNames: academicParks.map((park) => park.userData.semanticName as string),
+    parkNames: (yield* mapBuildSteps(academicParks, (park) => park.userData.semanticName as string)),
     accessibleBuildingCount: allAcademicBuildings.filter((building) => building.userData.accessibleInWalk).length,
     roadCount: roadIndex,
     architecture: ['English Gothic', 'Collegiate Gothic', 'Neo-Gothic repairs', 'medieval cloisters', 'Victorian interiors', 'restrained Baroque additions'],
@@ -2087,6 +2121,7 @@ function populateAcademicPrecinct(
     hiddenDiscoveries: group.getObjectByName(`${definition.id}__ACADEMIC_ZONE__HIDDEN_DISCOVERIES`)?.userData.discoveries ?? [],
     accessibleInteriors: ['Cerebrum Externum reading halls and Cerebrum Occultum archive', 'Founders Dining Hall', 'St Anselm Chapel nave'],
   };
+  yield;
   group.userData.interactions = [
     'inspect entrance',
     'open main gate',
@@ -2094,10 +2129,11 @@ function populateAcademicPrecinct(
     'toggle reading-room lights',
     'campus map',
   ];
+  yield;
   group.userData.population = {
     plannedFacilities: buildingNames,
-    plannedObjects: plan.objects.map((object) => object.name),
-    realizedFeatureTags: [...buildingNames, ...academicParks.map((park) => park.userData.semanticName as string)].map(campusFeatureKey),
+    plannedObjects: (yield* mapBuildSteps(plan.objects, (object) => object.name)),
+    realizedFeatureTags: [...buildingNames, ...(yield* mapBuildSteps(academicParks, (park) => park.userData.semanticName as string))].map(campusFeatureKey),
     realizedFacilityCount: allAcademicBuildings.length,
     realizedObjectCount: academicParks.length + extension.features.length,
     distinct: true,
@@ -2108,16 +2144,36 @@ function populateAcademicPrecinct(
     darkAcademia: true,
     walkAccessibleAcademicBuildings: allAcademicBuildings.length,
   };
+  yield;
 }
 
-function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDefinition, random: () => number) {
+function populateAcademicPrecinct(
+  group: THREE.Group,
+  definition: DistrictDefinition,
+  plan: (typeof DISTRICT_CAMPUS_PLANS)['academic-libraries-theoretical-labs'],
+  campusCenter: THREE.Vector3,
+  radialDirection: THREE.Vector3,
+  tangentDirection: THREE.Vector3,
+  radialSpan: number,
+  tangentialSpan: number,
+) {
+  return finishBuild(populateAcademicPrecinctSteps(group, definition, plan, campusCenter, radialDirection, tangentDirection, radialSpan, tangentialSpan));
+}
+
+function *populateDistrictSectorCampusSteps(group: THREE.Group, definition: DistrictDefinition, random: () => number) {
   const sector = definition.sector;
+  yield;
   const plan = DISTRICT_CAMPUS_PLANS[definition.id as keyof typeof DISTRICT_CAMPUS_PLANS];
+  yield;
   if (!sector || !plan) return;
+  yield;
 
   const span = sector.endAngle - sector.startAngle;
+  yield;
   const radialSpan = sector.outerRadius - sector.innerRadius;
+  yield;
   const integratedCore = definition.ring === 'core';
+  yield;
   const boundaryIds = {
     rings: [`RING_${sector.innerRadius.toFixed(3)}`, `RING_${sector.outerRadius.toFixed(3)}`],
     radial: [
@@ -2125,6 +2181,7 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
       `RADIAL_${sector.endAngle.toFixed(6)}`,
     ],
   };
+  yield;
   group.userData.districtCell = {
     ...sector,
     angleSpan: span,
@@ -2136,6 +2193,7 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     boundedByTwoRadialLines: true,
     boundedByTwoConcentricCircles: true,
   };
+  yield;
 
   if (definition.id === 'synthetic-quantum-biosystems') {
     group.userData.retiredCorePlaceholder = true;
@@ -2152,6 +2210,7 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     };
     return;
   }
+  yield;
 
   if (definition.id === 'dark-center-lab-megabuilding') {
     group.userData.population = {
@@ -2167,68 +2226,74 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     };
     return;
   }
+  yield;
 
   if (definition.id === 'scientific-art-labs' || definition.id === 'marketing') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ARTMARK__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'luxury-entertainment') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ENTERTAINMENT__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'financial-funding') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('FINANCE__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'corporate-core') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('CORPORATE__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'scientist-residential' || definition.id === 'even-hour-hotel') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('LIVEWORK__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'industrial-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('INDUSTRIAL__')) return;
       child.userData.featureRole ??= 'building';
       child.userData.featureTag ??= campusFeatureKey(child.name.replace(/^INDUSTRIAL__/, ''));
       child.userData.districtId = definition.id;
-    });
+    }));
     group.userData.population = {
       ...(group.userData.population ?? {}),
-      plannedFacilities: plan.facilities.map((facility) => facility.name),
-      plannedObjects: plan.objects.map((object) => object.name),
+      plannedFacilities: (yield* mapBuildSteps(plan.facilities, (facility) => facility.name)),
+      plannedObjects: (yield* mapBuildSteps(plan.objects, (object) => object.name)),
       realizedFacilityCount: Number(group.userData.population?.realizedFacilityCount ?? plan.facilities.length + 1),
       realizedObjectCount: Number(group.userData.population?.realizedObjectCount ?? 32),
       existingRichCampus: true,
@@ -2236,240 +2301,263 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     };
     return;
   }
+  yield;
 
   if (definition.id === 'security') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('SECURITY__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'secret-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('SECRET__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'medical-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('MEDICAL__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'pharmacology-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('PHARMACOLOGY__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'toxicology-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('TOXICOLOGY__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'microbiology-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('MICROBIOLOGY__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'molecular-biology-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('MOLECULAR__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'bioanalytics-lab') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('BIOANALYTICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'forensic-cyberforensic-lab') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('FORENSIC__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'genomics-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('GENOMICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'proteomics-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('PROTEOMICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'omics-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('OMICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'computational-biology-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('COMPBIO__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'robotics-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ROBOTICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'electronics-microelectronics-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ELECTRONICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'biochemistry-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('BIOCHEM__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'organic-chemistry-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ORGCHEM__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'inorganic-chemistry') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('INORGCHEM__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'particle-physics-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('PARTICLE__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'astronomy-astrobiology-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ASTRO__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'materials-science-lab') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('MATTER__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'environmental-science-labs') {
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith('ENVSCI__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     return;
   }
+  yield;
 
   if (definition.id === 'entry-commercial' || definition.id === 'logistics') {
     const program = group.userData.entryLogisticsProgram as {
       plannedBuildings?: string[];
       realizedBuildingCount?: number;
     } | undefined;
-    group.traverse((child) => {
+    (yield* traverseBuildSteps(group, (child) => {
       if (!child.name.startsWith(definition.id === 'entry-commercial' ? 'ENTRY__' : 'LOGISTICS__')) return;
       child.userData.districtId = definition.id;
       child.userData.featureRole ??= child.userData.exteriorProgram === true ? 'building' : 'infrastructure';
       child.userData.featureTag ??= campusFeatureKey(child.name);
-    });
+    }));
     group.userData.population = {
-      plannedFacilities: program?.plannedBuildings ?? plan.facilities.map((facility) => facility.name),
+      plannedFacilities: program?.plannedBuildings ?? (yield* mapBuildSteps(plan.facilities, (facility) => facility.name)),
       plannedObjects: definition.id === 'entry-commercial'
         ? ['Welcome oval plaza', 'reflecting pool', 'public arrival road', 'Alpine view corridor']
         : ['Northfield runway', 'controlled freight spine', 'acoustic berm', 'translucent security wall'],
@@ -2482,8 +2570,10 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     };
     return;
   }
+  yield;
 
   const materials = createMaterials(definition);
+  yield;
   const campusCenter = integratedCore
     ? new THREE.Vector3(
         Math.cos(sector.centerAngle) * (sector.innerRadius + sector.outerRadius) * 0.5,
@@ -2491,21 +2581,28 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
         Math.sin(sector.centerAngle) * (sector.innerRadius + sector.outerRadius) * 0.5,
       )
     : new THREE.Vector3(definition.position[0], 0, definition.position[2]);
+  yield;
   const anchorRadius = Math.hypot(campusCenter.x, campusCenter.z);
+  yield;
   const anchorAngle = anchorRadius > 0.001
     ? Math.atan2(campusCenter.z, campusCenter.x)
     : sector.centerAngle;
+  yield;
   const radialDirection = new THREE.Vector3(Math.cos(anchorAngle), 0, Math.sin(anchorAngle));
+  yield;
   const tangentDirection = new THREE.Vector3(-Math.sin(anchorAngle), 0, Math.cos(anchorAngle));
+  yield;
   const clusterRadialSpan = THREE.MathUtils.clamp(radialSpan * 0.36, 12, 26);
+  yield;
   const clusterTangentialSpan = THREE.MathUtils.clamp(
     Math.max(anchorRadius, (sector.innerRadius + sector.outerRadius) * 0.5) * Math.sin(span * 0.5) * 0.58,
     16,
     34,
   );
+  yield;
 
   if (definition.id === 'academic-libraries-theoretical-labs') {
-    populateAcademicPrecinct(
+    (yield* populateAcademicPrecinctSteps(
       group,
       definition,
       plan as (typeof DISTRICT_CAMPUS_PLANS)['academic-libraries-theoretical-labs'],
@@ -2514,9 +2611,10 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
       tangentDirection,
       clusterRadialSpan,
       clusterTangentialSpan,
-    );
+    ));
     return;
   }
+  yield;
 
   const facilitySlots: ReadonlyArray<readonly [number, number]> = [
     [-0.8, -0.42],
@@ -2524,15 +2622,19 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     [0.86, 0.18],
     [-0.2, 0.86],
   ];
+  yield;
   const realizedTags: string[] = [];
+  yield;
   const localCampusHub = campusCenter.clone().sub(new THREE.Vector3(definition.position[0], 0, definition.position[2]));
+  yield;
   const facilityAnchors: Array<{
     name: string;
     position: THREE.Vector3;
     entrance: THREE.Vector3;
     footprint: readonly [number, number];
   }> = [];
-  plan.facilities.forEach((facilityPlan, index) => {
+  yield;
+  (yield* eachBuildStep(plan.facilities, (facilityPlan, index) => {
     const [tangentialT, radialT] = facilitySlots[index % facilitySlots.length];
     const worldPosition = campusCenter.clone()
       .addScaledVector(tangentDirection, tangentialT * clusterTangentialSpan)
@@ -2581,7 +2683,8 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
       footprint: [buildingWidth, buildingDepth],
     });
     realizedTags.push(campusFeatureKey(facilityPlan.name));
-  });
+  }));
+  yield;
 
   const objectSlots: ReadonlyArray<readonly [number, number]> = [
     [-0.96, 0.28],
@@ -2590,7 +2693,8 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     [-0.46, 0.96],
     [0.14, 0.14],
   ];
-  plan.objects.forEach((objectPlan, index) => {
+  yield;
+  (yield* eachBuildStep(plan.objects, (objectPlan, index) => {
     const [tangentialT, radialT] = objectSlots[index % objectSlots.length];
     const worldPosition = campusCenter.clone()
       .addScaledVector(tangentDirection, tangentialT * clusterTangentialSpan * 1.08)
@@ -2616,10 +2720,12 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     };
     group.add(object);
     realizedTags.push(campusFeatureKey(objectPlan.name));
-  });
+  }));
+  yield;
 
   const campusRoadMaterial = standardMaterial('#626a6c', { roughness: 0.96, metalness: 0.02 });
-  facilityAnchors.forEach((anchor, index) => {
+  yield;
+  (yield* eachBuildStep(facilityAnchors, (anchor, index) => {
     const delta = anchor.entrance.clone().sub(localCampusHub);
     const direction = delta.clone().normalize();
     const projectedMainClearance = integratedCore
@@ -2639,10 +2745,11 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
       0.08,
       0.72,
     );
-  });
+  }));
+  yield;
   group.userData.population = {
-    plannedFacilities: plan.facilities.map((facility) => facility.name),
-    plannedObjects: plan.objects.map((object) => object.name),
+    plannedFacilities: (yield* mapBuildSteps(plan.facilities, (facility) => facility.name)),
+    plannedObjects: (yield* mapBuildSteps(plan.objects, (object) => object.name)),
     realizedFeatureTags: realizedTags,
     realizedFacilityCount: plan.facilities.length,
     realizedObjectCount: plan.objects.length,
@@ -2652,6 +2759,11 @@ function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDe
     radialCoverage: 0.64,
     angularCoverage: 0.72,
   };
+  yield;
+}
+
+function populateDistrictSectorCampus(group: THREE.Group, definition: DistrictDefinition, random: () => number) {
+  return finishBuild(populateDistrictSectorCampusSteps(group, definition, random));
 }
 
 /**
@@ -2695,11 +2807,15 @@ export interface ProceduralModel {
   labelHeight: number;
 }
 
-export function createDistrictModel(definition: DistrictDefinition): ProceduralModel {
+export function *createDistrictModelSteps(definition: DistrictDefinition): BuildSteps<ProceduralModel> {
   const random = seededRandom(hashString(definition.id));
+  yield;
   const group = new THREE.Group();
+  yield;
   group.name = `DISTRICT__${definition.id}`;
+  yield;
   group.position.set(definition.position[0], definition.position[1] + ISLAND_SURFACE_Y, definition.position[2]);
+  yield;
   group.userData = {
     selectableId: definition.id,
     type: 'district',
@@ -2709,41 +2825,73 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
     sourceLabel: definition.sourceLabel ?? definition.name,
     description: definition.description,
   };
+  yield;
 
   const [width, depth] = definition.footprint;
+  yield;
   const isIndustrialDistrict = definition.id === 'industrial-labs';
+  yield;
   const isAcademicDistrict = definition.id === 'academic-libraries-theoretical-labs';
+  yield;
   const isEntryLogisticsDistrict = definition.id === 'entry-commercial' || definition.id === 'logistics';
+  yield;
   const isSecurityDistrict = definition.id === 'security';
+  yield;
   const isSecretLabsDistrict = definition.id === 'secret-labs';
+  yield;
   const isMedicalLabsDistrict = definition.id === 'medical-labs';
+  yield;
   const isPharmacologyDistrict = definition.id === 'pharmacology-labs';
+  yield;
   const isMicrobiologyDistrict = definition.id === 'microbiology-labs';
+  yield;
   const isMolecularBiologyDistrict = definition.id === 'molecular-biology-labs';
+  yield;
   const isBioanalyticsLabsDistrict = definition.id === 'bioanalytics-lab';
+  yield;
   const isForensicCyberforensicDistrict = definition.id === 'forensic-cyberforensic-lab';
+  yield;
   const isGenomicsLabsDistrict = definition.id === 'genomics-labs';
+  yield;
   const isProteomicsLabsDistrict = definition.id === 'proteomics-labs';
+  yield;
   const isOmicsLabsDistrict = definition.id === 'omics-labs';
+  yield;
   const isComputationalBiologyLabsDistrict = definition.id === 'computational-biology-labs';
+  yield;
   const isRoboticsLabsDistrict = definition.id === 'robotics-labs';
+  yield;
   const isElectronicsLabsDistrict = definition.id === 'electronics-microelectronics-labs';
+  yield;
   const isBiochemistryLabsDistrict = definition.id === 'biochemistry-labs';
+  yield;
   const isOrganicChemistryLabsDistrict = definition.id === 'organic-chemistry-labs';
+  yield;
   const isInorganicChemistryLabsDistrict = definition.id === 'inorganic-chemistry';
+  yield;
   const isParticlePhysicsLabsDistrict = definition.id === 'particle-physics-labs';
+  yield;
   const isAstronomyAstrobiologyLabsDistrict = definition.id === 'astronomy-astrobiology-labs';
+  yield;
   const isMaterialsScienceLabsDistrict = definition.id === 'materials-science-lab';
+  yield;
   const isEnvironmentalScienceLabsDistrict = definition.id === 'environmental-science-labs';
+  yield;
   const isToxicologyLabsDistrict = definition.id === 'toxicology-labs';
+  yield;
   const isResidentialEverHourDistrict = definition.id === 'scientist-residential' || definition.id === 'even-hour-hotel';
+  yield;
   const isArtMarketingDistrict = definition.id === 'scientific-art-labs' || definition.id === 'marketing';
+  yield;
   const isRetiredCorePlaceholder = definition.id === 'synthetic-quantum-biosystems';
+  yield;
   const isRetiredCoreRoadNetwork = isRetiredCorePlaceholder || definition.id === 'dark-center-lab-megabuilding';
+  yield;
   const isEntertainmentDistrict = definition.id === 'luxury-entertainment'
     || definition.id === 'financial-funding'
     || definition.id === 'corporate-core'
     || isRetiredCorePlaceholder;
+  yield;
   const finishedFloorY = isIndustrialDistrict
     ? metresToWorldUnits(0.18)
     : isAcademicDistrict
@@ -2795,13 +2943,17 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
           : isArtMarketingDistrict
             ? metresToWorldUnits(0.08)
       : DISTRICT_FINISHED_FLOOR_Y;
+  yield;
   const accessRampLength = isIndustrialDistrict
     ? metresToWorldUnits(2.4)
     : isAcademicDistrict
       ? metresToWorldUnits(4)
       : DISTRICT_ACCESS_RAMP_LENGTH;
+  yield;
   const foundationTexture = makeConcreteTexture();
+  yield;
   const academicGroundTexture = isAcademicDistrict ? makeGroundTexture('#303b2f') : null;
+  yield;
   const plotMaterial = isAcademicDistrict
     ? physicalMaterial('#d0d4cb', {
       map: academicGroundTexture,
@@ -2818,11 +2970,14 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
       roughness: 0.7,
       metalness: 0.12,
     });
+  yield;
   if (isAcademicDistrict) plotMaterial.name = 'Academic ground-level lawn datum';
+  yield;
   // A shallow RoundedBoxGeometry does not retain its requested vertical
   // extent at these wide aspect ratios. Use a structural box for the plinth so
   // the visible/collision volume really runs from terrain to finished floor.
   const darkCenterPassageWidth = Math.max(2.1, width * 0.16);
+  yield;
   const plotGeometry = definition.id === 'dark-center-lab-megabuilding'
     ? (() => {
         const wingWidth = (width - darkCenterPassageWidth) * 0.5;
@@ -2837,11 +2992,17 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
         return merged;
       })()
     : new THREE.BoxGeometry(width, finishedFloorY, depth);
+  yield;
   const plot = prepareMesh(new THREE.Mesh(plotGeometry, plotMaterial), definition.id);
+  yield;
   plot.position.y = finishedFloorY * 0.5;
+  yield;
   plot.name = `${definition.id}__PLOT`;
+  yield;
   plot.receiveShadow = true;
+  yield;
   plot.userData.walkable = true;
+  yield;
   // The industrial parcel is a curb-height paved yard, not a walled plinth.
   // Its actual buildings remain collision obstacles, while the slab can be
   // approached from every side at normal walking step height.
@@ -2850,7 +3011,9 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
     && !isIndustrialDistrict
     && !isAcademicDistrict
     && !isEntryLogisticsDistrict;
+  yield;
   plot.userData.solidFoundation = true;
+  yield;
   if (definition.id === 'corporate-core') {
     // This low walkable podium meets the shared Dark Center/Corporate radial
     // delimiter. Treat its top as the ground authority instead of a wall-like
@@ -2859,12 +3022,16 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
     plot.userData.preventUnderwalk = true;
     plot.userData.districtDelimiterAccess = true;
   }
+  yield;
   if (definition.id === 'dark-center-lab-megabuilding') {
     plot.userData.splitFoundationPassageWidth = darkCenterPassageWidth;
     plot.userData.districtDelimiterAccess = true;
   }
+  yield;
   if (isAcademicDistrict) plot.userData.academicGroundDatum = true;
+  yield;
   if (!isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isAstronomyAstrobiologyLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict) group.add(plot);
+  yield;
   if (!isAcademicDistrict && !isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isAstronomyAstrobiologyLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict && !isRetiredCoreRoadNetwork) {
     addAccessRamp(
       group,
@@ -2877,6 +3044,7 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
       depth * 0.5 - 0.04,
     );
   }
+  yield;
 
   if (!isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isAstronomyAstrobiologyLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict) {
     const inset = new THREE.LineSegments(
@@ -2887,10 +3055,12 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
     inset.userData.selectableId = definition.id;
     group.add(inset);
   }
+  yield;
 
   const height = definition.id === 'dark-center-lab-megabuilding'
     ? 30
     : THREE.MathUtils.clamp(definition.height * 0.25, 2.4, definition.category === 'core' ? 10.5 : 5.8);
+  yield;
   switch (definition.category) {
     case 'core':
       if (definition.id === 'corporate-core') buildCorporateCoreDistrict(group, definition);
@@ -2949,21 +3119,23 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
       break;
     case 'infrastructure':
       if (definition.id === 'logistics') buildLogisticsDistrict(group, definition);
-      else if (definition.id === 'industrial-labs') buildIndustrialLabsDistrict(group, definition);
+      else if (definition.id === 'industrial-labs') (yield* buildIndustrialLabsDistrictSteps(group, definition));
       else buildInfrastructure(group, definition, height);
       break;
     case 'academic':
-      buildAcademic(group, definition, height, finishedFloorY);
+      (yield* buildAcademicSteps(group, definition, height, finishedFloorY));
       break;
     case 'environmental':
       if (definition.id === 'environmental-science-labs') buildEnvironmentalScienceLabsDistrict(group, definition);
       else buildEnvironmental(group, definition, height);
       break;
   }
+  yield;
 
   if (!isAcademicDistrict && !isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict && !isRetiredCoreRoadNetwork) {
     addDistrictWalkPortal(group, definition.id, width, depth, definition.accent, finishedFloorY, accessRampLength);
   }
+  yield;
   if (definition.id === 'academic-libraries-theoretical-labs') {
     const academicPrimaryAccess = group.getObjectByName(`${definition.id}__DISTRICT_ACCESS_VOLUME`);
     if (academicPrimaryAccess) {
@@ -2971,23 +3143,32 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
       academicPrimaryAccess.userData.servesFacility = 'Blackwood University Great Hall';
     }
   }
+  yield;
   if (definition.id !== 'industrial-labs' && !isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict) addDistrictSignature(group, definition, height, random);
-  populateDistrictSectorCampus(group, definition, random);
+  yield;
+  (yield* populateDistrictSectorCampusSteps(group, definition, random));
+  yield;
   if (!isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict) addCyberpunkDistrictLife(group, definition, height);
+  yield;
 
   const lampAccent = markAccent(
     new THREE.MeshStandardMaterial({ color: definition.accent, emissive: definition.accent, emissiveIntensity: 3 }),
   );
+  yield;
   if (definition.id !== 'industrial-labs' && !isEntryLogisticsDistrict && !isSecurityDistrict && !isSecretLabsDistrict && !isMedicalLabsDistrict && !isPharmacologyDistrict && !isMicrobiologyDistrict && !isMolecularBiologyDistrict && !isBioanalyticsLabsDistrict && !isForensicCyberforensicDistrict && !isGenomicsLabsDistrict && !isProteomicsLabsDistrict && !isOmicsLabsDistrict && !isComputationalBiologyLabsDistrict && !isRoboticsLabsDistrict && !isElectronicsLabsDistrict && !isBiochemistryLabsDistrict && !isOrganicChemistryLabsDistrict && !isInorganicChemistryLabsDistrict && !isParticlePhysicsLabsDistrict && !isMaterialsScienceLabsDistrict && !isEnvironmentalScienceLabsDistrict && !isToxicologyLabsDistrict && !isResidentialEverHourDistrict && !isArtMarketingDistrict && !isEntertainmentDistrict) {
     addLamp(group, definition.id, -width * 0.43, -depth * 0.41, lampAccent);
     addLamp(group, definition.id, width * 0.43, depth * 0.41, lampAccent);
   }
+  yield;
 
   finalizeDistrictRoadNetwork(group, definition);
+  yield;
   tagExplicitDistrictMicrodetail(group);
-  group.traverse((child) => {
+  yield;
+  (yield* traverseBuildSteps(group, (child) => {
     if (!child.userData.individualSelectableId) child.userData.selectableId = definition.id;
-  });
+  }));
+  yield;
 
   return {
     group,
@@ -3037,6 +3218,10 @@ export function createDistrictModel(definition: DistrictDefinition): ProceduralM
       ? 27.5
       : 2.3 + height * (definition.category === 'core' ? 1.4 : 1.02),
   };
+}
+
+export function createDistrictModel(definition: DistrictDefinition): ProceduralModel {
+  return finishBuild(createDistrictModelSteps(definition));
 }
 
 function biomeMaterial(palette: readonly string[], index: number, overrides: THREE.MeshStandardMaterialParameters = {}) {
@@ -4175,12 +4360,17 @@ function addBiomeEcologyExpansion(
   };
 }
 
-export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
+export function *createBiomeModelSteps(definition: BiomeDefinition): BuildSteps<ProceduralModel> {
   const group = new THREE.Group();
+  yield;
   const ecologyPlan = BIOME_ECOLOGY_PLANS[definition.id as keyof typeof BIOME_ECOLOGY_PLANS];
+  yield;
   group.name = `BIOME__${definition.id}`;
+  yield;
   group.position.set(definition.position[0], definition.position[1] + ISLAND_SURFACE_Y, definition.position[2]);
+  yield;
   group.rotation.y = Math.atan2(-definition.position[0], -definition.position[2]);
+  yield;
   group.userData = {
     selectableId: definition.id,
     type: 'biome',
@@ -4195,20 +4385,30 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       filled: true,
     } : null,
   };
+  yield;
   const [width, depth] = definition.footprint;
+  yield;
   const radius = width * 0.48;
+  yield;
   const isTropicalRainforest = definition.id === 'tropical-rainforest-dome';
+  yield;
   const finishedFloorY = isTropicalRainforest ? TROPICAL_FINISHED_FLOOR_Y : DOME_FINISHED_FLOOR_Y;
+  yield;
   const biomeFloorThickness = isTropicalRainforest ? metresToWorldUnits(0.08) : 0.08;
+  yield;
   // The tropical foundation used to end at the exact same elevation as the
   // visible floor top. Those coplanar faces produced severe depth flicker in
   // WALK. End the foundation at the floor's underside instead.
   const foundationHeight = isTropicalRainforest
     ? TROPICAL_FINISHED_FLOOR_Y - biomeFloorThickness
     : 0.34;
+  yield;
   const random = seededRandom(hashString(definition.id));
+  yield;
   const groundTex = makeGroundTexture(isTropicalRainforest ? '#17472f' : (definition.palette[0] as string));
+  yield;
   const concreteTex = makeConcreteTexture();
+  yield;
   const base = prepareMesh(
     new THREE.Mesh(
       new THREE.CylinderGeometry(radius, radius * 1.04, foundationHeight, 48),
@@ -4223,12 +4423,19 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     ),
     definition.id,
   );
+  yield;
   base.scale.z = depth / width;
+  yield;
   base.position.y = foundationHeight * 0.5;
+  yield;
   base.name = `${definition.id}__SOLID_FOUNDATION`;
+  yield;
   base.userData.navObstacle = !isTropicalRainforest;
+  yield;
   base.userData.solidFoundation = true;
+  yield;
   group.add(base);
+  yield;
 
   const ground = prepareMesh(
     new THREE.Mesh(
@@ -4242,13 +4449,20 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     ),
     definition.id,
   );
+  yield;
   ground.scale.z = depth / width;
+  yield;
   ground.position.y = finishedFloorY - biomeFloorThickness * 0.5;
+  yield;
   ground.name = `${definition.id}__BIOME_FLOOR`;
+  yield;
   ground.userData.walkable = true;
+  yield;
   group.add(ground);
+  yield;
 
   const domeGeometry = new THREE.SphereGeometry(radius, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2);
+  yield;
   const domeMaterial = new THREE.MeshPhysicalMaterial({
     color: isTropicalRainforest ? '#b9fff0' : definition.accent,
     roughness: 0.08,
@@ -4260,12 +4474,19 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  yield;
   const dome = prepareMesh(new THREE.Mesh(domeGeometry, domeMaterial), definition.id, false);
+  yield;
   dome.name = `${definition.id}__DOME_TRANSPARENT_SHELL`;
+  yield;
   dome.scale.set(1, definition.height / radius, depth / width);
+  yield;
   dome.position.y = finishedFloorY;
+  yield;
   dome.renderOrder = 4;
+  yield;
   group.add(dome);
+  yield;
 
   const wire = prepareMesh(
     new THREE.Mesh(
@@ -4283,22 +4504,35 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     definition.id,
     false,
   );
+  yield;
   wire.name = `${definition.id}__DOME_WIREFRAME`;
+  yield;
   wire.scale.copy(dome.scale);
+  yield;
   wire.position.copy(dome.position);
+  yield;
   wire.renderOrder = 5;
+  yield;
   group.add(wire);
+  yield;
 
   const boundary = prepareMesh(new THREE.Mesh(new THREE.TorusGeometry(radius, 0.07, 8, 72), markAccent(new THREE.MeshStandardMaterial({ color: definition.accent, emissive: definition.accent, emissiveIntensity: 2.2 }))), definition.id, false);
+  yield;
   boundary.rotation.x = Math.PI / 2;
+  yield;
   boundary.scale.z = depth / width;
+  yield;
   boundary.position.y = finishedFloorY;
+  yield;
   group.add(boundary);
+  yield;
 
   const usableRadius = radius * 0.68;
+  yield;
   // The ground/flora Y references in all non-tropical dome branches should use the lowered ground position.
   if (definition.id === 'alpine-dome') {
     for (let index = 0; index < 12; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const h = 0.7 + random() * 1.2;
@@ -4310,11 +4544,13 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       group.add(rock);
     }
     for (let index = 0; index < 14; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       addConifer(group, definition.id, Math.cos(angle) * distance, Math.sin(angle) * distance * (depth / width), 0.5 + random() * 0.6, true, finishedFloorY);
     }
     for (let index = 0; index < 15; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const pebbleRadius = 0.08 + random() * 0.08;
@@ -4326,6 +4562,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     }
   } else if (definition.id === 'tundra-dome') {
     for (let index = 0; index < 30; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const shrub = prepareMesh(new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + random() * 0.16, 1), biomeMaterial(definition.palette, index % 2)), definition.id);
@@ -4335,6 +4572,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       group.add(shrub);
     }
     for (let index = 0; index < 12; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const stoneHeight = 0.15 + random() * 0.25;
@@ -4345,6 +4583,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       group.add(stone);
     }
     for (let index = 0; index < 8; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const patch = prepareMesh(new THREE.Mesh(new THREE.CircleGeometry(0.3 + random() * 0.5, 8), physicalMaterial('#6fb7c7', { roughness: 0.08, transparent: true, opacity: 0.82 })), definition.id, false);
@@ -4355,6 +4594,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     }
   } else if (definition.id === 'desert-dome') {
     for (let index = 0; index < 10; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const dune = prepareMesh(new THREE.Mesh(new THREE.SphereGeometry(0.5 + random() * 0.6, 12, 6), biomeMaterial(definition.palette, index % 2)), definition.id);
@@ -4365,11 +4605,13 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       group.add(dune);
     }
     for (let index = 0; index < 12; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       addCactus(group, definition.id, Math.cos(angle) * distance, Math.sin(angle) * distance * (depth / width), 0.6 + random() * 0.5, finishedFloorY);
     }
     for (let index = 0; index < 15; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       const pebbleRadius = 0.06 + random() * 0.08;
@@ -4380,12 +4622,14 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     }
   } else if (definition.id === 'savanna-dome') {
     for (let index = 0; index < 10; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       addAcacia(group, definition.id, Math.cos(angle) * distance, Math.sin(angle) * distance * (depth / width), 0.65 + random() * 0.5, finishedFloorY);
     }
     const grassMat = standardMaterial('#c2b87f', { roughness: 0.95 });
     for (let index = 0; index < 25; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius;
       if (Math.cos(angle) * distance > 0.8 && Math.sin(angle) * distance * (depth / width) < -0.1) continue;
@@ -4399,6 +4643,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     }
     const clayMat = standardMaterial('#b85c37', { roughness: 0.98 });
     for (let index = 0; index < 3; index += 1) {
+    yield;
       const angle = random() * Math.PI * 2;
       const distance = random() * usableRadius * 0.8;
       const h = 0.5 + random() * 0.5;
@@ -4416,6 +4661,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
 
     const borderRockMat = standardMaterial('#8c7f70', { roughness: 0.88 });
     for (let i = 0; i < 8; i++) {
+    yield;
       const theta = (i / 8) * Math.PI * 2;
       const rockRadius = 1.35;
       const rx = 1.3 + Math.cos(theta) * rockRadius;
@@ -4433,6 +4679,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       buildFuturisticTropicalBiodome(group, definition, radius, depth, width, random, finishedFloorY);
     } else {
       for (let index = 0; index < 22; index += 1) {
+    yield;
         const angle = random() * Math.PI * 2;
         const distance = random() * usableRadius;
         const leafColor = random() > 0.4 ? '#4a6b32' : '#698a3c';
@@ -4440,6 +4687,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       }
       const shrubMat = standardMaterial('#3e5c26', { roughness: 0.92 });
       for (let index = 0; index < 12; index += 1) {
+    yield;
         const angle = random() * Math.PI * 2;
         const distance = random() * usableRadius;
         const shrub = prepareMesh(new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + random() * 0.12, 1), shrubMat), definition.id);
@@ -4449,6 +4697,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       }
       const rockMat = standardMaterial('#5e615b', { roughness: 0.85 });
       for (let index = 0; index < 8; index += 1) {
+    yield;
         const angle = random() * Math.PI * 2;
         const distance = random() * usableRadius;
         const rockRadius = 0.14 + random() * 0.14;
@@ -4460,12 +4709,15 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
       }
     }
   }
+  yield;
 
   addBiomeEcologyExpansion(group, definition, radius, depth, width, random, finishedFloorY);
+  yield;
 
   // Every biome contains a compact, visible field laboratory. It remains part
   // of the dome's editable hierarchy and is positioned clear of the airlock.
   const labCatalogItem = EDITOR_ASSET_CATALOG.find((item) => item.id === 'landscape-modular-wet-lab');
+  yield;
   if (labCatalogItem) {
     const laboratory = createEditorAsset(labCatalogItem, definition.id);
     const fieldLabName = ecologyPlan?.fieldLabName ?? 'Biome Field Laboratory';
@@ -4483,13 +4735,13 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     laboratory.userData.featureRole = 'lab';
     laboratory.userData.featureTag = campusFeatureKey(fieldLabName);
     laboratory.userData.editable = true;
-    laboratory.traverse((child) => {
+    (yield* traverseBuildSteps(laboratory, (child) => {
       child.userData.selectableId = definition.id;
       child.userData.biomeLaboratory = true;
       child.userData.labType = fieldLabName;
       child.userData.featureRole = 'lab';
       child.userData.featureTag = campusFeatureKey(fieldLabName);
-    });
+    }));
     const identityBand = prepareMesh(new THREE.Mesh(
       new THREE.BoxGeometry(3.2, 0.12, 0.22),
       markAccent(new THREE.MeshStandardMaterial({
@@ -4507,26 +4759,37 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     laboratory.add(identityBand);
     group.add(laboratory);
   }
+  yield;
 
   const airlockHeight = metresToWorldUnits(4);
+  yield;
   const airlockWidth = Math.min(width * 0.08, metresToWorldUnits(12));
+  yield;
   const airlock = new THREE.Group();
+  yield;
   airlock.name = `${definition.id}__AIRLOCK_SHELL`;
+  yield;
   airlock.position.set(0, 0, depth * 0.47);
+  yield;
   const airlockMaterial = new THREE.MeshStandardMaterial({
     color: isTropicalRainforest ? '#28533f' : definition.palette[2],
     roughness: 0.72,
     metalness: 0.16,
     map: makeConcreteTexture(),
   });
+  yield;
   const wallThickness = metresToWorldUnits(0.4);
+  yield;
   const doorwayWidth = THREE.MathUtils.clamp(
     width * 0.04,
     metresToWorldUnits(2.2),
     metresToWorldUnits(4.8),
   ) + metresToWorldUnits(0.5);
+  yield;
   const facadePanelWidth = Math.max(metresToWorldUnits(0.4), (airlockWidth - doorwayWidth) * 0.5);
+  yield;
   for (const side of [-1, 1]) {
+    yield;
     const facadePanel = prepareMesh(
       new THREE.Mesh(new THREE.BoxGeometry(facadePanelWidth, airlockHeight, wallThickness), airlockMaterial),
       definition.id,
@@ -4553,6 +4816,7 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     sideWall.userData.navObstacle = true;
     airlock.add(sideWall);
   }
+  yield;
   const airlockRoof = prepareMesh(
     new THREE.Mesh(
       new THREE.BoxGeometry(airlockWidth, metresToWorldUnits(0.4), DOME_AIRLOCK_DEPTH),
@@ -4560,13 +4824,21 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     ),
     definition.id,
   );
+  yield;
   airlockRoof.name = `${definition.id}__AIRLOCK_ROOF`;
+  yield;
   airlockRoof.position.set(0, finishedFloorY + airlockHeight + metresToWorldUnits(0.2), 0);
+  yield;
   airlockRoof.userData.navObstacle = true;
+  yield;
   airlock.add(airlockRoof);
+  yield;
   group.add(airlock);
+  yield;
   const domeAccessRampLength = isTropicalRainforest ? TROPICAL_ACCESS_RAMP_LENGTH : DOME_ACCESS_RAMP_LENGTH;
+  yield;
   addAccessRamp(group, definition.id, width * 0.52, depth, finishedFloorY, domeAccessRampLength, physicalMaterial(definition.palette[2]), depth * 0.47 + DOME_AIRLOCK_HALF_DEPTH);
+  yield;
   const airlockGlow = prepareMesh(
     new THREE.Mesh(
       new THREE.BoxGeometry(doorwayWidth * 0.75, metresToWorldUnits(0.2), metresToWorldUnits(0.4)),
@@ -4575,20 +4847,31 @@ export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
     definition.id,
     false,
   );
+  yield;
   airlockGlow.name = `${definition.id}__AIRLOCK_HEADER_LIGHT`;
+  yield;
   airlockGlow.position.set(
     0,
     finishedFloorY + airlockHeight + metresToWorldUnits(0.6),
     depth * 0.47 + DOME_AIRLOCK_HALF_DEPTH + metresToWorldUnits(0.25),
   );
+  yield;
   group.add(airlockGlow);
+  yield;
   addDomeWalkPortal(group, definition.id, width, depth, definition.accent, finishedFloorY, domeAccessRampLength);
+  yield;
 
-  group.traverse((child) => {
+  (yield* traverseBuildSteps(group, (child) => {
     child.userData.selectableId = definition.id;
-  });
+  }));
+  yield;
   tagExplicitDistrictMicrodetail(group);
+  yield;
   return { group, labelHeight: definition.height + 2.4 };
+}
+
+export function createBiomeModel(definition: BiomeDefinition): ProceduralModel {
+  return finishBuild(createBiomeModelSteps(definition));
 }
 
 export function setModelAccent(group: THREE.Object3D, color: string) {

@@ -4,6 +4,7 @@ import { CITY_BED, CITY_KITCHEN_OFFSET_Z } from './osCityLayout'
 import { createOsCityDuvet } from './osCityDuvet'
 import { buildCityBedPillows, finishCityBedPillowMaterials, settleCityWindowPillowsOnDuvet } from './osCityPillows'
 import { createCityConditionsDisplay, type CityConditions } from './osCityWeatherStation'
+import { createCityProjectedKeyboard } from './osCityProjectedKeyboard'
 
 export const OS_CITY_LOUNGE_OFFSET_Z = 1.3
 
@@ -85,13 +86,13 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
   }
   // Custom square mattress fills the alcove on its west, north and east sides.
   const bx=CITY_BED.centerX,bz=CITY_BED.centerZ,bw=CITY_BED.width,bd=CITY_BED.depth
-  box('Bed · ash plinth shadow reveal', bw-.32, .13, bd-.32, bx, .12, bz, dark, .025)
-  box('Bed · washed ash platform', bw, .23, bd, bx, .295, bz, wood, .035)
-  box('Bed · upholstered mattress', bw, .25, bd, bx, .48, bz, linen, .003)
-  box('Bed · fitted sheet', bw, .09, bd, bx, .596, bz, pillowMat, .003)
+  const bedPlinth = box('Bed · ash plinth shadow reveal', bw-.32, .13, bd-.32, bx, .12, bz, dark, .025)
+  const bedPlatform = box('Bed · washed ash platform', bw, .23, bd, bx, .295, bz, wood, .035)
+  const bedMattress = box('Bed · upholstered mattress', bw, .25, bd, bx, .48, bz, linen, .003)
+  const bedSheet = box('Bed · fitted sheet', bw, .09, bd, bx, .596, bz, pillowMat, .003)
   const piping: THREE.Vector3[] = []
   for (let i=0;i<200;i++) {const a=i/200*Math.PI*2;piping.push(new THREE.Vector3(bx+(bw/2-.014)*Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.075),.535,bz+(bd/2-.014)*Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),.075)))}
-  tube('Mattress · hand sewn perimeter piping',piping,.006,seamMat,group,true)
+  const bedPiping = tube('Mattress · hand sewn perimeter piping',piping,.006,seamMat,group,true); bedPiping.castShadow = false
   group.userData.bed={...CITY_BED,wallFittedSides:['west','north-window','east'],pillowSizeMetres:1.64}
 
   const clothNoise = (x: number, y: number) => {
@@ -227,7 +228,7 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
     return THREE.MathUtils.lerp(THREE.MathUtils.lerp(y(0, 0), y(1, 0), sx), THREE.MathUtils.lerp(y(0, 1), y(1, 1), sx), sy)
   }
   const clothGeo = new THREE.BufferGeometry(); clothGeo.setAttribute('position', new THREE.Float32BufferAttribute(cloth, 3)); clothGeo.setAttribute('uv', new THREE.Float32BufferAttribute(clothUv, 2)); clothGeo.setIndex(clothIndices); clothGeo.computeVertexNormals()
-  mesh('Bed · relaxed cotton under-sheet', clothGeo, linen)
+  const bedUnderSheet = mesh('Bed · relaxed cotton under-sheet', clothGeo, linen)
   const sheetSupportAt=(x:number,z:number)=>z<clothHeadZ?.6415:sampleDuvet(x,z);
   yield 'Arranging the pillows…'
   const bedPillows=yield* buildCityBedPillows(pillowMat,seamMat,sheetSupportAt,clothNoise);
@@ -238,6 +239,7 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
   settleCityWindowPillowsOnDuvet(bedPillows,sheetSupportAt,oversizedDuvet.heightAt);
   group.userData.bed.duvet=oversizedDuvet.metadata;
   group.userData.duvetHeightAt=oversizedDuvet.heightAt;
+  group.userData.bedObjects=[bedPlinth,bedPlatform,bedMattress,bedSheet,bedPiping,bedUnderSheet,bedPillows,oversizedDuvet.group];
 
   function pillow(name: string, w: number, d: number, thick: number, x: number, y: number, z: number, rz = 0, ry = 0, rx = 0, parent: THREE.Object3D = group) {
     const p = new THREE.Group(); p.name = name; p.position.set(x, y, z); p.rotation.set(rx, ry, rz); parent.add(p)
@@ -282,7 +284,7 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
     }
   }
   const rugGeo = new THREE.BufferGeometry(); rugGeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rugGeo.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rugGeo.computeVertexNormals()
-  const fibres = mesh('Rug · luminous white wool curls', rugGeo, new THREE.MeshStandardMaterial({color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .36, vertexColors: true, roughness: .96, side: THREE.DoubleSide}), 0, 0, 0, rug); fibres.castShadow = fibres.receiveShadow = false
+  const fibres = mesh('Rug · luminous white wool curls', rugGeo, new THREE.MeshStandardMaterial({color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .36, vertexColors: true, roughness: .96, side: THREE.DoubleSide}), 0, 0, 0, rug); fibres.castShadow = fibres.receiveShadow = false; fibres.layers.set(1)
   // Clear moulded acrylic lounge bowl with a double-skin lip and upholstered insert.
   const chair = new THREE.Group(); chair.name = 'Floating round acrylic lounge chair'; chair.position.set(-3.40, .08, .39 + OS_CITY_LOUNGE_OFFSET_Z); chair.rotation.y = Math.atan2(4.3 - chair.position.x, 1.25 + CITY_KITCHEN_OFFSET_Z - chair.position.z); group.add(chair)
   const acrylic = new THREE.MeshPhysicalMaterial({ color: '#e2eaf1', roughness: .14, metalness: 0, transmission: .88, thickness: .028, ior: 1.49, transparent: true, opacity: .44, clearcoat: 1, clearcoatRoughness: .07, side: THREE.DoubleSide, depthWrite: false })
@@ -306,15 +308,28 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
   const seatRings = 36, seatSegments = 96, seatRim: THREE.Vector3[] = []
   for (let j = 0; j <= seatRings; j++) for (let i = 0; i <= seatSegments; i++) {
     const r = j / seatRings, a = i / seatSegments * Math.PI * 2, x = Math.cos(a) * .445 * r, z = Math.sin(a) * .36 * r + .005
-    const y = .545 + .115 * r * r + .078 * (1 - r * r) + .002 * clothNoise(x * 25, z * 25)
+    const y = .615 + .055 * r * r + .105 * Math.pow(1 - r * r,.58) + .002 * clothNoise(x * 25, z * 25)
     seatPositions.push(x, y, z); seatUvs.push(.5 + x, .5 + z)
     if (j === seatRings) seatRim.push(new THREE.Vector3(x, y - .014, z))
     if (j < seatRings && i < seatSegments) { const k = j * (seatSegments + 1) + i; seatIndices.push(k, k + 1, k + seatSegments + 1, k + 1, k + seatSegments + 2, k + seatSegments + 1) }
   }
   const seatGeo = new THREE.BufferGeometry(); seatGeo.setAttribute('position', new THREE.Float32BufferAttribute(seatPositions, 3)); seatGeo.setAttribute('uv', new THREE.Float32BufferAttribute(seatUvs, 2)); seatGeo.setIndex(seatIndices); seatGeo.computeVertexNormals()
   mesh('Chair · fitted round cotton seat', seatGeo, pillowMat, 0, 0, 0, chair)
+  // The filled underside closes the cushion above the unchanged transparent bowl.
+  const underside=mesh('Chair · plump cotton seat underside',new THREE.SphereGeometry(1,64,24),pillowMat,0,.648,.005,chair);underside.scale.set(.442,.065,.357)
   tube('Chair · oval cushion edge welt', seatRim, .018, pillowMat, chair, true)
-  pillow('Chair · inset curved back cushion', .70, .67, .18, 0, .93, -.315, 0, 0, 1.15, chair)
+  pillow('Chair · inset curved back cushion', .74, .65, .24, 0, .98, -.29, 0, 0, 1.32, chair)
+  const lumbar=pillow('Chair · soft lumbar pillow',.51,.25,.17,.035,.82,-.13,-.07,.04,1.12,chair)
+  const lumbarMaterial=pillowMat.clone();lumbar.traverse(object=>{if(object instanceof THREE.Mesh)object.material=lumbarMaterial})
+  const throwMaterial=pillowMat.clone()
+  void group.userData.ready.then(()=>{lumbarMaterial.copy(pillowMat);lumbarMaterial.color.set('#dbe4e7');throwMaterial.copy(pillowMat);throwMaterial.color.set('#e4d9cc')}).catch(()=>{/* The room loader reports material failures. */})
+  const throwPositions:number[]=[],throwUvs:number[]=[],throwIndices:number[]=[],throwSegments=32
+  const throwPoint=(u:number,v:number)=>{const x=-.37+u*.27,z=-.21+v*.51,r=Math.min(.98,Math.hypot(x/.445,(z-.005)/.36));return new THREE.Vector3(x,.615+.055*r*r+.105*Math.pow(1-r*r,.58)+.014+.009*Math.sin(u*23+v*3)**2+.018*(1-v)**3,z)}
+  for(let j=0;j<=throwSegments;j++)for(let i=0;i<=throwSegments;i++){const u=i/throwSegments,v=j/throwSegments;throwPositions.push(...throwPoint(u,v).toArray());throwUvs.push(u,v);if(i<throwSegments&&j<throwSegments){const k=j*(throwSegments+1)+i;throwIndices.push(k,k+throwSegments+1,k+1,k+1,k+throwSegments+1,k+throwSegments+2)}}
+  const throwGeometry=new THREE.BufferGeometry();throwGeometry.setAttribute('position',new THREE.Float32BufferAttribute(throwPositions,3));throwGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(throwUvs,2));throwGeometry.setIndex(throwIndices);throwGeometry.computeVertexNormals()
+  mesh('Chair · softly folded woven throw',throwGeometry,throwMaterial,0,0,0,chair)
+  const throwHem=Array.from({length:33},(_,i)=>throwPoint(i/32,1));tube('Chair · throw stitched hem',throwHem,.0025,throwMaterial,chair)
+  for(let i=0;i<15;i++){const p=throwPoint((i+.5)/15,1);tube('Chair · cotton throw fringe '+i,[p,p.clone().add(new THREE.Vector3(.001,-.009,.012)),p.clone().add(new THREE.Vector3(-.002,-.018,.024))],.0014,throwMaterial,chair)}
   box('Nightstand · softly rounded lacquer cabinet', .53, .52, .53, -1.66, .30, -.40, white, .025)
   box('Nightstand · satin pearl top', .55, .036, .55, -1.66, .584, -.40, white, .016).receiveShadow = true
   box('Nightstand · drawer reveal', .465, .006, .003, -1.66, .398, -.132, dark, .001)
@@ -351,7 +366,7 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
   const monitorAnimations: ((time: number) => void)[] = []
   const monitor = (variant: number) => {
     const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 640; const c = canvas.getContext('2d')!
-    const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+    const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 4
     const draw = (time: number) => {
       c.clearRect(0, 0, 1024, 640); c.fillStyle = 'rgba(13,62,80,.37)'; c.fillRect(0, 0, 1024, 640)
       c.strokeStyle = 'rgba(58,222,244,.92)'; c.lineWidth = 2; c.strokeRect(7, 7, 1010, 626)
@@ -460,36 +475,49 @@ export function* buildOsCityFurnishings(): Generator<string, THREE.Group, void> 
   conditionsPanel.userData.wallProjection = {variant:'conditions',wallZ:6.15,clearance:.038}
   box('Hologram · wall-mounted projection rail',2.66,.035,.022,-.05,.845,2.985,chrome,.006)
   box('Hologram · recessed cyan rail lens',2.56,.008,.004,-.05,.847,2.972,new THREE.MeshBasicMaterial({color:'#75e5f7',toneMapped:false}),.001).castShadow=false
-  const keys = document.createElement('canvas'); keys.width = 1024; keys.height = 320; const kc = keys.getContext('2d')!
-  kc.clearRect(0, 0, 1024, 320); kc.strokeStyle = 'rgba(12,183,220,.98)'; kc.lineWidth = 3; kc.strokeRect(3, 3, 1018, 314)
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 15; i++) kc.strokeRect(28 + i * 64 + (j % 2) * 7, 24 + j * 56, 49, 38)
-  kc.strokeRect(270, 260, 440, 28)
-  const kt = new THREE.CanvasTexture(keys); kt.colorSpace = THREE.SRGBColorSpace
-  const keyboard = mesh('Desk · projected cyan keyboard', new THREE.PlaneGeometry(.91, .27), new THREE.MeshBasicMaterial({map: kt, transparent: true, opacity: .92, blending: THREE.NormalBlending, toneMapped: false, depthWrite: false, side: THREE.DoubleSide}), -.32, .807, 2.34)
+  const projectedKeyboard = createCityProjectedKeyboard()
+  const keyboard = mesh('Desk · projected cyan keyboard', new THREE.PlaneGeometry(1.06, .38), new THREE.MeshBasicMaterial({map: projectedKeyboard.texture, transparent: true, opacity: .96, blending: THREE.NormalBlending, toneMapped: false, depthWrite: false, side: THREE.DoubleSide}), -.32, .807, 2.400)
   keyboard.rotation.x = -Math.PI / 2; keyboard.rotation.z = Math.PI; keyboard.castShadow = keyboard.receiveShadow = false
+  keyboard.userData.keyboard=projectedKeyboard.metadata;keyboard.userData.keyLegends=projectedKeyboard.keys
   box('Desk · optical touchpad glass', .27, .004, .24, .57, .806, 2.35, new THREE.MeshPhysicalMaterial({color: '#e2f9ff', transmission: .5, transparent: true, opacity: .45, roughness: .12}), .015)
-  const stool = new THREE.Group(); stool.name = 'Desk · ergonomic round stool'; stool.position.set(0, 0, 1.62); group.add(stool)
-  mesh('Stool · chrome base', new THREE.CylinderGeometry(.22, .26, .035, 48), chrome, 0, .05, 0, stool)
-  mesh('Stool · support column', new THREE.CylinderGeometry(.032, .041, .44, 24), chrome, 0, .28, 0, stool)
-  mesh('Stool · upholstered seat', new THREE.CylinderGeometry(.235, .218, .10, 48), linen, 0, .535, 0, stool)
-  mesh('Stool · footrest', new THREE.TorusGeometry(.155, .011, 10, 48), chrome, 0, .24, 0, stool).rotation.x = Math.PI / 2
   const workstation = new THREE.Group(); workstation.name = 'Southern living-room workstation'; workstation.position.z = 3.15
   const workstationParts = group.children.slice(workstationStart)
   for (const part of workstationParts) workstation.add(part)
-  workstation.userData.projections={count:screenSizes.length,conditionsProjection:true,wallZ:6.15,panelZ:panelZ+workstation.position.z,wallClearance:.038,conditions:conditionsProjection.getSnapshot(),animation:{fps:8,timeSeconds:0,reducedMotion:false}}
+  workstation.userData.projections={count:screenSizes.length,conditionsProjection:true,wallZ:6.15,panelZ:panelZ+workstation.position.z,wallClearance:.038,keyboard:projectedKeyboard.metadata,conditions:conditionsProjection.getSnapshot(),animation:{fps:8,timeSeconds:0,reducedMotion:false}}
   group.userData.setConditions = (value: CityConditions, now: number) => {conditionsProjection.setConditions(value,now);workstation.userData.projections.conditions = conditionsProjection.getSnapshot()}
   group.userData.updateClock = (now: number) => {if(conditionsProjection.updateClock(now))workstation.userData.projections.conditions = conditionsProjection.getSnapshot()}
   const screenMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let lastScreenTick = -1
-  group.userData.update = (elapsed: number) => {
-    // Reuse the eight GPU textures. Low-rate content motion leaves the fixed
-    // wall projections stable and avoids uploading new canvases every frame.
+  let nextMonitorIndex = 0
+  const monitorTicks = monitorAnimations.map(() => 0)
+  group.userData.flushMonitors = () => {
+    const targetTick = Math.max(0, lastScreenTick)
+    for (let i = 0; i < monitorAnimations.length; i++) {
+      if (monitorTicks[i] !== targetTick) {
+        monitorAnimations[i](targetTick / 8)
+        monitorTicks[i] = targetTick
+      }
+    }
+  }
+  group.userData.update = (elapsed: number, visible = true) => {
+    // Reuse the eight GPU textures. Spread monitor redraws across frames so
+    // uploading all eight canvases never creates a periodic frame-time spike.
     const tick = screenMotion.matches ? 0 : Math.floor(elapsed * 8)
     workstation.userData.projections.animation.reducedMotion = screenMotion.matches
-    if (tick === lastScreenTick) return
-    lastScreenTick = tick
-    for (const draw of monitorAnimations) draw(tick / 8)
-    workstation.userData.projections.animation.timeSeconds = tick / 8
+    if (tick !== lastScreenTick) {
+      lastScreenTick = tick
+      workstation.userData.projections.animation.timeSeconds = tick / 8
+    }
+    if (!visible) return
+    for (let n = 0; n < monitorAnimations.length; n++) {
+      const idx = (nextMonitorIndex + n) % monitorAnimations.length
+      if (monitorTicks[idx] !== tick) {
+        monitorAnimations[idx](tick / 8)
+        monitorTicks[idx] = tick
+        nextMonitorIndex = (idx + 1) % monitorAnimations.length
+        break
+      }
+    }
   }
   group.add(workstation)
   finishGeometry()

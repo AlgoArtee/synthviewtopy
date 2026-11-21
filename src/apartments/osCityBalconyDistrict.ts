@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createCityHalloweenFestival} from './osCityHalloweenFestival';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { type CitySeason, getCityWeatherPreset, type CityTimeOfDay, type OsCityWeather } from './osCityWeather';
@@ -9,7 +10,7 @@ import { createOsCitySkylineDetail } from './osCitySkylineDetail';
 import { createOsCityBackdrop } from './osCityBackdrop';
 import { insideCityBalcony } from './osCityLayout';
 import { createOsCityBalconyWeather } from './osCityBalconyWeather';
-import { createOsCityPlazaLife } from './osCityPlazaLife';
+import { createOsCityPlazaLife,createCityPlazaWalkingPaths } from './osCityPlazaLife';
 import { CITY_PLAZA_SCALE, CITY_CIRCUIT_COLORS, plazaX, plazaZ } from './osCityPlazaLayout';
 import { createOsCityTransitRoute, CITY_TRANSIT_ELEVATION_LIFT } from './osCityTransit';
 import { applyCityTransitDistanceFade, CITY_TRANSIT_FADE_START, CITY_TRANSIT_FADE_END } from './osCityTransitDistance';
@@ -21,6 +22,10 @@ import { createOsCityCircuitGarden } from './osCityCircuitGarden';
 import { createOsCityStandingResidents, type CityStandingResident } from './osCityStandingResidents';
 import { createOsCityNeonClub, CITY_CLUB_SIZE, CITY_CLUB_STAIR_FOOTPRINT } from './osCityNeonClub';
 import { createOsCitySomaClinic, CITY_SOMA_SIZE, CITY_SOMA_FOOTPRINT } from './osCitySomaClinic';
+import {createOsCityCircuitDive,CITY_DIVE_SIZE,CITY_DIVE_FOOTPRINT} from './osCityCircuitDive';
+import {arrangeCitySocialGroups} from './osCitySocialGroups';
+import {createCityCircuitDiveTraffic} from './osCityCircuitDiveTraffic';
+import {createCityMallTraffic} from './osCityMallTraffic';
 
 /** Dimensional circuit market with upright buildings and one physically connected transit circuit. */
 export function createOsCityBalconyDistrict(): THREE.Group {
@@ -177,9 +182,11 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   // interior environment probe. The mirrored camera is below the plaza.
   const renderWetReflection=wetReflection.onBeforeRender.bind(wetReflection);
   wetReflection.onBeforeRender=(renderer,scene,camera,geometry,mat,group)=>{
-    if(camera.position.y<groundY+1||!insideCityBalcony(camera.position.x,camera.position.z))return;
+    const nearBalconyView=insideCityBalcony(camera.position.x,camera.position.z,-0.35)||(camera.position.x>=1.2&&camera.position.z<=1.2);
+    if(camera.position.y<groundY+1||(!nearBalconyView&&!scene.userData.forceFullUpdate))return;
     renderWetReflection(renderer,scene,camera,geometry,mat,group);
   };
+  district.userData.warmWetReflection=()=>{/* Pre-warmed centrally via restrictCityReflections.warmAll. */};
   const wetShader=wetReflection.material as THREE.ShaderMaterial;
   wetShader.transparent=true;wetShader.depthWrite=false;
   wetShader.uniforms.surfaceRoughness={value:roughnessMap};wetShader.uniforms.wetness={value:1};
@@ -254,7 +261,6 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   processor(centerX,centerZ,8.1);processor(18,-19,4.2);processor(49,12,4.9);processor(50,-22,3.6);processor(18,12,3.8);
   const holograms=createCityHolograms(vector(plazaX(centerX),groundY+.69,plazaZ(centerZ)));
   district.add(holograms.group);district.userData.plazaHolograms=holograms.controls;
-  district.userData.setHoliday=(holiday:string)=>holograms.setHalloween(holiday==='halloween');
   district.userData.ready=Promise.all([district.userData.ready,holograms.ready]).then(()=>undefined);
   for(let n=0;n<32;n++){
     const x=14+random()*42,z=-25+random()*41;
@@ -467,12 +473,20 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   const mallX=plazaX(70),mallZ=centerZ;
   reserveFootprint(mallX,mallZ,15,53);
   const dataMall=createOsCityMall(neonAtmosphere);dataMall.group.position.set(mallX,groundY,mallZ);dataMall.group.rotation.y=-Math.PI/2;district.add(dataMall.group);
+  district.userData.mallEntrance=dataMall;
   district.userData.ready=Promise.all([district.userData.ready,dataMall.ready]).then(()=>undefined);
   district.userData.mallSigns=dataMall.signs;
   snowCap('Data Mall exposed roof',mallX,groundY+mallHeight+.15,mallZ,51.7,13.5,-Math.PI/2);
   district.userData.dataMall={center:[mallX,groundY,mallZ],plazaChipCenter:[plazaX(centerX),groundY,centerZ],alignedWithMainChip:true,width:51.5,depth:13,height:mallHeight,roofY:groundY+mallHeight+.29,
     previousMallHeight:11.2,heightRatio:3,mergedCircuitDive:true,retailLevels:10,facade:'Ten galleries, recessed central atrium and framed entrance',railHeightChanged:true,railElevationLift:CITY_TRANSIT_ELEVATION_LIFT};
-  retail(plazaX(33),plazaZ(30),23,13,9.8,Math.PI,3);
+  const circuitDive=createOsCityCircuitDive(neonAtmosphere);circuitDive.group.position.set(plazaX(33),groundY,plazaZ(30));circuitDive.group.rotation.y=Math.PI;district.add(circuitDive.group);
+  district.userData.circuitDive=circuitDive;
+  reserveFootprint(plazaX(33),plazaZ(30)-(CITY_DIVE_FOOTPRINT.maxZ+CITY_DIVE_FOOTPRINT.minZ)/2,CITY_DIVE_FOOTPRINT.maxX-CITY_DIVE_FOOTPRINT.minX,CITY_DIVE_FOOTPRINT.maxZ-CITY_DIVE_FOOTPRINT.minZ);
+  const circuitDiveReservation=pedestrianObstacles[pedestrianObstacles.length-1];
+  reserveFootprint(plazaX(33),plazaZ(30)-11.6,5.0,4.8);
+  const circuitDiveApproach=pedestrianObstacles[pedestrianObstacles.length-1];
+  (district.userData.retailShells??=[]).push({name:'Circuit Dive',center:[plazaX(33),groundY,plazaZ(30)],...CITY_DIVE_SIZE,rotation:Math.PI,groundFloorEnclosed:true,style:'Glass circuit-roof bar matching the supplied reference'});
+  snowCap('Circuit Dive glass roof snow',plazaX(33),groundY+7.45,plazaZ(30),22.4,12.3,Math.PI);
   retail(plazaX(17),plazaZ(29),8.7,9,11.7,Math.PI,6);
   district.userData.plaza={scale:CITY_PLAZA_SCALE,areaRatio:CITY_PLAZA_SCALE**2,width:79*CITY_PLAZA_SCALE,depth:88*CITY_PLAZA_SCALE,
     bounds:{minX:8,maxX:plazaX(87),minZ:plazaZ(-49),maxZ:plazaZ(39)},delimitation:plazaBoundary,circuitColors:[...CITY_CIRCUIT_COLORS],
@@ -771,7 +785,6 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   // original random draws so unrelated city details never change with density.
   const keepStandingResident=(id:number)=>id>=plazaStandingCount||![2,5,8].includes(id%10);
   const seatedIds=[4,7,16,24,30,36,44,50];
-  const standingResidents=standingPositions.slice(0,plazaStandingCount).filter((_,id)=>keepStandingResident(id)&&!seatedIds.includes(id));
   const idleDescriptors=standingPositions.map<CityStandingResident>(([x,z],id)=>{
     // Preserve all four original RNG draws, including those of relocated people.
     random();random();const height=1.50+random()*.28,heading=random()*6.28;
@@ -781,7 +794,22 @@ export function createOsCityBalconyDistrict(): THREE.Group {
       position:chipSeat?chipSeat.position.clone():parkSpot?parkSpot.position.clone():vector(x,groundY-.018,z),
       seat:chipSeat?{chipId:chipSeat.chipId,surfaceY:chipSeat.surfaceY}:undefined};
   }).filter(r=>keepStandingResident(r.id));
-  const idleResidents=createOsCityStandingResidents(idleDescriptors,neonAtmosphere);district.add(idleResidents.group);
+  const socialGroups=arrangeCitySocialGroups(idleDescriptors,pedestrianObstacles,createCityPlazaWalkingPaths());
+  const standingResidents=idleDescriptors.filter(r=>r.area==='plaza'&&!r.seat).map(r=>[r.position.x,r.position.z]);
+  const circuitDiveTraffic=createCityCircuitDiveTraffic(idleDescriptors,{
+    center:circuitDive.group.position.clone(),supportHeight:circuitDive.supportHeight,doorReady:circuitDive.doorReady,
+    obstacles:[...pedestrianObstacles.filter(o=>o!==circuitDiveReservation&&o!==circuitDiveApproach),
+      {x:circuitDive.group.position.x,z:circuitDive.group.position.z,halfWidth:11.9,halfDepth:6.8}],
+  });
+  district.userData.circuitDiveTraffic=circuitDiveTraffic;
+  const mallTraffic=createCityMallTraffic(idleDescriptors,{
+    center:dataMall.group.position.clone(),supportHeight:dataMall.supportHeight,doorReady:dataMall.doorReady,
+    excludedIds:new Set(circuitDiveTraffic.snapshot().visitors.map(v=>v.id)),
+    obstacles:pedestrianObstacles,
+    mallResidents:dataMall.residentControls,walkingPaths:createCityPlazaWalkingPaths().map(path=>path.getSpacedPoints(250)),
+  });
+  district.userData.mallTraffic=mallTraffic;
+  const idleResidents=createOsCityStandingResidents(idleDescriptors,neonAtmosphere,id=>circuitDiveTraffic.sample(id)??mallTraffic.sample(id));district.add(idleResidents.group);
   for(let i=0;i<7;i++){
     const x=plazaX(18+i*6),z=plazaZ(i%2?15:-22);box(gunmetal,x,groundY+.37,z,1.8,.12,.6);
     for(const side of [-1,1])box(edge,x+side*.65,groundY+.17,z,.09,.32,.5);
@@ -821,6 +849,8 @@ export function createOsCityBalconyDistrict(): THREE.Group {
       {x:clubX+(CITY_CLUB_STAIR_FOOTPRINT.minX+CITY_CLUB_STAIR_FOOTPRINT.maxX)/2,z:clubZ+(CITY_CLUB_STAIR_FOOTPRINT.minZ+CITY_CLUB_STAIR_FOOTPRINT.maxZ)/2,halfWidth:(CITY_CLUB_STAIR_FOOTPRINT.maxX-CITY_CLUB_STAIR_FOOTPRINT.minX)/2,halfDepth:(CITY_CLUB_STAIR_FOOTPRINT.maxZ-CITY_CLUB_STAIR_FOOTPRINT.minZ)/2},
     ],
   });district.add(plazaLife);
+  const halloweenFestival=createCityHalloweenFestival();district.add(halloweenFestival.group);
+  district.userData.setHoliday=(holiday:string)=>{const active=holiday==='halloween';holograms.setHalloween(active);halloweenFestival.setActive(active);plazaLife.userData.setHalloween(active);idleResidents.setHalloween(active);club.setHalloween(active);};
   district.userData.setStreamSpeed=(value:number)=>{plazaLife.userData.setStreamSpeed(value);dataMall.setStreamSpeed(value);};
   district.userData.getStreamSpeed=plazaLife.userData.getStreamSpeed;
   district.userData.setParkStreamSpeed=garden.setStreamSpeed;
@@ -839,6 +869,7 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     outerMarket.setWeather(mode,time,season);
     garden.setWeather(mode,time,season);
     idleResidents.setWeather(mode,time,season);
+    circuitDive.setWeather(mode,time,season);
     holograms.setWeather(mode,time,season);
     club.setTimeOfDay(time);
     pavement.roughness=THREE.MathUtils.lerp(.88,.42,preset.wetness);pavement.metalness=.04;pavement.clearcoat=preset.wetness*.65;
@@ -856,9 +887,15 @@ export function createOsCityBalconyDistrict(): THREE.Group {
   };
   district.userData.update=(delta:number,elapsed:number)=>{
     if(disposed)return;
-    exteriorWeather.update(delta,elapsed);plazaLife.userData.update(delta,elapsed);dataMall.update(elapsed,reducedMotion.matches);
+    exteriorWeather.update(delta,elapsed);plazaLife.userData.update(delta,elapsed);
     holograms.update(delta,reducedMotion.matches);
     garden.update(delta,reducedMotion.matches);
+    circuitDiveTraffic.update(delta,reducedMotion.matches);
+    circuitDive.setEntranceOpen(circuitDiveTraffic.wantsDoor());
+    circuitDive.update(delta,reducedMotion.matches);
+    mallTraffic.update(delta,reducedMotion.matches);
+    dataMall.setEntranceOpen(mallTraffic.wantsDoor());dataMall.updateEntrance(delta,reducedMotion.matches);
+    dataMall.updateLifts(delta,reducedMotion.matches);dataMall.update(elapsed,reducedMotion.matches);
     idleResidents.update(delta,reducedMotion.matches);
     club.controls.setEntranceOpen(plazaLife.userData.clubTraffic?.wantsDoor()??false);
     club.update(delta,reducedMotion.matches);
@@ -875,19 +912,20 @@ export function createOsCityBalconyDistrict(): THREE.Group {
     for(let n=0;n<steam.length;n++){steam[n].position.y=-2+Math.floor(n/4)*2.4+Math.sin(elapsed*.21+n)*.4;}
   };
   district.userData.getSnapshot=()=>({
+    halloween:halloweenFestival.snapshot(),
     club:club.controls.getSnapshot(),
-    holograms:holograms.controls.getSnapshot(),
+    holograms:holograms.controls.getSnapshot(),circuitDive:{...circuitDive.snapshot(),traffic:circuitDiveTraffic.snapshot()},socialGroups,
     market:market.snapshot(),outerMarket:outerMarket.snapshot(),garden:{...garden.snapshot(),visitors:{
       count:plazaLife.userData.parkVisitorsSnapshot().count+garden.standingSpots.length,walkingCount:plazaLife.userData.parkVisitorsSnapshot().count,standingCount:garden.standingSpots.length,source:'Data Plaza',
       residents:[...plazaLife.userData.parkVisitorsSnapshot().residents.map((r:{id:number;position:number[];speed:number})=>({...r,kind:'walking'})),...idleResidents.snapshot('park').residents.map(r=>({...r,kind:'standing'}))],
     }},
-    placement:district.userData.placement,plaza:district.userData.plaza,somaClinic:clinic.snapshot(),neonClub:district.userData.neonClub,retailShells:district.userData.retailShells,transitGuideway:district.userData.transitGuideway,weather:exteriorWeather.snapshot(),life:{...plazaLife.userData.snapshot(),standingResidents,idleResidents:idleResidents.snapshot(),pedestrianObstacles},lighting:neonAtmosphere.snapshot(),distantNeon:distantNeon.snapshot(),tvWindows:tvWindows.snapshot(),dataMall:{...district.userData.dataMall,...dataMall.snapshot()},skylineDetails:skylineDetails.snapshot(),backdrop:backdrop.snapshot(),
+    placement:district.userData.placement,plaza:district.userData.plaza,somaClinic:clinic.snapshot(),neonClub:district.userData.neonClub,retailShells:district.userData.retailShells,transitGuideway:district.userData.transitGuideway,weather:exteriorWeather.snapshot(),life:{...plazaLife.userData.snapshot(),standingResidents,idleResidents:idleResidents.snapshot(),pedestrianObstacles},lighting:neonAtmosphere.snapshot(),distantNeon:distantNeon.snapshot(),tvWindows:tvWindows.snapshot(),dataMall:{...district.userData.dataMall,...dataMall.snapshot(),traffic:mallTraffic.snapshot()},skylineDetails:skylineDetails.snapshot(),backdrop:backdrop.snapshot(),
     snowAccumulation:{visible:snowGroup.visible,capCount:snowCaps.length,thickness:.03,drawCalls:snowGroup.children.length,shelteredTerrace:false},
     atmosphere:{mode:weather,timeOfDay,season,fogStrength:distanceFog.strength.value,fogTintMix:distanceFog.tintMix.value,sharedWeather:true,fogDensity:getCityWeatherPreset(weather,timeOfDay,season).fog,sky:getCityWeatherPreset(weather,timeOfDay,season).sky,skylineVisible:true,skylineGeometry:'three building depth bands plus image-backed distant district',skylineTowerCount:skylineTowers.length,skyRadius:520,skyCoverage:'closed sphere'},
     droneCount:aircraft.length,dronePositions:aircraft.map(item=>item.group.position.toArray()),disposed,
   });
   district.userData.exterior={groundY,boundaryMinX:8,boundaryExcludesSky:true,skyRadius:520,plazaCenter:[plazaX(centerX),groundY,centerZ],towerCount,businessSignCount:signCount,circuitCount,staticDrawCalls:batches.size,buildingDepthBands:3,far3dTowerCount:skylineTowers.length,referenceFeatures:['Expanded neon blue and pink circuit-board plaza with matching moving data lights','Central raised processor with neon blue and pink contacts','SOMA:WERK ripperdoc clinic, Neon Loop Club, tripled Data Mall and southern Circuit Dive','Recessed server-hall storefronts','Image-backed skyline with editable neon and controlled windows','Elevated through railway fading into the north and south distance','Courier drones, umbrellas and pedestrians with hair','Shared weather and atmospheric scattering']};
-  district.userData.dispose=()=>{if(disposed)return;disposed=true;clinic.dispose();club.dispose();wetReflection.getRenderTarget().dispose();steamMaterial.dispose();steamTexture.dispose();exteriorWeather.dispose();plazaLife.userData.dispose();dataMall.dispose();market.dispose();outerMarket.dispose();holograms.dispose();backdrop.dispose();garden.dispose();idleResidents.dispose();};
+  district.userData.dispose=()=>{if(disposed)return;disposed=true;halloweenFestival.group.removeFromParent();halloweenFestival.dispose();circuitDiveTraffic.dispose();mallTraffic.dispose();clinic.dispose();club.dispose();circuitDive.dispose();wetReflection.getRenderTarget().dispose();steamMaterial.dispose();steamTexture.dispose();exteriorWeather.dispose();plazaLife.userData.dispose();dataMall.dispose();market.dispose();outerMarket.dispose();holograms.dispose();backdrop.dispose();garden.dispose();idleResidents.dispose();};
   district.userData.setWeather('rain');district.userData.update(0,0);
   return district;
 }

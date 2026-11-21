@@ -36,7 +36,7 @@ try{
      if(!Array.from(mesh.instanceMatrix.array).every(Number.isFinite))violations.push({frame,mesh:mesh.name,finite:false});
      for(let n=0;n<mesh.count;n++){
       const i=Math.floor(n/perVisitor),l=lanes[i];mesh.getMatrixAt(n,matrix);box.copy(mesh.geometry.boundingBox).applyMatrix4(matrix);
-      const wing=Math.abs(l.x)>0,entry=l.y===.18;
+      const wing=Math.abs(l.x)>0,entry=!wing&&l.z>5;
       const minX=l.x-(wing?8:entry?5.2:8),maxX=l.x+(wing?8:entry?5.2:8),minZ=wing?4.9:entry?5.71:-5.7,maxZ=wing?6.4:entry?7.04:-.6;
       if(box.min.y<l.y-.002||box.max.y>l.y+2||box.min.x<minX||box.max.x>maxX||box.min.z<minZ||box.max.z>maxZ)violations.push({frame,mesh:mesh.name,i,min:box.min.toArray(),max:box.max.toArray()});
      }

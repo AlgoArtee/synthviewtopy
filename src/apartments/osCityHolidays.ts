@@ -1,11 +1,15 @@
 import * as THREE from 'three';
-import { CITY_BED } from './osCityLayout';
+import { CITY_BED, CITY_BALCONY } from './osCityLayout';
+import {createCityHalloweenAudio} from './osCityHalloweenAudio';
 
 export const CITY_HOLIDAYS = [{id:'none',label:'None · everyday apartment'},{id:'halloween',label:'Halloween · cyberpunk'}] as const;
 export type CityHoliday = typeof CITY_HOLIDAYS[number]['id'];
 export interface CityHolidayControls {
   setHoliday: (value:string) => void;
-  getSnapshot: () => {holiday:CityHoliday;active:boolean;saved:boolean;reducedMotion:boolean;elapsed:number;decorations:{pumpkins:number;bats:number;ghosts:number;webs:number}};
+  getSnapshot: () => {holiday:CityHoliday;active:boolean;saved:boolean;reducedMotion:boolean;elapsed:number;decorations:{pumpkins:number;bats:number;ghosts:number;webs:number};audio:ReturnType<ReturnType<typeof createCityHalloweenAudio>['snapshot']>};
+  playSounds:()=>void;
+  stopSounds:()=>void;
+  setSoundVolume:(value:number)=>void;
   subscribe: (listener:()=>void) => ()=>void;
 }
 
@@ -64,7 +68,8 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
   }
   // Two floor lanterns sit against the west wall, clear of the lounge and walkways.
   pumpkin(-4.29,.01,4.08,.42,1.04);pumpkin(-3.88,.01,4.57,.27,.8);
-  pumpkin(1.03,.805,5.65,.18,Math.PI); // spare end of the desk
+  // The desk ends are now laptop locations. Use the empty end of the fixed bookshelf.
+  pumpkin(-4.61,2.272,1.635,.10,Math.PI/2);
   pumpkin(4.23,.911,2.64,.16,-Math.PI/2); // clear counter, between sink and mug
   pumpkin(4.34,2.20,4.86,.22,-Math.PI/2); // fridge top
   const floorFootprints=[new THREE.Box3(new THREE.Vector3(-4.71,0,3.66),new THREE.Vector3(-3.87,.85,4.50)),new THREE.Box3(new THREE.Vector3(-4.15,0,4.30),new THREE.Vector3(-3.61,.55,4.84))];
@@ -142,6 +147,16 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
     line(group,'short lantern pendant',[[CITY_BED.minX+.07,y,z],[CITY_BED.minX+.07,y-.035,z]],alloy,.004);
     const lantern=mesh(group,'faceted lantern',new THREE.IcosahedronGeometry(.055,0),i%2?orange:violet,[CITY_BED.minX+.07,y-.09,z]);lantern.scale.y=1.25;
   }
+  // Attach to the fixed outer rails, clear of the new corner workstation and its chair.
+  const railPoints=[[CITY_BALCONY.maxX-.035,1.12,-3.5],[CITY_BALCONY.maxX-.035,1.12,CITY_BALCONY.minZ+.06],[-.9,1.12,CITY_BALCONY.minZ+.06]];
+  for(let leg=0;leg<2;leg++){
+    const a=railPoints[leg],b=railPoints[leg+1];line(group,'balcony rail light cable',[a,b],alloy,.006);
+    for(let i=0;i<18;i++){const t=(i+.5)/18;mesh(group,'balcony Halloween rail lantern',new THREE.IcosahedronGeometry(.038,0),i%2?orange:violet,[THREE.MathUtils.lerp(a[0],b[0],t),1.10,THREE.MathUtils.lerp(a[2],b[2],t)]);}
+  }
+  // High wall ornaments leave the reading pillows, folding wall table and sliding door free.
+  bat([CITY_BED.maxX-.05,2.80,-5.2],.5,-Math.PI/2,2.4);
+  web(CITY_BED.maxX-.04,3.38,-8.6,-Math.PI/2,.65);
+  ghost(3.9,2.8,-.10,Math.PI,.52,4);
   // Reuse the installed room fixtures. Extra global lights would recompile and
   // increase shading cost for the entire city, even when the decor is switched off.
   const tintMaterials=diffusers.map((material,i)=>({material,color:material.color.clone(),emissive:material.emissive.clone(),tint:i===0?'#ff9e49':i===1?'#bd76ff':'#d3a0ff'}));
@@ -152,16 +167,19 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
   let holiday:CityHoliday='none',saved=false,elapsed=0,lastTime:number|undefined;
   try{const value=localStorage.getItem(key);if(value==='none'||value==='halloween'){holiday=value;saved=true;}}catch{/* Storage is optional. */}
   const notify=()=>listeners.forEach(fn=>fn());
+  const audio=createCityHalloweenAudio(notify);
   const sync=()=>{
     const active=holiday==='halloween';group.visible=active;
+    audio.setActive(active);
     onHolidayChange?.(holiday);
     tintMaterials.forEach(t=>{t.material.color.copy(active?new THREE.Color(t.tint):t.color);t.material.emissive.copy(active?new THREE.Color(t.tint):t.emissive);});
     tintLights.forEach(t=>t.light.color.copy(active?new THREE.Color(t.tint):t.color));
     colliders.forEach((box,i)=>active?box.copy(floorFootprints[i]):box.makeEmpty());
   };
   const controls:CityHolidayControls={
+    playSounds:()=>{void audio.play();},stopSounds:audio.stop,setSoundVolume:audio.setVolume,
     setHoliday(value){if(value!=='none'&&value!=='halloween')return;holiday=value;try{localStorage.setItem(key,value);saved=true;}catch{saved=false;}sync();notify();},
-    getSnapshot:()=>({holiday,active:group.visible,saved,reducedMotion:motion.matches,elapsed:Math.round(elapsed*1000)/1000,projection:{position:halloweenSign.position.toArray(),width:2.05,height:.70,shelfClearance:.365},decorations:{pumpkins:pumpkinCount,bats:bats.length,ghosts:ghosts.length,webs:3}}),
+    getSnapshot:()=>({holiday,active:group.visible,saved,reducedMotion:motion.matches,elapsed:Math.round(elapsed*1000)/1000,projection:{position:halloweenSign.position.toArray(),width:2.05,height:.70,shelfClearance:.365},decorations:{pumpkins:pumpkinCount,bats:bats.length,ghosts:ghosts.length,webs:4,balconyLights:36},audio:audio.snapshot()}),
     subscribe(fn){listeners.add(fn);return()=>{listeners.delete(fn);};}
   };
   motion.addEventListener('change',notify);sync();
@@ -170,5 +188,5 @@ export function createOsCityHolidays(scene:THREE.Scene, diffusers:THREE.MeshStan
     if(!group.visible||motion.matches)return;elapsed+=dt;
     bats.forEach(({root,wings,base,phase})=>{root.position.y=base.y+Math.sin(elapsed*.6+phase)*.035;wings.forEach((wing,i)=>{wing.rotation.y=(i?1:-1)*Math.sin(elapsed*1.8+phase)*.28;});});
     ghosts.forEach(({root,baseY,phase})=>{root.position.y=baseY+Math.sin(elapsed*.7+phase)*.055;root.rotation.z=Math.sin(elapsed*.43+phase)*.045;});
-  },dispose(){motion.removeEventListener('change',notify);listeners.clear();holiday='none';sync();}};
+  },dispose(){motion.removeEventListener('change',notify);audio.dispose();listeners.clear();holiday='none';sync();}};
 }

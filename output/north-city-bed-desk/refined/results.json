@@ -1,0 +1,285 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "The bed table starts in its ten-degree laptop position"
+    },
+    {
+      "pass": true,
+      "name": "The reading pillow is hair-free smooth cotton with a binary print",
+      "evidence": {
+        "width": 1.54,
+        "height": 1.28,
+        "loft": 0.51,
+        "fiberCount": 0,
+        "pattern": "Woven binary 1s and 0s",
+        "patternColumns": 16,
+        "patternRows": 14,
+        "localCenterX": -1.99,
+        "side": "east of the wall table · opposite the west-wall TV",
+        "support": "Actual filled duvet surface",
+        "material": "Smooth pale ice-blue cotton, soft down filling and a muted binary print"
+      }
+    },
+    {
+      "pass": true,
+      "name": "All four feet rest on the actual duvet without embedded geometry",
+      "evidence": {
+        "bounds": {
+          "min": [
+            -5.472069137298968,
+            0.954953330882127,
+            -4.209400916906868
+          ],
+          "max": [
+            -4.227930862701031,
+            1.7990194222053555,
+            -3.390599083093132
+          ]
+        },
+        "feet": [
+          0.0017790811108036042,
+          0.002001639395364463,
+          0.0016875764205648291,
+          0.0011948886782692236
+        ],
+        "physicalCollision": true,
+        "pillowOverlap": false,
+        "wallOverlap": false,
+        "remoteOverlap": false,
+        "pillowMeshes": [
+          "Reading pillow · down-filled cloth body",
+          "Reading pillow · soft sewn edge"
+        ],
+        "pillowTexture": [
+          1024,
+          1024
+        ],
+        "finite": true,
+        "draws": 64
+      }
+    },
+    {
+      "pass": true,
+      "name": "The desk stays on the bed, clear of the reading nook, wall table and TV remote"
+    },
+    {
+      "pass": true,
+      "name": "The physical desk has a live collider and batched keyboard keys",
+      "evidence": {
+        "bounds": {
+          "min": [
+            -5.472069137298968,
+            0.954953330882127,
+            -4.209400916906868
+          ],
+          "max": [
+            -4.227930862701031,
+            1.7990194222053555,
+            -3.390599083093132
+          ]
+        },
+        "feet": [
+          0.0017790811108036042,
+          0.002001639395364463,
+          0.0016875764205648291,
+          0.0011948886782692236
+        ],
+        "physicalCollision": true,
+        "pillowOverlap": false,
+        "wallOverlap": false,
+        "remoteOverlap": false,
+        "pillowMeshes": [
+          "Reading pillow · down-filled cloth body",
+          "Reading pillow · soft sewn edge"
+        ],
+        "pillowTexture": [
+          1024,
+          1024
+        ],
+        "finite": true,
+        "draws": 64
+      }
+    },
+    {
+      "pass": true,
+      "name": "No hair geometry remains; the pillow uses a high-resolution fabric pattern"
+    },
+    {
+      "pass": true,
+      "name": "The neural workspace animates without moving the table"
+    },
+    {
+      "pass": true,
+      "name": "Clicking the laptop opens the bed-table object menu"
+    },
+    {
+      "pass": true,
+      "name": "The menu exposes tray and laptop modes"
+    },
+    {
+      "pass": true,
+      "name": "The object dialog pauses walking input"
+    },
+    {
+      "pass": true,
+      "name": "Keyboard selection animates the deck toward a level tray"
+    },
+    {
+      "pass": true,
+      "name": "Tray mode finishes level"
+    },
+    {
+      "pass": true,
+      "name": "A mid-motion mode reversal preserves the current deck pose"
+    },
+    {
+      "pass": true,
+      "name": "Reduced motion freezes the laptop display and adjusts the deck directly"
+    },
+    {
+      "pass": true,
+      "name": "Laptop display resumes when reduced motion is disabled"
+    },
+    {
+      "pass": true,
+      "name": "The separate wall-table tea service remains functional"
+    },
+    {
+      "pass": true,
+      "name": "The selected bed-table mode survives reload"
+    },
+    {
+      "pass": true,
+      "name": "The room guide includes the new laptop table"
+    },
+    {
+      "pass": true,
+      "name": "The two-position menu fits a phone"
+    },
+    {
+      "pass": true,
+      "name": "Touching the laptop also opens its object menu"
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "desk-work",
+    "laptop-close",
+    "laptop-motion",
+    "desk-tray",
+    "binary-pillow-close",
+    "binary-reading-nook",
+    "binary-reading-nook-tea",
+    "bed-context",
+    "guide-view",
+    "phone-menu",
+    "phone-workspace"
+  ],
+  "geometry": {
+    "bounds": {
+      "min": [
+        -5.472069137298968,
+        0.954953330882127,
+        -4.209400916906868
+      ],
+      "max": [
+        -4.227930862701031,
+        1.7990194222053555,
+        -3.390599083093132
+      ]
+    },
+    "feet": [
+      0.0017790811108036042,
+      0.002001639395364463,
+      0.0016875764205648291,
+      0.0011948886782692236
+    ],
+    "physicalCollision": true,
+    "pillowOverlap": false,
+    "wallOverlap": false,
+    "remoteOverlap": false,
+    "pillowMeshes": [
+      "Reading pillow · down-filled cloth body",
+      "Reading pillow · soft sewn edge"
+    ],
+    "pillowTexture": [
+      1024,
+      1024
+    ],
+    "finite": true,
+    "draws": 64
+  },
+  "finalDesk": {
+    "mode": "tray",
+    "angle": 0,
+    "transitioning": false,
+    "obstructed": false,
+    "screenTime": 0.05,
+    "screenRevision": 2,
+    "position": [
+      -4.85,
+      0,
+      -3.8
+    ],
+    "yaw": -0.14,
+    "width": 1.16,
+    "depth": 0.66,
+    "topY": 1.3534037875286598,
+    "support": "Four compliant feet seated on the actual duvet",
+    "feet": [
+      {
+        "x": -0.46,
+        "z": -0.235,
+        "y": 1.0034037875286599,
+        "world": {
+          "x": -5.272706726316417,
+          "z": -4.096890591846318
+        }
+      },
+      {
+        "x": 0.46,
+        "z": -0.235,
+        "y": 0.960195588271734,
+        "world": {
+          "x": -4.3617080098007905,
+          "z": -3.968510926373621
+        }
+      },
+      {
+        "x": -0.46,
+        "z": 0.235,
+        "y": 0.9620110930802143,
+        "world": {
+          "x": -5.338291990199209,
+          "z": -3.6314890736263785
+        }
+      },
+      {
+        "x": 0.46,
+        "z": 0.235,
+        "y": 0.9549533304946968,
+        "world": {
+          "x": -4.427293273683582,
+          "z": -3.5031094081536813
+        }
+      }
+    ],
+    "laptop": {
+      "name": "Aster neural computer",
+      "screen": "Animated neural model, study notes and floating telemetry",
+      "width": 0.455,
+      "keyCount": 51,
+      "screenResolution": [
+        1280,
+        800
+      ]
+    },
+    "panelOpen": false
+  }
+}

@@ -43,6 +43,7 @@ export interface LiminetteRoom {
   weatherStation?: {pickRoot: THREE.Object3D; getSnapshot: () => Record<string, unknown>};
   windowFixture?: { pickRoot?:THREE.Object3D; options:{id:string;label:string}[]; setMode:(value:string)=>void; getSnapshot:()=>Record<string,unknown> };
   doorFixture?: { pickRoot?:THREE.Object3D; options:{id:string;label:string}[]; setMode:(value:string)=>void; update:(dt:number,listener?:{x:number;y:number;z:number})=>void; getSnapshot:()=>Record<string,unknown> };
+  bathroomDoor?: {pickRoot:THREE.Object3D;toggle:()=>void;update:(dt:number,listener?:{x:number;y:number;z:number},reducedMotion?:boolean)=>boolean;getSnapshot:()=>Record<string,unknown>};
   windowAppearance?: { getSettings: () => CityWindowSettings; setSettings: (value: Partial<CityWindowSettings>) => void };
   plazaStreams?: {getSpeed:()=>number;setSpeed:(value:number)=>void};
   parkStreams?: {getSpeed:()=>number;setSpeed:(value:number)=>void};
@@ -51,6 +52,10 @@ export interface LiminetteRoom {
   neonClub?: import('./osCityNeonClub').CityNeonClubControls;
   television?: CityTVControls;
   televisionFixture?: {pickRoots: THREE.Object3D[]; remote: THREE.Group};
+  wallTable?: import('./osCityWallTable').CityWallTable;
+  bedDesk?: import('./osCityBedDesk').CityBedDesk;
+  gamingChair?: import('./osCityGamingChair').CityGamingChair;
+  loungeChair?: import('./osCityLoungeChair').CityLoungeChair;
   holidays?: CityHolidayControls;
   radio?: CityRadio;
   bath?: CityBath;

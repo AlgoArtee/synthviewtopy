@@ -1,0 +1,721 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Fresh table starts fully folded"
+    },
+    {
+      "pass": true,
+      "name": "Folded table has no tea and the reading nook has an oversized plush pillow",
+      "evidence": {
+        "width": 1.54,
+        "height": 1.28,
+        "loft": 0.46,
+        "fiberCount": 16000,
+        "localCenterX": -1.99,
+        "side": "east of the wall table · opposite the west-wall TV",
+        "support": "Actual filled duvet surface",
+        "material": "Pale ice-blue plush with curled pile and a down-filled core"
+      }
+    },
+    {
+      "pass": true,
+      "name": "Three open shelf rows contain books, data hardware and a cyberplant",
+      "evidence": {
+        "width": 2.02,
+        "depth": 0.3,
+        "bottom": 2.124,
+        "top": 3.276,
+        "rows": 3,
+        "books": 14,
+        "inWall": true,
+        "recessDepth": 0.3,
+        "opening": {
+          "minX": -8.34,
+          "maxX": -6.260000000000001,
+          "minY": 2.1,
+          "maxY": 3.3
+        },
+        "style": "Cyberpunk personal archive with cyan, magenta and amber electronics",
+        "contents": [
+          "Illuminated books and data folios",
+          "Armored tech case",
+          "Neural-core display",
+          "Charging maintenance micro drone",
+          "Memory cartridge rack",
+          "Hydroponic cyberplant"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Library and table occupy the wall opposite the north window"
+    },
+    {
+      "pass": true,
+      "name": "Opaque scenery blocks selection of the table behind it"
+    },
+    {
+      "pass": true,
+      "name": "Clicking the actual folded table opens its object menu"
+    },
+    {
+      "pass": true,
+      "name": "Menu exposes all three table positions"
+    },
+    {
+      "pass": true,
+      "name": "Keyboard selection starts half extension"
+    },
+    {
+      "pass": true,
+      "name": "Half extension animates instead of snapping",
+      "evidence": {
+        "mode": "half",
+        "modeLabel": "Half extended",
+        "deployment": 0.22,
+        "transitioning": true,
+        "obstructed": false,
+        "saved": true,
+        "width": 2.02,
+        "halfDepth": 0.53,
+        "fullDepth": 1.06,
+        "tableHeight": 1.457,
+        "leafAngles": [
+          0.19462794807519498,
+          0
+        ],
+        "extensionTravel": 0,
+        "position": [
+          -7.300000000000001,
+          0,
+          -0.915
+        ],
+        "wall": "south · opposite the north window",
+        "design": "Chamfered composite shells, smoked insets, cyan edge circuits and concealed actuators",
+        "tea": {
+          "visible": false,
+          "kind": "Chamomile tea",
+          "vessel": "Pearl porcelain cup and saucer",
+          "steamTime": 0
+        },
+        "readingPillow": {
+          "width": 1.54,
+          "height": 1.28,
+          "loft": 0.46,
+          "fiberCount": 16000,
+          "localCenterX": -1.99,
+          "side": "east of the wall table · opposite the west-wall TV",
+          "support": "Actual filled duvet surface",
+          "material": "Pale ice-blue plush with curled pile and a down-filled core"
+        },
+        "shelves": {
+          "width": 2.02,
+          "depth": 0.3,
+          "bottom": 2.124,
+          "top": 3.276,
+          "rows": 3,
+          "books": 14,
+          "inWall": true,
+          "recessDepth": 0.3,
+          "opening": {
+            "minX": -8.34,
+            "maxX": -6.260000000000001,
+            "minY": 2.1,
+            "maxY": 3.3
+          },
+          "style": "Cyberpunk personal archive with cyan, magenta and amber electronics",
+          "contents": [
+            "Illuminated books and data folios",
+            "Armored tech case",
+            "Neural-core display",
+            "Charging maintenance micro drone",
+            "Memory cartridge rack",
+            "Hydroponic cyberplant"
+          ]
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Half mode has one horizontal leaf and one upright wall leaf",
+      "evidence": {
+        "mode": "half",
+        "modeLabel": "Half extended",
+        "deployment": 1,
+        "transitioning": false,
+        "obstructed": false,
+        "saved": true,
+        "width": 2.02,
+        "halfDepth": 0.53,
+        "fullDepth": 1.06,
+        "tableHeight": 1.457,
+        "leafAngles": [
+          1.5707963267948966,
+          0
+        ],
+        "extensionTravel": 0,
+        "position": [
+          -7.300000000000001,
+          0,
+          -0.915
+        ],
+        "wall": "south · opposite the north window",
+        "design": "Chamfered composite shells, smoked insets, cyan edge circuits and concealed actuators",
+        "tea": {
+          "visible": false,
+          "kind": "Chamomile tea",
+          "vessel": "Pearl porcelain cup and saucer",
+          "steamTime": 0
+        },
+        "readingPillow": {
+          "width": 1.54,
+          "height": 1.28,
+          "loft": 0.46,
+          "fiberCount": 16000,
+          "localCenterX": -1.99,
+          "side": "east of the wall table · opposite the west-wall TV",
+          "support": "Actual filled duvet surface",
+          "material": "Pale ice-blue plush with curled pile and a down-filled core"
+        },
+        "shelves": {
+          "width": 2.02,
+          "depth": 0.3,
+          "bottom": 2.124,
+          "top": 3.276,
+          "rows": 3,
+          "books": 14,
+          "inWall": true,
+          "recessDepth": 0.3,
+          "opening": {
+            "minX": -8.34,
+            "maxX": -6.260000000000001,
+            "minY": 2.1,
+            "maxY": 3.3
+          },
+          "style": "Cyberpunk personal archive with cyan, magenta and amber electronics",
+          "contents": [
+            "Illuminated books and data folios",
+            "Armored tech case",
+            "Neural-core display",
+            "Charging maintenance micro drone",
+            "Memory cartridge rack",
+            "Hydroponic cyberplant"
+          ]
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Tea remains absent in half-extension mode"
+    },
+    {
+      "pass": true,
+      "name": "Clicking the extended tabletop opens the same menu"
+    },
+    {
+      "pass": true,
+      "name": "Full extension animates the carriage and outer leaf"
+    },
+    {
+      "pass": true,
+      "name": "Full mode places both leaves horizontally",
+      "evidence": {
+        "mode": "full",
+        "modeLabel": "Fully extended",
+        "deployment": 2,
+        "transitioning": false,
+        "obstructed": false,
+        "saved": true,
+        "width": 2.02,
+        "halfDepth": 0.53,
+        "fullDepth": 1.06,
+        "tableHeight": 1.457,
+        "leafAngles": [
+          1.5707963267948966,
+          1.5707963267948966
+        ],
+        "extensionTravel": 0.5780000000000001,
+        "position": [
+          -7.300000000000001,
+          0,
+          -0.915
+        ],
+        "wall": "south · opposite the north window",
+        "design": "Chamfered composite shells, smoked insets, cyan edge circuits and concealed actuators",
+        "tea": {
+          "visible": true,
+          "kind": "Chamomile tea",
+          "vessel": "Pearl porcelain cup and saucer",
+          "steamTime": 2.2833
+        },
+        "readingPillow": {
+          "width": 1.54,
+          "height": 1.28,
+          "loft": 0.46,
+          "fiberCount": 16000,
+          "localCenterX": -1.99,
+          "side": "east of the wall table · opposite the west-wall TV",
+          "support": "Actual filled duvet surface",
+          "material": "Pale ice-blue plush with curled pile and a down-filled core"
+        },
+        "shelves": {
+          "width": 2.02,
+          "depth": 0.3,
+          "bottom": 2.124,
+          "top": 3.276,
+          "rows": 3,
+          "books": 14,
+          "inWall": true,
+          "recessDepth": 0.3,
+          "opening": {
+            "minX": -8.34,
+            "maxX": -6.260000000000001,
+            "minY": 2.1,
+            "maxY": 3.3
+          },
+          "style": "Cyberpunk personal archive with cyan, magenta and amber electronics",
+          "contents": [
+            "Illuminated books and data folios",
+            "Armored tech case",
+            "Neural-core display",
+            "Charging maintenance micro drone",
+            "Memory cartridge rack",
+            "Hydroponic cyberplant"
+          ]
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Chamomile tea appears after the full tabletop settles",
+      "evidence": {
+        "visible": true,
+        "kind": "Chamomile tea",
+        "vessel": "Pearl porcelain cup and saucer",
+        "steamTime": 2.2833
+      }
+    },
+    {
+      "pass": true,
+      "name": "Warm tea steam animates while the table is stationary"
+    },
+    {
+      "pass": true,
+      "name": "An immediate mode reversal restores tea at the already-open pose"
+    },
+    {
+      "pass": true,
+      "name": "Both full leaves form a level surface with a small real hinge seam",
+      "evidence": {
+        "firstBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -1.5529999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.0169999999739228
+          ]
+        },
+        "outerBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.5529999999739228
+          ]
+        },
+        "leafHeightDifference": 0,
+        "seamGap": 0.006000000000000005,
+        "duvetClearance": 0.3845368151714008,
+        "maxDuvet": 1.0364631873021921,
+        "collisionContains": true,
+        "recessFrontInset": -1.668930060816365e-8,
+        "recessBack": 0.33000000014901176,
+        "shelfTop": 3.2760000228881836,
+        "televisionGap": 1.2309999895095824,
+        "shelfBatches": 15,
+        "openRays": 9,
+        "backingRays": 9,
+        "solidRays": 4
+      }
+    },
+    {
+      "pass": true,
+      "name": "Recessed shelves and table clear the actual duvet, TV and ceiling",
+      "evidence": {
+        "firstBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -1.5529999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.0169999999739228
+          ]
+        },
+        "outerBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.5529999999739228
+          ]
+        },
+        "leafHeightDifference": 0,
+        "seamGap": 0.006000000000000005,
+        "duvetClearance": 0.3845368151714008,
+        "maxDuvet": 1.0364631873021921,
+        "collisionContains": true,
+        "recessFrontInset": -1.668930060816365e-8,
+        "recessBack": 0.33000000014901176,
+        "shelfTop": 3.2760000228881836,
+        "televisionGap": 1.2309999895095824,
+        "shelfBatches": 15,
+        "openRays": 9,
+        "backingRays": 9,
+        "solidRays": 4
+      }
+    },
+    {
+      "pass": true,
+      "name": "Actual wall triangles contain an open niche with solid sides and sealed backing",
+      "evidence": {
+        "firstBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -1.5529999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.0169999999739228
+          ]
+        },
+        "outerBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.5529999999739228
+          ]
+        },
+        "leafHeightDifference": 0,
+        "seamGap": 0.006000000000000005,
+        "duvetClearance": 0.3845368151714008,
+        "maxDuvet": 1.0364631873021921,
+        "collisionContains": true,
+        "recessFrontInset": -1.668930060816365e-8,
+        "recessBack": 0.33000000014901176,
+        "shelfTop": 3.2760000228881836,
+        "televisionGap": 1.2309999895095824,
+        "shelfBatches": 15,
+        "openRays": 9,
+        "backingRays": 9,
+        "solidRays": 4
+      }
+    },
+    {
+      "pass": true,
+      "name": "Live colliders enclose the rendered furniture and static shelf items use material batches",
+      "evidence": {
+        "firstBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -1.5529999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.0169999999739228
+          ]
+        },
+        "outerBounds": {
+          "min": [
+            -8.313000011444093,
+            1.421000002473593,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.286999988555909,
+            1.4589999993890528,
+            -1.5529999999739228
+          ]
+        },
+        "leafHeightDifference": 0,
+        "seamGap": 0.006000000000000005,
+        "duvetClearance": 0.3845368151714008,
+        "maxDuvet": 1.0364631873021921,
+        "collisionContains": true,
+        "recessFrontInset": -1.668930060816365e-8,
+        "recessBack": 0.33000000014901176,
+        "shelfTop": 3.2760000228881836,
+        "televisionGap": 1.2309999895095824,
+        "shelfBatches": 15,
+        "openRays": 9,
+        "backingRays": 9,
+        "solidRays": 4
+      }
+    },
+    {
+      "pass": true,
+      "name": "Reading pillow sits beside the table, away from the TV and across from the window",
+      "evidence": {
+        "pillowBounds": {
+          "min": [
+            -6.123066353797913,
+            0.798491358757019,
+            -1.5590384984016419
+          ],
+          "max": [
+            -4.498350667953492,
+            2.275256872177124,
+            -0.9329999992251393
+          ]
+        },
+        "tableBounds": {
+          "min": [
+            -8.339999961853028,
+            0.9649999952316284,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.260000038146973,
+            1.8147000020861626,
+            -0.9120000015497207
+          ]
+        },
+        "tvMaxX": -9.595,
+        "gap": 0.13693368434906006,
+        "minDuvetGap": 0.003999956571904217,
+        "contactVertices": 744,
+        "saucerBase": 1.4596999998882414,
+        "tableTop": 1.4595000000000005,
+        "teaPoint": [
+          -6.57,
+          1.4547,
+          -1.755
+        ],
+        "cupPoint": [
+          -6.57,
+          1.4687000000000001,
+          -1.755
+        ],
+        "pillowDraws": 3
+      }
+    },
+    {
+      "pass": true,
+      "name": "The down-filled pillow settles on the actual duvet and uses three material draws",
+      "evidence": {
+        "pillowBounds": {
+          "min": [
+            -6.123066353797913,
+            0.798491358757019,
+            -1.5590384984016419
+          ],
+          "max": [
+            -4.498350667953492,
+            2.275256872177124,
+            -0.9329999992251393
+          ]
+        },
+        "tableBounds": {
+          "min": [
+            -8.339999961853028,
+            0.9649999952316284,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.260000038146973,
+            1.8147000020861626,
+            -0.9120000015497207
+          ]
+        },
+        "tvMaxX": -9.595,
+        "gap": 0.13693368434906006,
+        "minDuvetGap": 0.003999956571904217,
+        "contactVertices": 744,
+        "saucerBase": 1.4596999998882414,
+        "tableTop": 1.4595000000000005,
+        "teaPoint": [
+          -6.57,
+          1.4547,
+          -1.755
+        ],
+        "cupPoint": [
+          -6.57,
+          1.4687000000000001,
+          -1.755
+        ],
+        "pillowDraws": 3
+      }
+    },
+    {
+      "pass": true,
+      "name": "Tea saucer rests on the actual horizontal tabletop",
+      "evidence": {
+        "pillowBounds": {
+          "min": [
+            -6.123066353797913,
+            0.798491358757019,
+            -1.5590384984016419
+          ],
+          "max": [
+            -4.498350667953492,
+            2.275256872177124,
+            -0.9329999992251393
+          ]
+        },
+        "tableBounds": {
+          "min": [
+            -8.339999961853028,
+            0.9649999952316284,
+            -2.0889999923706055
+          ],
+          "max": [
+            -6.260000038146973,
+            1.8147000020861626,
+            -0.9120000015497207
+          ]
+        },
+        "tvMaxX": -9.595,
+        "gap": 0.13693368434906006,
+        "minDuvetGap": 0.003999956571904217,
+        "contactVertices": 744,
+        "saucerBase": 1.4596999998882414,
+        "tableTop": 1.4595000000000005,
+        "teaPoint": [
+          -6.57,
+          1.4547,
+          -1.755
+        ],
+        "cupPoint": [
+          -6.57,
+          1.4687000000000001,
+          -1.755
+        ],
+        "pillowDraws": 3
+      }
+    },
+    {
+      "pass": false,
+      "name": "Clicking the chamomile cup opens the existing wall-table menu"
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "folded-reference",
+    "half-reference",
+    "full-reference",
+    "full-table-close",
+    "reading-nook-full",
+    "chamomile-tea-close",
+    "fluffy-pillow-close"
+  ],
+  "geometry": {
+    "firstBounds": {
+      "min": [
+        -8.313000011444093,
+        1.421000002473593,
+        -1.5529999923706055
+      ],
+      "max": [
+        -6.286999988555909,
+        1.4589999993890528,
+        -1.0169999999739228
+      ]
+    },
+    "outerBounds": {
+      "min": [
+        -8.313000011444093,
+        1.421000002473593,
+        -2.0889999923706055
+      ],
+      "max": [
+        -6.286999988555909,
+        1.4589999993890528,
+        -1.5529999999739228
+      ]
+    },
+    "leafHeightDifference": 0,
+    "seamGap": 0.006000000000000005,
+    "duvetClearance": 0.3845368151714008,
+    "maxDuvet": 1.0364631873021921,
+    "collisionContains": true,
+    "recessFrontInset": -1.668930060816365e-8,
+    "recessBack": 0.33000000014901176,
+    "shelfTop": 3.2760000228881836,
+    "televisionGap": 1.2309999895095824,
+    "shelfBatches": 15,
+    "openRays": 9,
+    "backingRays": 9,
+    "solidRays": 4
+  },
+  "nook": {
+    "pillowBounds": {
+      "min": [
+        -6.123066353797913,
+        0.798491358757019,
+        -1.5590384984016419
+      ],
+      "max": [
+        -4.498350667953492,
+        2.275256872177124,
+        -0.9329999992251393
+      ]
+    },
+    "tableBounds": {
+      "min": [
+        -8.339999961853028,
+        0.9649999952316284,
+        -2.0889999923706055
+      ],
+      "max": [
+        -6.260000038146973,
+        1.8147000020861626,
+        -0.9120000015497207
+      ]
+    },
+    "tvMaxX": -9.595,
+    "gap": 0.13693368434906006,
+    "minDuvetGap": 0.003999956571904217,
+    "contactVertices": 744,
+    "saucerBase": 1.4596999998882414,
+    "tableTop": 1.4595000000000005,
+    "teaPoint": [
+      -6.57,
+      1.4547,
+      -1.755
+    ],
+    "cupPoint": [
+      -6.57,
+      1.4687000000000001,
+      -1.755
+    ],
+    "pillowDraws": 3
+  },
+  "failure": "AssertionError [ERR_ASSERTION]: Clicking the chamomile cup opens the existing wall-table menu\n    at check (file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-wall-table-check.mjs:5:132)\n    at file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-wall-table-check.mjs:72:376"
+}

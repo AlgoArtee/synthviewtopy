@@ -6,6 +6,20 @@ import { createOsCityTransit, CITY_TRANSIT_SPEED } from './osCityTransit';
 import { createCityStreamClock } from './osCityStreamClock';
 import { CITY_PLAZA_SCALE, CITY_CIRCUIT_COLORS, plazaX, plazaZ } from './osCityPlazaLayout';
 import {createCityClubTraffic,type ClubTrafficOptions} from './osCityClubTraffic';
+import {createCityHalloweenCostumes} from './osCityHalloweenCostumes';
+
+const cityPlazaWalkingPoints=[
+    [[25.4,-14.2],[42.6,-14.2],[43.2,4],[25,4]],
+    [[25,-29.5],[38.5,-29.5],[38.5,-24.9],[25,-24.9]],
+    [[12,18],[20,18],[21.6,23],[21.6,36],[12,36]],
+    [[55.2,-20.2],[58.3,-20.2],[58.3,13.3],[55.2,13.3]],
+    [[45,-38],[45,-50],[22,-53],[21,-58],[60,-58],[63,-46],[63,-27],[61,-24.9],[57,-24.9],[49,-24.9],[44.5,-24.9],[44.5,-26.5],[45,-30]],
+    [[12,23],[12,42],[48,45],[62,42],[62,26],[52,23],[24,23]],
+];
+/** Shared route geometry also keeps newly arranged standing groups off the walks. */
+export function createCityPlazaWalkingPaths(floorY=-14.018){
+  return cityPlazaWalkingPoints.map(path=>new THREE.CatmullRomCurve3(path.map(([x,z])=>new THREE.Vector3(plazaX(x),floorY,plazaZ(z))),true,'catmullrom',.05));
+}
 
 /** Small, independently animated details in the balcony's dimensional market. */
 export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColors?: string[], parkRoutes:THREE.Curve<THREE.Vector3>[]=[],clubOptions?:ClubTrafficOptions): THREE.Group {
@@ -54,19 +68,12 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
 
   // Neighborhood walks connect the square, shopfronts and streets beyond its border.
   // The two outer routes pass around the shop blocks, not through their footprints.
-  const pathPoints = [
-    [[25.4, -14.2], [42.6, -14.2], [43.2, 4.0], [25.0, 4.0]],
-    [[25, -29.5], [38.5, -29.5], [38.5, -24.9], [25, -24.9]],
-    [[12, 18], [20, 18], [21.6, 23], [21.6, 36], [12, 36]],
-    [[55.2, -20.2], [58.3, -20.2], [58.3, 13.3], [55.2, 13.3]],
-    [[45, -38], [45, -50], [22, -53], [21, -58], [60, -58], [63, -46], [63, -27], [61, -24.9], [57, -24.9], [49, -24.9], [44.5, -24.9], [44.5, -26.5], [45, -30]],
-    [[12, 23], [12, 42], [48, 45], [62, 42], [62, 26], [52, 23], [24, 23]],
-  ];
-  const paths:THREE.Curve<THREE.Vector3>[] = pathPoints.map(points => new THREE.CatmullRomCurve3(points.map(([x, z]) => v(plazaX(x), floorY, plazaZ(z))), true, 'catmullrom', .05));
+  const paths:THREE.Curve<THREE.Vector3>[] = createCityPlazaWalkingPaths(floorY);
   const plazaPathCount=paths.length;
   paths.push(...parkRoutes);
   const pathLengths = paths.map(path => path.getLength());
   const walkerCount = 48;
+  const costumes=createCityHalloweenCostumes(walkerCount);life.add(costumes.group);
   const parkWalkerCount=Math.min(6,parkRoutes.length),plazaWalkerCount=walkerCount-parkWalkerCount;
   const torso = instances('Residents · varied coats', geometry(new THREE.CapsuleGeometry(.18, .40, 3, 7)), cloth, walkerCount);
   const limbs = instances('Residents · articulated arms and legs', geometry(new THREE.CylinderGeometry(.058, .052, 1, 6)), cloth, walkerCount * 4);
@@ -160,6 +167,7 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
     });
     hideResident=false;
     for (const object of residentMeshes) object.instanceMatrix.needsUpdate = true;
+    costumes.update(heads,1,torso);
   }
 
   // The physical deck and trains share one closed, arc-length parameterized route.
@@ -272,6 +280,7 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
   }
   for(const material of materials)if(material instanceof THREE.MeshStandardMaterial)neonAtmosphere.register(material,'surface',material===cloth?'Pedestrian coats':material===skin?'Pedestrian skin':'Nonluminous street fixtures');
   let season:CitySeason='summer';
+  life.userData.setHalloween=(active:boolean)=>{costumes.setActive(active);walkers.forEach((_,i)=>{const color=new THREE.Color(active?['#3c2055','#b45618','#181827','#701f44'][i%4]:coatColors[i%coatColors.length]);torso.setColorAt(i,color);for(let j=0;j<4;j++)limbs.setColorAt(i*4+j,color);});torso.instanceColor!.needsUpdate=limbs.instanceColor!.needsUpdate=true;poseResidents(animationTime);};
   life.userData.setWeather = (mode: OsCityWeather,time:CityTimeOfDay='day',selectedSeason:CitySeason='summer') => {season=selectedSeason;
     weather = mode;timeOfDay=time;const preset=getCityWeatherPreset(mode,time,season);wetness=preset.wetness;
     clubTraffic?.setTimeOfDay(time);
@@ -293,9 +302,9 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
   life.userData.parkVisitorsSnapshot=()=>({count:parkWalkerCount,source:'Data Plaza',
     residents:walkers.flatMap((walker,id)=>walker.inPark?[{id,position:walker.position.toArray(),speed:walker.speed}]:[])});
   life.userData.snapshot = () => {const visits=clubTraffic?.snapshot();return ({
-    weather,timeOfDay,lighting:neonAtmosphere.snapshot(), reducedMotion: reducedMotion.matches, animationTime, walkerCount, trainCount: transit.userData.snapshot().trainCount, trainCarCount: transit.userData.snapshot().trainCarCount,
+    weather,timeOfDay,costumes:costumes.snapshot(),lighting:neonAtmosphere.snapshot(), reducedMotion: reducedMotion.matches, animationTime, walkerCount, trainCount: transit.userData.snapshot().trainCount, trainCarCount: transit.userData.snapshot().trainCarCount,
     circuitPacketCount: packets.count, circuitPathCount:packetPaths.length,circuitColors:[...new Set(packetColors)],circuitStreamCount:packetPaths.length*streamsPerPath,packetClock:'visible-wall-time-scaled',stream:streamClock.snapshot(),hairCount:walkerCount,hairStyles:['short','bob','ponytail'],localLightCount: localLights.length, lanternCount: fixtures.length,
-    pedestrianRoutes: pathPoints, pedestrianPositions: walkers.map(walker => walker.position.toArray()),plazaWalkerCount,parkWalkerCount,
+    pedestrianRoutes: cityPlazaWalkingPoints, pedestrianPositions: walkers.map(walker => walker.position.toArray()),plazaWalkerCount,parkWalkerCount,
     clubTraffic:visits,visibleWalkerCount:walkerCount-(visits?.hiddenCount??0),
     trainPositions: transit.userData.snapshot().trainPositions, transit: transit.userData.snapshot(), packetPositions: packetPositions.map(p => p.toArray()),
     lightIntensities: localLights.map(light => light.intensity), umbrellaCount: umbrellas.visible ? walkers.filter((_,id)=>id%4===0&&!clubTraffic?.sample(id)?.hidden&&!clubTraffic?.sample(id)?.foldUmbrella).length : 0,
@@ -311,6 +320,7 @@ export function createOsCityPlazaLife(circuitTraces?: number[][][], circuitColor
   life.userData.dispose = () => {
     if (disposed) return;
     disposed = true;
+    costumes.dispose();
     clubTraffic?.dispose();
     transit.userData.dispose();
     life.traverse(object => { if (object instanceof THREE.InstancedMesh && object.parent !== transit) object.dispose(); });

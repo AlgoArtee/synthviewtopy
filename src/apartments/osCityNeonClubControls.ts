@@ -29,7 +29,7 @@ export function createCityNeonClubControls(club:CityNeonClubControls,onOpen:()=>
     const state=club.getSnapshot(),audio=state.audio;
     button.disabled=!state.enabled;button.textContent=state.enabled?'♫  Neon Loop Club':'Neon Loop Club · evening / night';
     dialog.querySelector<HTMLElement>('#city-club-options')!.hidden=!state.enabled;
-    dialog.querySelector('#city-club-hours')!.textContent=state.enabled?'Pick a soundtrack. Light up the square and skyline.':'Open in evening and night. Change the time of day for music, dancers and disco lighting.';
+    dialog.querySelector('#city-club-hours')!.textContent=state.enabled?(state.halloween?'HALLOWEEN / Costume night. Haunted Loop, amber and violet lights, and rooftop lanterns. Press Play for the music.':'Pick a soundtrack. Light up the square and skyline.'):'Open in evening and night. Change the time of day for music, dancers and disco lighting.';
     const dancing=dialog.querySelector<HTMLInputElement>('#city-club-dancers')!;dancing.checked=state.dancersEnabled;dancing.disabled=!state.enabled;dialog.querySelector('#city-club-dancers-status')!.textContent=state.dancers.active?`${state.dancers.terraceDancingCount} terrace dancers · ${state.dancers.relaxingCount} relaxing · ${state.dancers.roofDancingCount} rooftop dancers`:'Add a relaxed crowd to the landings and rooftop.';
     inputs.forEach(input=>{input.checked=input.value===audio.selected;input.disabled=!state.enabled;});
     for(const [input,value,id] of [[volume,audio.volume,'volume'],[amount,state.amount,'amount']] as const){input.value=String(value);input.setAttribute('aria-valuetext',value+'%');dialog.querySelector('#city-club-'+id+'-value')!.textContent=value+'%';}

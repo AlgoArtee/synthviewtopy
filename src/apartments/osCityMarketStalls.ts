@@ -10,11 +10,13 @@ export const CITY_MARKET_STALLS = [
   {name:'HOLO FISH',type:'fish',x:89,z:-120,width:5.4,depth:2.8,rotation:-Math.PI/2,reference:'image_20261014_152321_1.jpg'},
   {name:'MYCO · NEO',type:'myco',x:96,z:37,width:5,depth:2.8,rotation:-Math.PI+1.1,reference:'image_20261014_152322.jpg'},
   {name:'BIO · SPICE',type:'spice',x:105,z:33,width:5.6,depth:3,rotation:-Math.PI+1.0,reference:'image_20261014_152322_1.jpg'},
-  {name:'SMART FABRIC',type:'fabric',x:30,z:28.3,width:5.6,depth:3,rotation:Math.PI+.08,reference:'image_20261014_152322_2.jpg'},
-  {name:'MEMORY DREAM',type:'memory',x:38.3,z:28.3,width:5.5,depth:2.8,rotation:Math.PI+.08,reference:'image_20261014_152324.jpg'},
-  {name:'RETRO / VINYL',type:'vinyl',x:48,z:28.3,width:5.5,depth:2.8,rotation:Math.PI+.08,reference:'image_20261014_152324_1.jpg'},
-  {name:'SYNTH FRUIT',type:'fruit',x:60,z:38,width:6.2,depth:3.4,rotation:Math.PI+.28,reference:'image_20261014_152326.jpg'},
-  {name:'KURO · MECH',type:'repair',x:70,z:43,width:5.8,depth:3,rotation:Math.PI+.55,reference:'image_20261014_152341.jpg'},
+  // A market pocket beside the bar: three shopfronts face two opposite counters.
+  // The shared aisle carries the existing plaza walk, with open ends and a cross-passage.
+  {name:'SMART FABRIC',type:'fabric',x:58,z:37.5,width:5.6,depth:3,rotation:Math.PI,reference:'image_20261014_152322_2.jpg'},
+  {name:'MEMORY DREAM',type:'memory',x:65.4,z:37.5,width:5.5,depth:2.8,rotation:Math.PI,reference:'image_20261014_152324.jpg'},
+  {name:'RETRO / VINYL',type:'vinyl',x:72.8,z:37.5,width:5.5,depth:2.8,rotation:Math.PI,reference:'image_20261014_152324_1.jpg'},
+  {name:'SYNTH FRUIT',type:'fruit',x:59.3,z:27.3,width:6.2,depth:3.4,rotation:0,reference:'image_20261014_152326.jpg'},
+  {name:'KURO · MECH',type:'repair',x:69.3,z:27.3,width:5.8,depth:3,rotation:0,reference:'image_20261014_152341.jpg'},
 ] as const;
 
 export function cityMarketFootprints(){
@@ -71,7 +73,8 @@ export function createOsCityMarketStalls(neon:ReturnType<typeof createCityNeonAt
   }
   function cable(a:number[],b:number[],drop=.25){
     const mid=a.map((n,i)=>(n+b[i])/2);mid[1]-=drop;
-    push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(...a),new THREE.Vector3(...mid),new THREE.Vector3(...b)]),10,.018,5,false),black);
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(...a),new THREE.Vector3(...mid),new THREE.Vector3(...b)]);
+    push(new THREE.TubeGeometry(curve,10,.018,5,false),black);return curve;
   }
   const signCanvas=document.createElement('canvas');signCanvas.width=2048;signCanvas.height=1280;
   const sc=signCanvas.getContext('2d')!;
@@ -322,12 +325,27 @@ export function createOsCityMarketStalls(neon:ReturnType<typeof createCityNeonAt
     rod(black,[-w*.22-.14,1.73,vendorZ],[-w*.22-.29,1.25,vendorZ+.5],.055);
     rod(black,[-w*.22+.14,1.73,vendorZ],[-w*.22+.29,1.25,vendorZ+.5],.055);
   });
+  // Two low-sag festoons tie into the real canopy posts and frame the shopping aisle.
+  current.identity();
+  const post=(type:string,east:boolean)=>{
+    const s=CITY_MARKET_STALLS.find(s=>s.type===type)!;
+    const side=(east?1:-1)*(Math.cos(s.rotation)<0?-1:1);
+    return new THREE.Vector3(side*(s.width/2-.10),3.32,s.depth/2-.20)
+      .applyAxisAngle(new THREE.Vector3(0,1,0),s.rotation).add(new THREE.Vector3(s.x,-14.02,s.z));
+  };
+  const festoons=[['fruit','fabric',false],['repair','vinyl',true]].map(([a,b,east])=>{
+    const start=post(a as string,east as boolean),end=post(b as string,east as boolean),curve=cable(start.toArray(),end.toArray(),.28);
+    for(let i=1;i<=7;i++){
+      const p=curve.getPoint(i/8);cyl(black,p.x,p.y-.025,p.z,.028,.05);sphere(gold,p.x,p.y-.08,p.z,.055,.8,1.15,.8);
+    }
+    return{start:start.toArray(),end:end.toArray(),bulbs:7,minimumClearance:3.32-.28-.15};
+  });
   for(const [material,parts] of batches){
     const geometry=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());const mesh=new THREE.Mesh(geometry,material);
     mesh.name=material===snowMat?'Market awnings · 28mm snow caps':'Market stalls · '+material.name;mesh.receiveShadow=true;mesh.castShadow=false;(material===snowMat?snow:group).add(mesh);
   }
   let disposed=false;
   const ready=Promise.all(loads).then(()=>undefined);
-  const snapshot=()=>({count:CITY_MARKET_STALLS.length,stalls:CITY_MARKET_STALLS,footprints:cityMarketFootprints(),partCount,drawCalls:batches.size,triangles:[...group.children,...snow.children].reduce((n,o)=>n+(o instanceof THREE.Mesh?o.geometry.getAttribute('position').count/3:0),0),snowVisible:snow.visible,referenceUse:'Recessed merchandise panels behind dimensional shelves, counters and products'});
+  const snapshot=()=>({count:CITY_MARKET_STALLS.length,stalls:CITY_MARKET_STALLS,footprints:cityMarketFootprints(),barMarket:{layout:'Two facing rows around the existing pedestrian aisle',festoons},partCount,drawCalls:batches.size,triangles:[...group.children,...snow.children].reduce((n,o)=>n+(o instanceof THREE.Mesh?o.geometry.getAttribute('position').count/3:0),0),snowVisible:snow.visible,referenceUse:'Recessed merchandise panels behind dimensional shelves, counters and products'});
   return {group,ready,snapshot,setWeather:(mode:OsCityWeather)=>{snow.visible=mode==='snow';},dispose:()=>{if(disposed)return;disposed=true;group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
 }

@@ -1,0 +1,9 @@
+{
+  "checks": [],
+  "errors": [
+    "Unable to open room: Error: Laptop keyboard row must span 15 units\n    at row (http://127.0.0.1:5178/src/apartments/osCityLaptopHardware.ts:68:47)\n    at createCityLaptopKeyboard (http://127.0.0.1:5178/src/apartments/osCityLaptopHardware.ts:76:3)\n    at createCityBedDesk (http://127.0.0.1:5178/src/apartments/osCityBedDesk.ts?t=1793151072575:182:20)\n    at buildOsCityApartment (http://127.0.0.1:5178/src/apartments/osCityApartment.ts?t=1793151072575:242:19)\n    at buildOsCityApartment.next (<anonymous>)\n    at Module.loadOsCityApartment (http://127.0.0.1:5178/src/apartments/osCityApartment.ts?t=1793151072575:46:20)\n    at async startApartment (http://127.0.0.1:5178/src/apartments/room.ts?t=1793151072575:304:18)"
+  ],
+  "captures": [],
+  "locations": [],
+  "failure": "page.waitForFunction: Timeout 300000ms exceeded.\n    at ready (F:\\001_YouTopy\\SynthViewTopy\\scripts\\north-city-laptop-placements-check.mjs:10:35)\n    at F:\\001_YouTopy\\SynthViewTopy\\scripts\\north-city-laptop-placements-check.mjs:21:111"
+}

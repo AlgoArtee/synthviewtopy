@@ -1,0 +1,298 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Fresh table starts fully folded"
+    },
+    {
+      "pass": true,
+      "name": "Three open shelf rows contain real books, storage, ceramics and a plant",
+      "evidence": {
+        "width": 2.02,
+        "depth": 0.3,
+        "bottom": 2.124,
+        "top": 3.276,
+        "rows": 3,
+        "books": 14,
+        "contents": [
+          "Books and journals",
+          "Storage box",
+          "Glazed vase",
+          "Ceramic bowl",
+          "Archive case",
+          "Small succulent"
+        ]
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking the actual folded table opens its object menu"
+    },
+    {
+      "pass": true,
+      "name": "Menu exposes all three table positions"
+    },
+    {
+      "pass": true,
+      "name": "Keyboard selection starts half extension"
+    },
+    {
+      "pass": true,
+      "name": "Half extension animates instead of snapping",
+      "evidence": {
+        "mode": "half",
+        "modeLabel": "Half extended",
+        "deployment": 0.6321,
+        "transitioning": true,
+        "obstructed": false,
+        "saved": true,
+        "width": 2.02,
+        "halfDepth": 0.53,
+        "fullDepth": 1.06,
+        "tableHeight": 1.457,
+        "leafAngles": [
+          1.0894545176416957,
+          0
+        ],
+        "extensionTravel": 0,
+        "position": [
+          -9.765,
+          0,
+          -2.145
+        ],
+        "shelves": {
+          "width": 2.02,
+          "depth": 0.3,
+          "bottom": 2.124,
+          "top": 3.276,
+          "rows": 3,
+          "books": 14,
+          "contents": [
+            "Books and journals",
+            "Storage box",
+            "Glazed vase",
+            "Ceramic bowl",
+            "Archive case",
+            "Small succulent"
+          ]
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Half mode has one horizontal leaf and one upright wall leaf",
+      "evidence": {
+        "mode": "half",
+        "modeLabel": "Half extended",
+        "deployment": 1,
+        "transitioning": false,
+        "obstructed": false,
+        "saved": true,
+        "width": 2.02,
+        "halfDepth": 0.53,
+        "fullDepth": 1.06,
+        "tableHeight": 1.457,
+        "leafAngles": [
+          1.5707963267948966,
+          0
+        ],
+        "extensionTravel": 0,
+        "position": [
+          -9.765,
+          0,
+          -2.145
+        ],
+        "shelves": {
+          "width": 2.02,
+          "depth": 0.3,
+          "bottom": 2.124,
+          "top": 3.276,
+          "rows": 3,
+          "books": 14,
+          "contents": [
+            "Books and journals",
+            "Storage box",
+            "Glazed vase",
+            "Ceramic bowl",
+            "Archive case",
+            "Small succulent"
+          ]
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Clicking the extended tabletop opens the same menu"
+    },
+    {
+      "pass": true,
+      "name": "Full extension animates the carriage and outer leaf"
+    },
+    {
+      "pass": true,
+      "name": "Full mode places both leaves horizontally",
+      "evidence": {
+        "mode": "full",
+        "modeLabel": "Fully extended",
+        "deployment": 2,
+        "transitioning": false,
+        "obstructed": false,
+        "saved": true,
+        "width": 2.02,
+        "halfDepth": 0.53,
+        "fullDepth": 1.06,
+        "tableHeight": 1.457,
+        "leafAngles": [
+          1.5707963267948966,
+          1.5707963267948966
+        ],
+        "extensionTravel": 0.5780000000000001,
+        "position": [
+          -9.765,
+          0,
+          -2.145
+        ],
+        "shelves": {
+          "width": 2.02,
+          "depth": 0.3,
+          "bottom": 2.124,
+          "top": 3.276,
+          "rows": 3,
+          "books": 14,
+          "contents": [
+            "Books and journals",
+            "Storage box",
+            "Glazed vase",
+            "Ceramic bowl",
+            "Archive case",
+            "Small succulent"
+          ]
+        },
+        "panelOpen": false
+      }
+    },
+    {
+      "pass": true,
+      "name": "Both full leaves form a level surface with a small real hinge seam",
+      "evidence": {
+        "firstBounds": {
+          "min": [
+            -9.659999985694885,
+            1.4229999990761282,
+            -3.154999990463257
+          ],
+          "max": [
+            -9.130000014305114,
+            1.4570000009238722,
+            -1.1350000095367432
+          ]
+        },
+        "outerBounds": {
+          "min": [
+            -9.123999985694885,
+            1.4229999990761282,
+            -3.154999990463257
+          ],
+          "max": [
+            -8.594000014305115,
+            1.4570000009238722,
+            -1.1350000095367432
+          ]
+        },
+        "leafHeightDifference": 0,
+        "seamGap": 0.006000000000000227,
+        "duvetClearance": 0.18465246181513306,
+        "maxDuvet": 1.2383475372609951,
+        "collisionContains": true,
+        "wallClearance": -1.490114698299294e-10,
+        "shelfTop": 3.2760000228881836,
+        "televisionGap": 0.10000006198883016,
+        "shelfBatches": 15
+      }
+    },
+    {
+      "pass": false,
+      "name": "Shelves and table fit the marked wall bay, clear the bed, TV and ceiling",
+      "evidence": {
+        "firstBounds": {
+          "min": [
+            -9.659999985694885,
+            1.4229999990761282,
+            -3.154999990463257
+          ],
+          "max": [
+            -9.130000014305114,
+            1.4570000009238722,
+            -1.1350000095367432
+          ]
+        },
+        "outerBounds": {
+          "min": [
+            -9.123999985694885,
+            1.4229999990761282,
+            -3.154999990463257
+          ],
+          "max": [
+            -8.594000014305115,
+            1.4570000009238722,
+            -1.1350000095367432
+          ]
+        },
+        "leafHeightDifference": 0,
+        "seamGap": 0.006000000000000227,
+        "duvetClearance": 0.18465246181513306,
+        "maxDuvet": 1.2383475372609951,
+        "collisionContains": true,
+        "wallClearance": -1.490114698299294e-10,
+        "shelfTop": 3.2760000228881836,
+        "televisionGap": 0.10000006198883016,
+        "shelfBatches": 15
+      }
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "folded-reference",
+    "half-reference",
+    "full-reference",
+    "full-table-close"
+  ],
+  "geometry": {
+    "firstBounds": {
+      "min": [
+        -9.659999985694885,
+        1.4229999990761282,
+        -3.154999990463257
+      ],
+      "max": [
+        -9.130000014305114,
+        1.4570000009238722,
+        -1.1350000095367432
+      ]
+    },
+    "outerBounds": {
+      "min": [
+        -9.123999985694885,
+        1.4229999990761282,
+        -3.154999990463257
+      ],
+      "max": [
+        -8.594000014305115,
+        1.4570000009238722,
+        -1.1350000095367432
+      ]
+    },
+    "leafHeightDifference": 0,
+    "seamGap": 0.006000000000000227,
+    "duvetClearance": 0.18465246181513306,
+    "maxDuvet": 1.2383475372609951,
+    "collisionContains": true,
+    "wallClearance": -1.490114698299294e-10,
+    "shelfTop": 3.2760000228881836,
+    "televisionGap": 0.10000006198883016,
+    "shelfBatches": 15
+  },
+  "failure": "AssertionError [ERR_ASSERTION]: Shelves and table fit the marked wall bay, clear the bed, TV and ceiling\n    at check (file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-wall-table-check.mjs:5:132)\n    at file:///F:/001_YouTopy/SynthViewTopy/scripts/north-city-wall-table-check.mjs:48:2"
+}

@@ -1,3 +1,5 @@
+import { buildIndustrialDistrictSteps as buildLegacyIndustrialDistrictSteps } from './industrialDistrict';
+import { finishBuild, eachBuildStep, mapBuildSteps, traverseBuildSteps, type BuildSteps } from './cooperativeBuild';
 import * as THREE from 'three';
 import type { DistrictDefinition } from '../data/districts';
 import { metresToWorldUnits } from '../config/island';
@@ -408,34 +410,79 @@ function addApproachesAndSkyline(infrastructure: THREE.Group, facilities: readon
   for (let rack = 0; rack < 18; rack += 1) { const point = pointInDistrict(definition, 0.66, 0.04 + rack / 19 * 0.92, FLOOR_Y); const next = pointInDistrict(definition, 0.66, 0.04 + (rack + 0.72) / 19 * 0.92, FLOOR_Y); pipe(infrastructure, `INDUSTRIAL_NEW__ELEVATED_PROCESS_PIPE_RACK_${rack + 1}_A`, point.clone().setY(5.9), next.clone().setY(5.9), 0.13, rack % 3 ? m.silver : m.rust); pipe(infrastructure, `INDUSTRIAL_NEW__ELEVATED_PROCESS_PIPE_RACK_${rack + 1}_B`, point.clone().setY(6.35), next.clone().setY(6.35), 0.11, rack % 2 ? m.graphite : m.cyan); pipe(infrastructure, `INDUSTRIAL_NEW__PIPE_RACK_SUPPORT_${rack + 1}`, point, point.clone().setY(5.7), 0.14, m.graphite, true); }
 }
 
-function buildRelocatedLegacyAnnex(district: THREE.Group, definition: DistrictDefinition) {
-  const legacy = new THREE.Group(); legacy.name = 'INDUSTRIAL__LEGACY_AUTOMATIC_WORKS_ANNEX'; legacy.userData.industrialDistrict = {};
-  buildLegacyIndustrialDistrict(legacy, definition);
-  const railway = legacy.getObjectByName('INDUSTRIAL__RAILWAY'); if (railway) { legacy.remove(railway); district.add(railway); }
-  const legacyIndustrialMetadata = { ...(legacy.userData.industrialDistrict ?? {}) }; const legacyRailExtension = { ...(legacy.userData.industrialRailExtension ?? {}) };
-  const railSystem = railway?.userData.railwaySystem; const coastal = railSystem?.coastalConnection; if (Array.isArray(coastal?.centre) && Array.isArray(coastal?.tangent)) { const [x, , z] = coastal.centre; const [tx, , tz] = coastal.tangent; const length = Math.hypot(tx, tz) || 1; const px = -tz / length; const pz = tx / length; const offset = metresToWorldUnits(Number(coastal.mainTrackCentreSpacingMetres ?? 5.2)) * 0.5; legacyRailExtension.connectionPoints = [[x + px * offset, z + pz * offset], [x - px * offset, z - pz * offset]]; }
-  legacy.userData.exteriorProgram = true; legacy.userData.buildingCode = 'LEGACY-04'; legacy.userData.buildingName = 'Legacy Automatic Works Annex'; legacy.userData.semanticName = 'Legacy Automatic Works Annex'; legacy.userData.buildingSubtitle = 'Relocated evacuated production and maintenance complex'; legacy.userData.purpose = 'Preserved earlier industrial plant, automatic utilities, rail maintenance, cold storage, and staff traces'; legacy.userData.productionZone = 'Relocated historic works cell'; legacy.userData.exteriorMotif = 'rain-darkened factory canyon, evacuated halls, active refrigeration, legacy boiler plant, rail maintenance, silos, and automatic warning systems'; legacy.userData.preservedExistingBuilding = true; legacy.userData.navObstacle = true;
-  legacy.position.copy(pointInDistrict(definition, 0.34, 0.985, FLOOR_Y)); legacy.scale.setScalar(0.42); orientToIsland(legacy, definition); legacy.userData.relocatedFrom = [0, 0, 0]; legacy.userData.relocatedScale = 0.42; district.add(legacy);
+function *buildRelocatedLegacyAnnexSteps(district: THREE.Group, definition: DistrictDefinition) {
+  const legacy = new THREE.Group();
+  yield; legacy.name = 'INDUSTRIAL__LEGACY_AUTOMATIC_WORKS_ANNEX';
+  yield; legacy.userData.industrialDistrict = {};
+  yield;
+  (yield* buildLegacyIndustrialDistrictSteps(legacy, definition));
+  yield;
+  const railway = legacy.getObjectByName('INDUSTRIAL__RAILWAY');
+  yield; if (railway) { legacy.remove(railway); district.add(railway); }
+  yield;
+  const legacyIndustrialMetadata = { ...(legacy.userData.industrialDistrict ?? {}) };
+  yield; const legacyRailExtension = { ...(legacy.userData.industrialRailExtension ?? {}) };
+  yield;
+  const railSystem = railway?.userData.railwaySystem;
+  yield; const coastal = railSystem?.coastalConnection;
+  yield; if (Array.isArray(coastal?.centre) && Array.isArray(coastal?.tangent)) { const [x, , z] = coastal.centre; const [tx, , tz] = coastal.tangent; const length = Math.hypot(tx, tz) || 1; const px = -tz / length; const pz = tx / length; const offset = metresToWorldUnits(Number(coastal.mainTrackCentreSpacingMetres ?? 5.2)) * 0.5; legacyRailExtension.connectionPoints = [[x + px * offset, z + pz * offset], [x - px * offset, z - pz * offset]]; }
+  yield;
+  legacy.userData.exteriorProgram = true;
+  yield; legacy.userData.buildingCode = 'LEGACY-04';
+  yield; legacy.userData.buildingName = 'Legacy Automatic Works Annex';
+  yield; legacy.userData.semanticName = 'Legacy Automatic Works Annex';
+  yield; legacy.userData.buildingSubtitle = 'Relocated evacuated production and maintenance complex';
+  yield; legacy.userData.purpose = 'Preserved earlier industrial plant, automatic utilities, rail maintenance, cold storage, and staff traces';
+  yield; legacy.userData.productionZone = 'Relocated historic works cell';
+  yield; legacy.userData.exteriorMotif = 'rain-darkened factory canyon, evacuated halls, active refrigeration, legacy boiler plant, rail maintenance, silos, and automatic warning systems';
+  yield; legacy.userData.preservedExistingBuilding = true;
+  yield; legacy.userData.navObstacle = true;
+  yield;
+  legacy.position.copy(pointInDistrict(definition, 0.34, 0.985, FLOOR_Y));
+  yield; legacy.scale.setScalar(0.42);
+  yield; orientToIsland(legacy, definition);
+  yield; legacy.userData.relocatedFrom = [0, 0, 0];
+  yield; legacy.userData.relocatedScale = 0.42;
+  yield; district.add(legacy);
+  yield;
   return { legacy, railway, legacyIndustrialMetadata, legacyRailExtension };
 }
 
-export function buildIndustrialLabsDistrict(district: THREE.Group, definition: DistrictDefinition) {
+function buildRelocatedLegacyAnnex(district: THREE.Group, definition: DistrictDefinition) {
+  return finishBuild(buildRelocatedLegacyAnnexSteps(district, definition));
+}
+
+export function *buildIndustrialLabsDistrictSteps(district: THREE.Group, definition: DistrictDefinition) {
   if (!definition.sector) throw new Error('Industrial District Labs requires a masterplan sector');
-  const m = createMaterials(); const { legacy, railway, legacyIndustrialMetadata, legacyRailExtension } = buildRelocatedLegacyAnnex(district, definition); const routes = addMasterplanInfrastructure(district, definition, m);
-  const facilities = INDUSTRIAL_FACILITY_PROGRAM.map((record) => { const building = createFacility(record, m); building.position.copy(pointInDistrict(definition, record.radialT, record.angularT, FLOOR_Y + 0.02)); orientToIsland(building, definition); const worldPosition = building.position.clone().add(new THREE.Vector3(definition.position[0], 0, definition.position[2])); building.userData.sectorAnchor = { radius: Math.hypot(worldPosition.x, worldPosition.z), angle: Math.atan2(worldPosition.z, worldPosition.x), normalizedRadial: record.radialT, normalizedAngular: record.angularT }; district.add(building); return building; });
+  yield;
+  const m = createMaterials();
+  yield; const { legacy, railway, legacyIndustrialMetadata, legacyRailExtension } = (yield* buildRelocatedLegacyAnnexSteps(district, definition));
+  yield; const routes = addMasterplanInfrastructure(district, definition, m);
+  yield;
+  const facilities = (yield* mapBuildSteps(INDUSTRIAL_FACILITY_PROGRAM, (record) => { const building = createFacility(record, m); building.position.copy(pointInDistrict(definition, record.radialT, record.angularT, FLOOR_Y + 0.02)); orientToIsland(building, definition); const worldPosition = building.position.clone().add(new THREE.Vector3(definition.position[0], 0, definition.position[2])); building.userData.sectorAnchor = { radius: Math.hypot(worldPosition.x, worldPosition.z), angle: Math.atan2(worldPosition.z, worldPosition.x), normalizedRadial: record.radialT, normalizedAngular: record.angularT }; district.add(building); return building; }));
+  yield;
   addApproachesAndSkyline(routes.infrastructure, facilities, definition, m, [routes.credentialRoad, routes.productionRoad, routes.seawallRoad]);
-  const names = INDUSTRIAL_FACILITY_PROGRAM.map((record) => record.name);
+  yield;
+  const names = (yield* mapBuildSteps(INDUSTRIAL_FACILITY_PROGRAM, (record) => record.name));
+  yield;
   district.userData.industrialRailExtension = { ...legacyRailExtension, relocatedLegacyAnnex: true, coastalRailwayPreserved: Boolean(railway) };
+  yield;
   district.userData.industrialDistrict = {
     ...legacyIndustrialMetadata,
     identity: 'Industrial District — The Works Below the Ring', mapLabel: 'Industrial District Labs', atmosphere: 'classified production landscape with permanent work lighting, amber road guidance, horizontal steam, sealed loading signals, and continuous autonomous machinery', status: 'operational between shifts; employee routes remain empty', buildingCount: facilities.length, preservedLegacyBuildingCount: 1,
     facilities: names,
-    buildings: INDUSTRIAL_FACILITY_PROGRAM.map((record) => ({ code: record.code, name: record.name, subtitle: record.subtitle, purpose: record.purpose, productionZone: record.productionZone, footprintMetres: record.footprintMetres, heightMetres: record.heightMetres, exteriorMotif: record.exteriorMotif })),
+    buildings: (yield* mapBuildSteps(INDUSTRIAL_FACILITY_PROGRAM, (record) => ({ code: record.code, name: record.name, subtitle: record.subtitle, purpose: record.purpose, productionZone: record.productionZone, footprintMetres: record.footprintMetres, heightMetres: record.heightMetres, exteriorMotif: record.exteriorMotif }))),
     zones: { credentialBoundary: ['The Shift Meridian', 'The Machine Genesis Hall'], productionBelt: ['The Metamaterial Loomworks', 'The Additive Megafabrication Yard', 'Platform Zero', 'The Autonomous Microfactory Hive', 'The Biogenic Materials Foundry'], seawallWorks: ['The Vacuum Casting Cathedral', 'The Black Kiln', 'The Continuous Works', 'The Thermal Recovery and Process Power Station', 'Building Ø'], controlledProcessFront: ['The Cryogenic Forming Plant', 'The Closed-Loop Reclamation Works', 'The Destructive Testing Monolith'], preservedAnnex: ['Legacy Automatic Works Annex'] },
     circulation: { credentialRoute: 'INDUSTRIAL_NEW__SHIFT_CREDENTIAL_ROUTE', productionMeridian: 'INDUSTRIAL_NEW__PRODUCTION_MERIDIAN', seawallServiceLoop: 'INDUSTRIAL_NEW__SEA_WALL_SERVICE_LOOP', classifiedCrossings: 5, exactBuildingApproaches: 15, buriedFreightConnection: true, aboveGroundSecondaryRailway: true },
     signatureSystems: { shiftBays: 12, continuousWorksLoadingBays: 48, inductionRings: 3, vacuumVessels: 3, loomTensionTowers: 6, cryogenicPorts: 5, additiveGantryPrinters: 6, microfactoryCells: 36, bioreactorTowers: 12, machineGenesisDoors: 6, destructiveDropTowerMetres: 120, platformTracks: 12, thermalCoolingTowers: 3, reclamationSeparators: 9, buildingNullSensorPylons: 44 },
     legacyAnnex: { name: legacy.userData.buildingName, preserved: true, relocated: true, scale: legacy.userData.relocatedScale, position: legacy.position.toArray() },
     exteriorOnly: true,
   };
-  district.userData.population = { plannedFacilities: names, plannedObjects: ['Production Meridian', 'Shift Credential Route', 'Seawall Service Loop', 'Platform Zero rail fan', 'Elevated process pipe racks', 'Enclosed conveyor bridges', 'Amber guidance strips', 'Legacy Automatic Works Annex'], realizedFeatureTags: names.map((name) => name.toLowerCase().replace(/ø/g, 'null').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')), realizedFacilityCount: facilities.length + 1, realizedObjectCount: routes.infrastructure.children.length, distinct: true, asymmetricCampus: true, localRoadCount: 23, radialCoverage: 0.97, angularCoverage: 0.98, exteriorOnly: true, preservedLegacyBuilding: true, classifiedProductionLandscape: true };
+  yield;
+  district.userData.population = { plannedFacilities: names, plannedObjects: ['Production Meridian', 'Shift Credential Route', 'Seawall Service Loop', 'Platform Zero rail fan', 'Elevated process pipe racks', 'Enclosed conveyor bridges', 'Amber guidance strips', 'Legacy Automatic Works Annex'], realizedFeatureTags: (yield* mapBuildSteps(names, (name) => name.toLowerCase().replace(/ø/g, 'null').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))), realizedFacilityCount: facilities.length + 1, realizedObjectCount: routes.infrastructure.children.length, distinct: true, asymmetricCampus: true, localRoadCount: 23, radialCoverage: 0.97, angularCoverage: 0.98, exteriorOnly: true, preservedLegacyBuilding: true, classifiedProductionLandscape: true };
+  yield;
+}
+
+export function buildIndustrialLabsDistrict(district: THREE.Group, definition: DistrictDefinition) {
+  return finishBuild(buildIndustrialLabsDistrictSteps(district, definition));
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { insideCityBalcony } from './osCityLayout';
 
 export const yieldCityLoading = () => new Promise<void>(resolve => setTimeout(resolve, 16));
 
@@ -100,21 +101,176 @@ export function prepareCityLightShaders(scene: THREE.Scene) {
   return { points, areas, materials: materials.size };
 }
 
+/** Collect the highest subtrees under `root` that contain no THREE.Light nodes.
+ * Hiding these nodes culls geometry without changing Three.js's visible light
+ * count (which would otherwise trigger synchronous GLSL shader recompilation). */
+export function collectNonLightRoots(root: THREE.Object3D): THREE.Object3D[] {
+  const hasLight = new Set<THREE.Object3D>();
+  root.traverse(object => {
+    if (object instanceof THREE.Light) {
+      for (let p: THREE.Object3D | null = object; p; p = p.parent) {
+        hasLight.add(p);
+        if (p === root) break;
+      }
+    }
+  });
+  const result: THREE.Object3D[] = [];
+  function visit(node: THREE.Object3D) {
+    if (!hasLight.has(node)) {
+      result.push(node);
+      return;
+    }
+    for (const child of node.children) {
+      if (!(child instanceof THREE.Light)) visit(child);
+    }
+  }
+  visit(root);
+  return result;
+}
+
 /** Reflectors must not recursively render the city for AO/depth/probe cameras.
- * Main-view reflection textures are reused by those auxiliary passes. */
+ * Exterior plaza/garden/bar reflectors also share a strict per-frame budget and
+ * skip hidden indoor geometry and sub-pixel micro-details so walking stays fluid. */
 export function restrictCityReflections(scene: THREE.Scene, camera: THREE.Camera) {
   const restore: (() => void)[] = [];
   let frame = 0;
+  let exteriorRenderedFrame = -1;
+  let roundRobinCursor = 0;
+  const lastCamPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
+  const lastCamQuat = new THREE.Quaternion(Number.NaN, Number.NaN, Number.NaN, Number.NaN);
+  let cameraMoved = true;
+
+  type ExteriorEntry = {
+    mesh: THREE.Mesh;
+    isGarden: boolean;
+    lastUpdatedAt: number;
+    run: (renderer: THREE.WebGLRenderer, renderScene: THREE.Scene, renderCamera: THREE.Camera, geometry: THREE.BufferGeometry, material: THREE.Material, group: THREE.Group) => void;
+  };
+  const exteriorEntries: ExteriorEntry[] = [];
+  const hiddenAlwaysNames = [
+    'O’s City Apartment · reference floor plan',
+    'North City · behind the island',
+    'Circuit Market · ten independent street vendors',
+    'City residents · quiet standing activity',
+    'Circuit Market · exterior weather beyond covered balcony',
+  ];
+  let cachedHiddenAlways: THREE.Object3D[] | undefined;
+  let cachedGardenRoots: THREE.Object3D[] | undefined;
+
+  function resolveHiddenTargets() {
+    if (!cachedHiddenAlways) {
+      cachedHiddenAlways = [];
+      for (const name of hiddenAlwaysNames) {
+        const target = scene.getObjectByName(name);
+        if (target) cachedHiddenAlways.push(...collectNonLightRoots(target));
+      }
+    }
+    if (!cachedGardenRoots) {
+      const garden = scene.getObjectByName('Circuit Garden · southern balcony park');
+      cachedGardenRoots = garden ? collectNonLightRoots(garden) : [];
+    }
+  }
+
   scene.traverse(object => {
-    if (!(object as THREE.Mesh & { isReflector?: boolean }).isReflector) return;
+    if (!(object instanceof THREE.Mesh) || !(object as THREE.Mesh & { isReflector?: boolean }).isReflector) return;
     const original = object.onBeforeRender;
+    const isMirror = object.name === 'Round vanity planar mirror';
+    if (isMirror) {
+      let lastFrame = -1;
+      object.onBeforeRender = function (renderer, renderScene, renderCamera, ...args) {
+        if (renderCamera !== camera || renderScene.overrideMaterial !== null || lastFrame === frame) return;
+        lastFrame = frame;
+        original.call(this, renderer, renderScene, renderCamera, ...args);
+      };
+      restore.push(() => { object.onBeforeRender = original; });
+      return;
+    }
+
+    const isGarden = object.name.startsWith('Circuit Garden');
+    const entryIndex = exteriorEntries.length;
+    const runHidden = (renderer: THREE.WebGLRenderer, renderScene: THREE.Scene, renderCamera: THREE.Camera, geometry: THREE.BufferGeometry, material: THREE.Material, group: THREE.Group) => {
+      resolveHiddenTargets();
+      const hidden: THREE.Object3D[] = [];
+      for (const target of cachedHiddenAlways!) {
+        if (target.visible) { target.visible = false; hidden.push(target); }
+      }
+      if (!isGarden) {
+        for (const target of cachedGardenRoots!) {
+          if (target.visible) { target.visible = false; hidden.push(target); }
+        }
+      }
+      try {
+        original.call(object, renderer, renderScene, renderCamera, geometry, material, group);
+      } finally {
+        for (const target of hidden) target.visible = true;
+      }
+    };
+    const entry: ExteriorEntry = {
+      mesh: object,
+      isGarden,
+      lastUpdatedAt: 0,
+      run: runHidden,
+    };
+    exteriorEntries.push(entry);
+
     let lastFrame = -1;
-    object.onBeforeRender = function (renderer, renderScene, renderCamera, ...args) {
+    object.onBeforeRender = function (renderer, renderScene, renderCamera, geometry, material, group) {
       if (renderCamera !== camera || renderScene.overrideMaterial !== null || lastFrame === frame) return;
+      const forceFull = renderScene.userData.forceFullUpdate === true;
+      const cx = renderCamera.position.x, cy = renderCamera.position.y, cz = renderCamera.position.z;
+      const nearBalconyView = insideCityBalcony(cx, cz, -0.35) || (cx >= 1.2 && cz <= 1.2) || cy < -15;
+      if (!forceFull && !nearBalconyView) return;
+      const now = performance.now();
+      if (!forceFull) {
+        if (exteriorRenderedFrame === frame) return;
+        const minInterval = cameraMoved ? 90 : 250;
+        if (entry.lastUpdatedAt > 0 && now - entry.lastUpdatedAt < minInterval) return;
+        // Prefer round-robin fairness when multiple exterior reflectors are visible.
+        if (exteriorEntries.length > 1 && entry.lastUpdatedAt > 0 && entryIndex !== roundRobinCursor) {
+          const preferred = exteriorEntries[roundRobinCursor];
+          if (preferred.mesh.visible && now - preferred.lastUpdatedAt >= minInterval) return;
+        }
+      }
       lastFrame = frame;
-      original.call(this, renderer, renderScene, renderCamera, ...args);
+      exteriorRenderedFrame = frame;
+      entry.lastUpdatedAt = now;
+      roundRobinCursor = (entryIndex + 1) % Math.max(1, exteriorEntries.length);
+      runHidden(renderer, renderScene, renderCamera, geometry, material, group);
     };
     restore.push(() => { object.onBeforeRender = original; });
   });
-  return { beginFrame: () => { frame++; }, dispose: () => restore.forEach(fn => fn()) };
+
+  return {
+    beginFrame: () => {
+      frame++;
+      cameraMoved = camera.position.distanceToSquared(lastCamPos) > 1e-5
+        || Math.abs(camera.quaternion.dot(lastCamQuat)) < 0.999995;
+      lastCamPos.copy(camera.position);
+      lastCamQuat.copy(camera.quaternion);
+    },
+    warmAll: (renderer: THREE.WebGLRenderer) => {
+      const savedPos = camera.position.clone();
+      const savedQuat = camera.quaternion.clone();
+      try {
+        camera.position.set(3.8, 1.65, -5);
+        camera.lookAt(48, -26, 20);
+        camera.updateMatrixWorld(true);
+        for (const entry of exteriorEntries) {
+          const prevVis = entry.mesh.visible;
+          entry.mesh.visible = true;
+          try {
+            entry.run(renderer, scene, camera, entry.mesh.geometry, entry.mesh.material as THREE.Material, null as unknown as THREE.Group);
+            entry.lastUpdatedAt = performance.now();
+          } finally {
+            entry.mesh.visible = prevVis;
+          }
+        }
+      } finally {
+        camera.position.copy(savedPos);
+        camera.quaternion.copy(savedQuat);
+        camera.updateMatrixWorld(true);
+      }
+    },
+    dispose: () => restore.forEach(fn => fn()),
+  };
 }

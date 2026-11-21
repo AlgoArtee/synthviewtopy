@@ -1,0 +1,147 @@
+{
+  "trace": [
+    {
+      "pixel": [
+        370,
+        833
+      ],
+      "hits": [
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.840981770869588,
+            0.9613329237182676,
+            -1.3589366838313897
+          ]
+        },
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.713230560734345,
+            0.8168741075989039,
+            -1.0325277814715375
+          ]
+        },
+        {
+          "name": "Sealed L-shaped floor",
+          "point": [
+            -3.9908332811686713,
+            0,
+            0.8132230559659375
+          ]
+        }
+      ]
+    },
+    {
+      "pixel": [
+        379,
+        855
+      ],
+      "hits": [
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.879359902850208,
+            0.9618865300456988,
+            -1.4287714348807108
+          ]
+        },
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.8793568308057935,
+            0.9618828255826714,
+            -1.4287634337602413
+          ]
+        },
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.879293784754868,
+            0.9618068007167595,
+            -1.4285992307147972
+          ]
+        }
+      ]
+    },
+    {
+      "pixel": [
+        429,
+        883
+      ],
+      "hits": [
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.970692728794345,
+            0.9604023597458166,
+            -1.501310046017751
+          ]
+        },
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.970691942849998,
+            0.9604012289777264,
+            -1.501307727918912
+          ]
+        },
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -4.970597805480182,
+            0.9602657899556539,
+            -1.5010300750185763
+          ]
+        }
+      ]
+    },
+    {
+      "pixel": [
+        568,
+        874
+      ],
+      "hits": [
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -5.139567077772898,
+            0.9574724806010955,
+            -1.4561769933295803
+          ]
+        },
+        {
+          "name": "Duvet · large filled white cotton blanket",
+          "point": [
+            -5.034461418778144,
+            0.7229981188735265,
+            -0.9622520823607921
+          ]
+        },
+        {
+          "name": "Alcove south return · recessed library opening",
+          "point": [
+            -5.0233423409012925,
+            0.6981931872160962,
+            -0.91
+          ]
+        }
+      ]
+    }
+  ],
+  "disposal": {
+    "counts": {
+      "geometry": 64,
+      "material": 11,
+      "texture": 3,
+      "instance": 2
+    },
+    "expected": {
+      "geometry": 64,
+      "material": 11,
+      "texture": 3,
+      "instance": 2
+    },
+    "collidersRemaining": 0
+  }
+}

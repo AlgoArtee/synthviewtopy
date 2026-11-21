@@ -25,6 +25,9 @@ try {
   await page.waitForFunction(() => Boolean(window.labIsland?.getTextSnapshot));
   await page.waitForSelector('#loading-screen', { state: 'hidden' });
   await page.evaluate(() => window.labIsland.setTimeOfDay('noon'));
+  if (!(await page.locator('#locate-synthetic-shore').isVisible())) {
+    await page.click('#island-menu-toggle');
+  }
   await page.click('#locate-synthetic-shore');
   await page.waitForTimeout(1400);
   await step(800);
@@ -107,8 +110,9 @@ try {
   });
   await step(150);
   assert(!(await state()).active, 'Cancelling an in-flight scene load must not reopen the shore.');
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const world = window.labIsland;
+    await world.ready;
     world.setMode('walk');
     world.walkController.enter(world.camera.position.clone().set(0, 1.61, -545.8), world.camera.position.clone().set(0, 0, -1));
     world.walkController.setMoveIntent(0, 1, true);

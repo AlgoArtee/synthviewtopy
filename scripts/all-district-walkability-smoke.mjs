@@ -28,6 +28,7 @@ try {
   });
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForFunction(() => Boolean(window.labIsland?.getTextSnapshot));
+  await page.evaluate(() => window.labIsland.ready);
   await page.waitForTimeout(900);
 
   const audit = await page.evaluate(async () => {
@@ -273,6 +274,7 @@ try {
   });
 
   if (audit.representative) {
+    if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
     await page.click('[data-mode="walk"]');
     await page.evaluate((point) => {
       const world = window.labIsland;

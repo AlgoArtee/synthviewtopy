@@ -127,7 +127,8 @@ import {
   toggleAcademicFountainRingRotation,
   updateAcademicFountain,
 } from './academicFountain';
-import { createBiomeModel, createDistrictModel, setModelAccent } from './procedural';
+import { createBiomeModel, createDistrictModel, createBiomeModelSteps, createDistrictModelSteps, setModelAccent } from './procedural';
+import { finishBuildAsync, yieldBuildTask } from './cooperativeBuild';
 import {
   EDITOR_ASSET_CATALOG,
   createEditorAsset,
@@ -240,7 +241,7 @@ const GPU_SHARED_ANIMATION_PROFILES = new Set([
  * 15 Hz secondary work. WorldStreamingManager can still submit both tiers
  * through runtime batches without leaving authored meshes mounted.
  */
-function preparePackageAnimationProfile(root: THREE.Group, maximumCpuLandmarks = 2) {
+function preparePackageAnimationProfile(root: THREE.Group, maximumCpuLandmarks = 8) {
   const candidates: Array<{ object: THREE.Object3D; profile: string; score: number; order: number }> = [];
   let order = 0;
   root.traverse((object) => {
@@ -643,6 +644,8 @@ interface LabelRecord {
   anchor: CSS2DObject;
   object: THREE.Object3D;
   labelHeight: number;
+  lastSuppressed?: boolean;
+  lastOpacity?: string;
 }
 
 type RenderBottleneck = 'cpu' | 'gpu' | 'balanced' | 'unknown';
@@ -698,6 +701,8 @@ export interface IslandWorldCallbacks {
   onObjectDeleted?: (id: string) => void;
   onEditWorkspaceChange?: (workspace: EditorWorkspace, buildingId: string | null) => void;
   onReady?: () => void;
+  onInteractiveReady?: () => void;
+  onLoadingProgress?: (completed: number, total: number) => void;
   onError?: (message: string, error?: unknown) => void;
   onWalkLockChange?: (locked: boolean, dragLookActive?: boolean) => void;
   onWalkTurboChange?: (enabled: boolean) => void;
@@ -712,6 +717,16 @@ export interface IslandWorldCallbacks {
 }
 
 const CATEGORY_PRIORITY = new Set(['core', 'biome', 'perimeter', 'commercial']);
+
+function runtimeMaterialRevision(material: THREE.Material, revisions: WeakMap<THREE.Material, number>) {
+  if (!revisions.has(material)) {
+    revisions.set(material, 0);
+    // This listener deliberately closes over no IslandWorld, so a shared
+    // material cannot retain an old renderer/world after disposal.
+    material.addEventListener('dispose', () => revisions.set(material, (revisions.get(material) ?? 0) + 1));
+  }
+  return revisions.get(material)!;
+}
 
 function sceneLabel(definition: SceneDefinition) {
   return definition.label?.trim() || definition.name;
@@ -895,10 +910,13 @@ class PrecipitationSystem {
 
   update(delta: number, playerPos: THREE.Vector3, elapsed: number) {
     if (!this.points.visible) return;
+    const activeCount = Math.min(this.particleCount, Math.max(0, Math.round(this.particleCount * this.amount)));
+    if (activeCount <= 0) return;
     const positions = this.points.geometry.attributes.position.array as Float32Array;
     const isRain = this.type === 'rain';
+    const halfSize = this.boxSize / 2;
 
-    for (let i = 0; i < this.particleCount; i++) {
+    for (let i = 0; i < activeCount; i++) {
       positions[i * 3 + 1] -= this.velocities[i] * delta;
 
       if (!isRain) {
@@ -912,7 +930,6 @@ class PrecipitationSystem {
 
       const dx = positions[i * 3] - playerPos.x;
       const dz = positions[i * 3 + 2] - playerPos.z;
-      const halfSize = this.boxSize / 2;
       if (dx > halfSize) positions[i * 3] -= this.boxSize;
       else if (dx < -halfSize) positions[i * 3] += this.boxSize;
 
@@ -924,6 +941,22 @@ class PrecipitationSystem {
 }
 
 export class IslandWorld {
+  private resolveReady!: () => void;
+  private rejectReady!: (error: unknown) => void;
+  readonly ready = new Promise<void>((resolve, reject) => { this.resolveReady = resolve; this.rejectReady = reject; });
+  private readonly constructionAbort = new AbortController();
+  private readonly pendingConstruction = new Set([...districts, ...biomes].map((definition) => definition.id));
+  private readonly constructionRequests = new Set<string>();
+  private readonly packageConstructionWaiters = new Map<string, Array<{ resolve: () => void; reject: (error: unknown) => void }>>();
+  private interactiveReady = false;
+  private projectReady = false;
+  private requestedMode: ViewMode | null = null;
+  private constructionStartedAt = performance.now();
+  private interactiveReadyMs = 0;
+  private completeReadyMs = 0;
+  private navigationDirty = false;
+  private readonly warmedRuntimeMeshes = new WeakMap<THREE.Mesh, string>();
+  private readonly gpuMaterialRevisions = new WeakMap<THREE.Material, number>();
   readonly scene = new THREE.Scene();
   readonly renderer: THREE.WebGLRenderer;
   readonly labelRenderer: CSS2DRenderer;
@@ -1021,17 +1054,30 @@ export class IslandWorld {
   private readonly hemisphere: THREE.HemisphereLight;
   private readonly sun: THREE.DirectionalLight;
   private readonly pointerDown = new THREE.Vector2();
+  private isPointerPressed = false;
+  private isOrbitInteracting = false;
+  private lastHoverPickAt = 0;
+  private readonly shadowFocusWorld = new THREE.Vector3();
+  private readonly shadowFocusLightView = new THREE.Vector3();
+  private lastShadowCenterX = Number.NaN;
+  private lastShadowCenterY = Number.NaN;
+  private lastShadowRadius = Number.NaN;
+  private shadowFrameCounter = 0;
+  private readonly cerebrumEntranceScratch = new THREE.Vector3();
+  private authoredInteriorsAllExteriorState = false;
   private readonly animatedObjects: THREE.Object3D[] = [];
   private readonly animatedObjectsByPackage = new Map<string, THREE.Object3D[]>();
   private readonly globalAnimatedObjects: THREE.Object3D[] = [];
+  private readonly visiblePackageIdSet = new Set<string>();
+  private readonly streamingPackageBoxScratch = new THREE.Box3();
   private activeAnimationCount = 0;
-  private lastSecondaryAnimationTick = -1;
   private readonly academicInteriorIsolation = new Map<THREE.Object3D, boolean>();
   private readonly exteriorHighDetailIsolation = new Map<THREE.Object3D, boolean>();
   private readonly runtimeWalkInteriorIsolation = new Map<THREE.Object3D, boolean>();
   private readonly editDistrictIsolation = new Map<THREE.Object3D, boolean>();
   private editIsolatedPackageId: string | null = null;
   private readonly authoredRuntimeInteriors: THREE.Group[] = [];
+  private readonly runtimeInteriorExteriorObjects = new Map<THREE.Group, THREE.Object3D[]>();
   private readonly authoredInteriorByBuildingId = new Map<string, THREE.Group>();
   private readonly authoredInteriorComponentIds = new Map<string, Set<string>>();
   private readonly deletedAuthoredInteriorComponentIds = new Set<string>();
@@ -1101,12 +1147,7 @@ export class IslandWorld {
   private readonly mediumFullCanonicalMaterials = new Map<string, THREE.MeshStandardMaterial>();
   private mediumFullMaterialTierActive = false;
   private mediumFullMaterialTierSkippedCustom = 0;
-  /**
-   * Shader profiles are shared across package-owned material instances. Keep
-   * track of profiles that have already completed parallel compilation so a
-   * background package does not repeat a full-scene compile.
-   */
-  private readonly warmedGpuShaderProfiles = new Set<string>();
+  /** Serialize renderer warm-up while construction continues in independent slices. */
   private gpuPackageWarmupQueue: Promise<void> = Promise.resolve();
   private fullIslandTransmissionPassActive = false;
   private readonly gl: WebGLRenderingContext | WebGL2RenderingContext;
@@ -1188,6 +1229,8 @@ export class IslandWorld {
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.domElement.setAttribute('aria-label', 'Editable 3D model of the YouTopy Lab Island');
     this.container.appendChild(this.renderer.domElement);
     this.gl = this.renderer.getContext();
@@ -1228,6 +1271,13 @@ export class IslandWorld {
     this.controls.maxPolarAngle = Math.PI * 0.485;
     this.controls.screenSpacePanning = false;
     this.controls.zoomToCursor = true;
+    this.controls.addEventListener('start', () => {
+      this.isOrbitInteracting = true;
+      this.pendingHoverPoint = null;
+    });
+    this.controls.addEventListener('end', () => {
+      this.isOrbitInteracting = false;
+    });
 
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
@@ -1422,13 +1472,7 @@ export class IslandWorld {
       this.transitNetworkRoot.userData,
       this.bridgeRoot.userData,
     );
-    this.createDistrictsAndBiomes();
-    configureDistrictRingJunctions(
-      this.transitNetworkRoot,
-      districts
-        .map((definition) => this.objectGroups.get(definition.id))
-        .filter((group): group is THREE.Group => group instanceof THREE.Group),
-    );
+    this.createDistrictPlaceholders();
     this.globalEnvironmentBatching = batchGlobalEnvironmentGeometry([
       this.islandShellRoot,
       this.transitRoot,
@@ -1471,14 +1515,164 @@ export class IslandWorld {
     this.resizeObserver.observe(this.container);
     this.resize();
     this.updateLabels(true);
-    this.renderer.setAnimationLoop(this.animate);
+    // Do not let the first normal render synchronously compile the overview.
+    void this.ready.catch(() => undefined);
     // Saved-project reconstruction can invoke UI callbacks. Defer it until the
     // constructor has returned so main.ts has assigned the public `world`
     // binding; the asynchronous path also verifies IndexedDB revisions and
     // hydrates imported binary assets before the ready state is announced.
     window.setTimeout(() => {
-      void this.initializePersistentProject();
+      void this.initializeProgressiveWorld();
     }, 0);
+  }
+
+  private createDistrictPlaceholders() {
+    for (const definition of [...districts, ...biomes]) {
+      const biome = biomes.some((entry) => entry.id === definition.id);
+      const group = new THREE.Group();
+      group.name = `PENDING__${definition.id}`;
+      group.position.fromArray(definition.position);
+      group.position.y += ISLAND_SURFACE_Y;
+      group.userData = {
+        selectableId: definition.id,
+        constructionPending: true,
+        authoredLocalBounds: new THREE.Box3().setFromCenterAndSize(
+          new THREE.Vector3(0, definition.height / 2, 0),
+          new THREE.Vector3(definition.footprint[0], definition.height, definition.footprint[1]),
+        ),
+      };
+      this.worldStreaming.register(definition, biome ? 'biome' : 'district', group, biome ? this.landscapeRoot : this.architectureRoot);
+      this.registerSelectable(definition, group, definition.height + 1, biome, definition.id !== 'synthetic-quantum-biosystems');
+    }
+  }
+
+  /** Resolves when the requested package has exact authored geometry and runtime batches. */
+  ensurePackageReady(id: string): Promise<void> {
+    if (this.disposed) return Promise.reject(new DOMException('Island disposed', 'AbortError'));
+    const definition = this.definitions.get(id);
+    const packageId = definition && 'parentDistrictId' in definition ? definition.parentDistrictId ?? id : id;
+    if (![...districts, ...biomes].some((entry) => entry.id === packageId)) {
+      return Promise.reject(new Error(`Unknown island package: ${id}`));
+    }
+    if (!this.pendingConstruction.has(packageId)) return Promise.resolve();
+    this.constructionRequests.add(packageId);
+    return new Promise((resolve, reject) => {
+      const waiters = this.packageConstructionWaiters.get(packageId) ?? [];
+      waiters.push({ resolve, reject });
+      this.packageConstructionWaiters.set(packageId, waiters);
+    });
+  }
+
+  getLoadingSnapshot() {
+    return {
+      interactive: this.interactiveReady,
+      ready: this.projectReady,
+      completed: districts.length + biomes.length - this.pendingConstruction.size,
+      total: districts.length + biomes.length,
+      interactiveReadyMs: this.interactiveReadyMs,
+      completeReadyMs: this.completeReadyMs,
+    };
+  }
+
+  private async initializeProgressiveWorld() {
+    const signal = this.constructionAbort.signal;
+    try {
+      // Match the first displayed scene, including its lights and geometry attributes.
+      await this.performPackageGpuWarmup(this.scene);
+      signal.throwIfAborted();
+      this.render();
+      this.interactiveReady = true;
+      this.interactiveReadyMs = performance.now() - this.constructionStartedAt;
+      this.renderer.setAnimationLoop(this.animate);
+      this.callbacks.onInteractiveReady?.();
+      await yieldBuildTask(signal);
+      while (this.pendingConstruction.size) {
+        const selected = this.selectedId ? this.worldStreaming.findPackageId(this.objectGroups.get(this.selectedId)) : null;
+        const forward = this.camera.getWorldDirection(new THREE.Vector3());
+        const candidates = [...districts, ...biomes].filter((definition) => this.pendingConstruction.has(definition.id));
+        const score = (definition: DistrictDefinition | BiomeDefinition) => {
+          const offset = new THREE.Vector3().fromArray(definition.position).sub(this.camera.position);
+          const distance = offset.length();
+          const visible = this.streamingFrustum.intersectsSphere(new THREE.Sphere(
+            new THREE.Vector3().fromArray(definition.position), Math.max(...definition.footprint, definition.height),
+          ));
+          return (definition.id === selected ? 1e9 : 0)
+            + (this.constructionRequests.has(definition.id) ? 1e8 : 0)
+            + (this.mode === 'walk' && distance < 65 ? 1e7 : 0)
+            + (visible ? 1e6 : 0) + offset.normalize().dot(forward) * 1000 - distance;
+        };
+        candidates.sort((a, b) => score(b) - score(a));
+        const definition = candidates[0];
+        const biome = biomes.some((entry) => entry.id === definition.id);
+        const { group, labelHeight } = biome
+          ? await finishBuildAsync(createBiomeModelSteps(definition as BiomeDefinition), signal)
+          : await finishBuildAsync(createDistrictModelSteps(definition as DistrictDefinition), signal);
+        try {
+          group.traverse((child) => { if (child instanceof THREE.Group) child.renderOrder = Math.max(child.renderOrder, 2); });
+          preparePackageAnimationProfile(group);
+          const buildings = biome ? [] : this.prepareAuthoredExteriorBuildingIds(definition as DistrictDefinition, group);
+          await this.worldStreaming.registerAsync(definition, biome ? 'biome' : 'district', group, biome ? this.landscapeRoot : this.architectureRoot, signal);
+          this.configureRuntimePickingLayers(group);
+          this.registerSelectable(definition, group, labelHeight, biome, definition.id !== 'synthetic-quantum-biosystems');
+          if (!biome) {
+            if (definition.id === 'academic-libraries-theoretical-labs') this.registerAcademicBuildingSelectables(definition as DistrictDefinition, group);
+            if (definition.id === 'entry-commercial' || definition.id === 'logistics') this.registerEntryLogisticsBuildingSelectables(definition as DistrictDefinition, group);
+            this.registerAuthoredExteriorBuildingSelectables(definition as DistrictDefinition, buildings);
+          }
+          if (definition.id === 'academic-libraries-theoretical-labs') {
+            configureAcademicTreeQuality(group, this.graphicsQuality);
+            const fountain = group.getObjectByName(ACADEMIC_FOUNTAIN_ROOT_NAME);
+            if (fountain) configureAcademicFountainQuality(fountain, this.graphicsQuality);
+          }
+        } catch (error) {
+          if (!group.parent) group.traverse((object) => {
+            if (object instanceof THREE.Mesh) {
+              object.geometry.dispose();
+              (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose());
+            }
+          });
+          throw error;
+        }
+        this.pendingConstruction.delete(definition.id);
+        this.constructionRequests.delete(definition.id);
+        this.packageConstructionWaiters.get(definition.id)?.forEach((waiter) => waiter.resolve());
+        this.packageConstructionWaiters.delete(definition.id);
+        this.callbacks.onLoadingProgress?.(districts.length + biomes.length - this.pendingConstruction.size, districts.length + biomes.length);
+        this.invalidateSelectableBounds(definition.id);
+        this.refreshAnimatedObjects();
+        this.updateLabels(true);
+        this.updateWorldStreaming(false);
+        await yieldBuildTask(signal);
+      }
+      // Rebuild the shared curb batches after all authored connector endpoints exist.
+      this.globalEnvironmentBatching?.mountSources();
+      this.globalEnvironmentBatching?.dispose();
+      for (const scope of [this.islandShellRoot, this.transitRoot]) scope.traverse((object) => {
+        if (object.userData.globalEnvironmentSource === true) {
+          delete object.userData.gpuBatchSource;
+          delete object.userData.globalEnvironmentSource;
+        }
+      });
+      configureDistrictRingJunctions(this.transitNetworkRoot, districts.map((definition) => this.objectGroups.get(definition.id)!));
+      this.syntheticPierRoot.removeFromParent();
+      this.globalEnvironmentBatching = batchGlobalEnvironmentGeometry([this.islandShellRoot, this.transitRoot]);
+      this.transitRoot.add(this.syntheticPierRoot);
+      this.refreshAuthoredRuntimeInteriors();
+      this.syncAcademicGateForTime(true);
+      this.walkController.refreshNavigation();
+      await this.initializePersistentProject();
+      signal.throwIfAborted();
+      this.projectReady = true;
+      this.completeReadyMs = performance.now() - this.constructionStartedAt;
+      this.resolveReady();
+      this.callbacks.onReady?.();
+      if (this.requestedMode) { const mode = this.requestedMode; this.requestedMode = null; this.setMode(mode); }
+    } catch (error) {
+      this.packageConstructionWaiters.forEach((waiters) => waiters.forEach((waiter) => waiter.reject(error)));
+      this.packageConstructionWaiters.clear();
+      this.rejectReady(error);
+      if (!signal.aborted) this.callbacks.onError?.('Island preparation failed. Reload to retry; saved projects have not been replaced.', error);
+    }
   }
 
   private createDistrictsAndBiomes() {
@@ -1666,7 +1860,9 @@ export class IslandWorld {
   }
 
   private refreshAuthoredRuntimeInteriors() {
+    this.authoredInteriorsAllExteriorState = false;
     this.clearAuthoredInteriorComponentRegistry();
+    this.runtimeInteriorExteriorObjects.clear();
     this.authoredRuntimeInteriors.length = 0;
     this.authoredInteriorByBuildingId.clear();
     this.authoredInteriorComponentIds.clear();
@@ -1693,6 +1889,11 @@ export class IslandWorld {
         host = host.parent;
       }
       if (!buildingId) return;
+      const exteriorObjects: THREE.Object3D[] = [];
+      host?.traverse((object) => {
+        if (object.userData.hideWhenRuntimeInteriorVisible === true) exteriorObjects.push(object);
+      });
+      this.runtimeInteriorExteriorObjects.set(interior, exteriorObjects);
       const bounds = interior.userData.runtimeInteriorBounds as {
         width?: number;
         depth?: number;
@@ -2028,6 +2229,8 @@ export class IslandWorld {
     biome: boolean,
     showLabel = true,
   ) {
+    const previousLabel = this.labels.get(definition.id);
+    if (previousLabel) { previousLabel.anchor.removeFromParent(); previousLabel.anchor.element.remove(); this.labels.delete(definition.id); }
     this.definitions.set(definition.id, definition);
     this.objectGroups.set(definition.id, group);
     if (!this.objectVisibilityIntent.has(definition.id)) {
@@ -2082,7 +2285,7 @@ export class IslandWorld {
       ? this.worldStreaming.findPackageId(selectedObject)
       : null;
     this.labels.forEach((record) => {
-      this.updateSingleLabel(record);
+      if (force) this.updateSingleLabel(record);
       const element = record.anchor.element as HTMLElement;
       const recordPackageId = editIsolationPackageId
         ? this.worldStreaming.findPackageId(record.object)
@@ -2091,7 +2294,10 @@ export class IslandWorld {
         !record.object.visible
         || (editIsolationPackageId && recordPackageId !== editIsolationPackageId)
       ) {
-        element.classList.add('label-suppressed');
+        if (record.lastSuppressed !== true) {
+          element.classList.add('label-suppressed');
+          record.lastSuppressed = true;
+        }
         return;
       }
       const distance = this.camera.position.distanceTo(record.anchor.position);
@@ -2106,20 +2312,30 @@ export class IslandWorld {
       const visible = individualEditable
         ? this.mode === 'edit' && (priority || distance < distanceThreshold)
         : this.mode === 'plan' || priority || distance < distanceThreshold;
-      element.classList.toggle('label-suppressed', !visible);
+      const suppressed = !visible;
+      if (force || record.lastSuppressed !== suppressed) {
+        element.classList.toggle('label-suppressed', suppressed);
+        record.lastSuppressed = suppressed;
+      }
       if (force || visible) {
         const distanceOpacity = THREE.MathUtils.clamp(1.25 - distance / 150, 0.38, 1);
-        element.style.opacity = record.definition.id === this.selectedId ? '1' : String(distanceOpacity);
+        const nextOpacity = record.definition.id === this.selectedId ? '1' : distanceOpacity.toFixed(2);
+        if (force || record.lastOpacity !== nextOpacity) {
+          element.style.opacity = nextOpacity;
+          record.lastOpacity = nextOpacity;
+        }
       }
     });
     this.labelRenderDirty = true;
   }
 
   private onPointerDown = (event: PointerEvent) => {
+    this.isPointerPressed = true;
     this.pointerDown.set(event.clientX, event.clientY);
   };
 
   private onPointerUp = (event: PointerEvent) => {
+    this.isPointerPressed = false;
     if (this.isSyntheticShoreActive()) return;
     if (this.draggingGizmo) return;
     const distance = this.pointerDown.distanceTo(new THREE.Vector2(event.clientX, event.clientY));
@@ -2156,15 +2372,24 @@ export class IslandWorld {
       this.renderer.domElement.style.cursor = this.walkController.pointerControls.isLocked ? 'none' : 'crosshair';
       return;
     }
-    if (this.draggingGizmo) return;
+    if (this.draggingGizmo || this.isOrbitInteracting || this.isPointerPressed || event.buttons !== 0) {
+      this.pendingHoverPoint = null;
+      return;
+    }
     this.pendingHoverPoint = { x: event.clientX, y: event.clientY };
     if (this.hoverPickFrame !== null) return;
     this.hoverPickFrame = requestAnimationFrame(() => {
       this.hoverPickFrame = null;
       const point = this.pendingHoverPoint;
+      if (!point || this.disposed || this.isSyntheticShoreActive() || this.mode === 'walk' || this.draggingGizmo || this.isOrbitInteracting || this.isPointerPressed) {
+        this.pendingHoverPoint = null;
+        return;
+      }
+      const now = performance.now();
+      if (now - this.lastHoverPickAt < 72) return;
       this.pendingHoverPoint = null;
-      if (!point || this.disposed || this.isSyntheticShoreActive() || this.mode === 'walk' || this.draggingGizmo) return;
-      const startedAt = performance.now();
+      this.lastHoverPickAt = now;
+      const startedAt = now;
       const id = this.pickAt(point.x, point.y);
       this.hoverPickSamples.push(performance.now() - startedAt);
       if (this.hoverPickSamples.length > 240) this.hoverPickSamples.shift();
@@ -2284,12 +2509,13 @@ export class IslandWorld {
   }
 
   private getPointerPickTargets() {
-    const targets: THREE.Object3D[] = [
-      this.importedRoot,
-      this.interiorsRoot,
-      this.worldStreaming.vistaRoot,
-      this.syntheticPierRoot,
-    ];
+    const targets: THREE.Object3D[] = [];
+    if (this.importedRoot.visible && this.importedRoot.children.length > 0) targets.push(this.importedRoot);
+    if (this.interiorsRoot.visible && this.interiorsRoot.children.length > 0) targets.push(this.interiorsRoot);
+    if (this.worldStreaming.vistaRoot.visible && !this.worldStreaming.isFullIslandDetail()) {
+      targets.push(this.worldStreaming.vistaRoot);
+    }
+    if (this.syntheticPierRoot.visible) targets.push(this.syntheticPierRoot);
     [...districts, ...biomes].forEach((definition) => {
       const group = this.objectGroups.get(definition.id);
       if (!group || !isEffectivelyVisible(group)) return;
@@ -2534,8 +2760,14 @@ export class IslandWorld {
   }
 
   private syncAuthoredRuntimeInteriorVisibility() {
+    const canRenderAnyInterior = this.mode === 'walk'
+      || (this.mode === 'edit' && this.activeInteriorBuildingId !== null);
+    if (!canRenderAnyInterior && this.authoredInteriorsAllExteriorState && !this.isolatedRuntimeWalkInterior) {
+      return false;
+    }
     let changed = false;
     let isolationTarget: THREE.Group | null = null;
+    let anyRendered = false;
     this.authoredRuntimeInteriors.forEach((interior) => {
       const host = interior.parent;
       const isolatedBounds = interior.userData.runtimeInteriorBounds as {
@@ -2573,6 +2805,7 @@ export class IslandWorld {
             interiorFloorY,
           ),
       );
+      if (shouldRender) anyRendered = true;
       if (interior.visible !== shouldRender) {
         interior.visible = shouldRender;
         changed = true;
@@ -2581,8 +2814,7 @@ export class IslandWorld {
       if (this.mode === 'walk' && shouldRender && interior.userData.isolatedWalkInterior === true) {
         isolationTarget = interior;
       }
-      host?.traverse((object) => {
-        if (object.userData.hideWhenRuntimeInteriorVisible !== true) return;
+      this.runtimeInteriorExteriorObjects.get(interior)?.forEach((object) => {
         const shouldShowExteriorObject = !shouldRender;
         if (object.visible === shouldShowExteriorObject) return;
         object.visible = shouldShowExteriorObject;
@@ -2594,6 +2826,7 @@ export class IslandWorld {
     } else {
       changed = this.restoreRuntimeWalkInteriorIsolation() || changed;
     }
+    this.authoredInteriorsAllExteriorState = !anyRendered && !this.isolatedRuntimeWalkInterior;
     return changed;
   }
 
@@ -2772,7 +3005,7 @@ export class IslandWorld {
   }
 
   private updateCerebrumStreamingLifecycle() {
-    const entrance = this.getCerebrumEntranceWorldPosition();
+    const entrance = this.getCerebrumEntranceWorldPosition(this.cerebrumEntranceScratch);
     const config = this.getCerebrumStreamingConfig();
     if (!entrance || !config) return;
     this.cerebrumStreaming.distanceMetres = this.camera.position.distanceTo(entrance) * 10;
@@ -3050,25 +3283,41 @@ export class IslandWorld {
       this.renderer.coordinateSystem,
     );
     const visiblePackageIds: string[] = [];
+    this.visiblePackageIdSet.clear();
     let nearestPackageId: string | null = null;
     let nearestDistanceSquared = Number.POSITIVE_INFINITY;
     [...districts, ...biomes].forEach((definition) => {
       const [x, y, z] = definition.position;
-      this.streamingPackageSphere.center.set(x, y + ISLAND_SURFACE_Y, z);
+      this.streamingPackageSphere.center.set(x, y + ISLAND_SURFACE_Y + definition.height * 0.5, z);
       this.streamingPackageSphere.radius = Math.max(
         definition.footprint[0],
         definition.footprint[1],
         definition.height,
-      ) * 0.72;
-      if (this.streamingFrustum.intersectsSphere(this.streamingPackageSphere)) {
-        visiblePackageIds.push(definition.id);
+      ) * 0.85;
+      const selectableBounds = this.getSelectableBounds(definition.id);
+      let inFrustum = false;
+      let distanceSquared = this.camera.position.distanceToSquared(this.streamingPackageSphere.center);
+      if (selectableBounds && !selectableBounds.isEmpty()) {
+        this.streamingPackageBoxScratch.copy(selectableBounds).expandByScalar(6);
+        inFrustum = this.streamingFrustum.intersectsBox(this.streamingPackageBoxScratch)
+          || this.streamingFrustum.intersectsSphere(this.streamingPackageSphere);
+        const boxDist = selectableBounds.distanceToPoint(this.camera.position);
+        distanceSquared = boxDist * boxDist + distanceSquared * 1e-4;
+      } else {
+        inFrustum = this.streamingFrustum.intersectsSphere(this.streamingPackageSphere);
       }
-      const distanceSquared = this.camera.position.distanceToSquared(this.streamingPackageSphere.center);
+      if (inFrustum) {
+        visiblePackageIds.push(definition.id);
+        this.visiblePackageIdSet.add(definition.id);
+      }
       if (distanceSquared < nearestDistanceSquared) {
         nearestDistanceSquared = distanceSquared;
         nearestPackageId = definition.id;
       }
     });
+    if (selectedPackageId) this.visiblePackageIdSet.add(selectedPackageId);
+    if (occupiedInteriorPackageId) this.visiblePackageIdSet.add(occupiedInteriorPackageId);
+    if (nearestPackageId) this.visiblePackageIdSet.add(nearestPackageId);
     this.worldStreaming.setHighQualityShadowPackages(
       this.graphicsQuality === 'high'
         ? Array.from(new Set(
@@ -3097,8 +3346,16 @@ export class IslandWorld {
     const navigationResidencyRevision = this.worldStreaming.getNavigationResidencyRevision();
     const navigationResidencyChanged = navigationResidencyRevision !== this.lastNavigationResidencyRevision;
     this.lastNavigationResidencyRevision = navigationResidencyRevision;
-    if ((changed || isolationChanged || exteriorIsolationChanged || navigationResidencyChanged) && this.walkController) {
+    if (changed || isolationChanged || exteriorIsolationChanged || navigationResidencyChanged) {
+      this.navigationDirty = true;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    // Orbiting does not consume the collision index. Rebuilding it for every
+    // background envelope swap caused 100-200 ms pauses during full activation.
+    // WALK refreshes before its next movement step, and enter() rebuilds before spawning.
+    if (this.navigationDirty && this.mode === 'walk' && this.walkController) {
       this.walkController.refreshNavigation();
+      this.navigationDirty = false;
     }
   }
 
@@ -3238,7 +3495,6 @@ export class IslandWorld {
     this.renderer.setAnimationLoop(null);
     this.gpuTimerQueryActive = false;
     this.pendingGpuTimerQueries.length = 0;
-    this.warmedGpuShaderProfiles.clear();
     this.resetFrameTimingWindows(true);
   };
 
@@ -3282,31 +3538,12 @@ export class IslandWorld {
           this.renderer.setAnimationLoop(this.animate);
         }));
       };
-      const compileRepresentatives: THREE.Mesh[] = [];
-      const profiles = new Set<string>();
-      for (const object of resources) {
-        if (!(object instanceof THREE.Mesh)) continue;
-        const profile = this.getGpuWarmupProfile(object);
-        if (profiles.has(profile)) continue;
-        profiles.add(profile);
-        compileRepresentatives.push(object);
-        if (compileRepresentatives.length >= 32) break;
-      }
-      if (!compileRepresentatives.length) {
+      void this.performPackageGpuWarmup(this.scene).then(finish, (error) => {
+        if (!this.disposed && generation === this.webglRecoveryGeneration) {
+          this.callbacks.onError?.('Some graphics resources could not be prepared after context recovery.', error);
+        }
         finish();
-        return;
-      }
-      const compileRoot = new THREE.Group();
-      compileRoot.traverse = (callback) => {
-        callback(compileRoot);
-        compileRepresentatives.forEach((object) => callback(object));
-      };
-      void this.compileGpuPrograms(compileRoot).then((completed) => {
-        if (completed) compileRepresentatives.forEach((object) => {
-          this.warmedGpuShaderProfiles.add(this.getGpuWarmupProfile(object));
-        });
-        finish();
-      }, finish);
+      });
     };
     // Keep the DOM recovery/status surface responsive while avoiding a full
     // 41-package render before camera-prioritized resource slices complete.
@@ -3318,7 +3555,7 @@ export class IslandWorld {
     this.resetFrameTimingWindows(true);
     this.clock.stop();
     this.clock.start();
-    if (!document.hidden && this.webglRecoveryPhase !== 'lost' && !this.disposed) {
+    if (this.interactiveReady && !document.hidden && this.webglRecoveryPhase === 'ready' && !this.disposed) {
       this.renderer.setAnimationLoop(this.animate);
     }
   };
@@ -3474,7 +3711,10 @@ export class IslandWorld {
       return;
     }
     if (this.shoreLoading) return;
-    if (this.mode === 'walk') this.walkController.update(delta);
+    if (this.mode === 'walk') {
+      if (this.navigationDirty) { this.walkController.refreshNavigation(); this.navigationDirty = false; }
+      this.walkController.update(delta);
+    }
     else this.controls.update(delta);
     const nearPier = this.mode === 'walk'
       && isEffectivelyVisible(this.syntheticPierRoot)
@@ -3539,6 +3779,12 @@ export class IslandWorld {
     this.sky.material.uniforms.uIsNight.value = (this.activeTimeOfDay === 'night') ? 1.0 : 0.0;
 
     this.ocean.material.uniforms.uNight.value = 1 - this.dayMix;
+    if (this.ocean.material.uniforms.uSunDirection) {
+      this.ocean.material.uniforms.uSunDirection.value.copy(this.sun.position).normalize();
+    }
+    if (this.ocean.material.uniforms.uSkyHorizon) {
+      this.ocean.material.uniforms.uSkyHorizon.value.copy(this.sky.material.uniforms.uHorizon.value);
+    }
 
     this.hemisphere.intensity = THREE.MathUtils.damp(this.hemisphere.intensity, targetHemiIntensity, rate, delta);
     this.hemisphere.color.lerp(targetHemiSky, blend);
@@ -3546,7 +3792,57 @@ export class IslandWorld {
 
     this.sun.intensity = THREE.MathUtils.damp(this.sun.intensity, targetSunIntensity, rate, delta);
     this.sun.color.lerp(targetSunColor, blend);
-    this.sun.position.lerp(targetSunPos, blend);
+    const sunMoved = this.sun.position.distanceToSquared(targetSunPos) > 1e-4;
+    if (sunMoved) {
+      this.sun.position.lerp(targetSunPos, blend);
+    } else {
+      this.sun.position.copy(targetSunPos);
+    }
+
+    if (this.renderer.shadowMap.enabled) {
+      const fullRadius = 335 * MASTERPLAN_RESCALE;
+      let desiredRadius = fullRadius;
+      if (this.mode === 'walk') {
+        desiredRadius = 75;
+      } else if (this.mode === 'explore' || this.mode === 'edit') {
+        const camDist = this.camera.position.distanceTo(this.controls.target);
+        if (camDist < 190) {
+          desiredRadius = Math.round(THREE.MathUtils.clamp(camDist * 0.95, 85, fullRadius) / 15) * 15;
+        }
+      }
+      let cx = 0;
+      let cy = 0;
+      if (desiredRadius < fullRadius - 1) {
+        this.shadowFocusWorld.copy(this.mode === 'walk' ? this.camera.position : this.controls.target);
+        const shadowCam = this.sun.shadow.camera;
+        shadowCam.position.copy(this.sun.position);
+        shadowCam.lookAt(this.sun.target.position);
+        shadowCam.updateMatrixWorld();
+        this.shadowFocusLightView.copy(this.shadowFocusWorld).applyMatrix4(shadowCam.matrixWorldInverse);
+        const snapStep = (desiredRadius * 2) / 512;
+        cx = Math.round(this.shadowFocusLightView.x / snapStep) * snapStep;
+        cy = Math.round(this.shadowFocusLightView.y / snapStep) * snapStep;
+      }
+      if (
+        sunMoved
+        || cx !== this.lastShadowCenterX
+        || cy !== this.lastShadowCenterY
+        || desiredRadius !== this.lastShadowRadius
+      ) {
+        const shadowCam = this.sun.shadow.camera;
+        shadowCam.left = cx - desiredRadius;
+        shadowCam.right = cx + desiredRadius;
+        shadowCam.top = cy + desiredRadius;
+        shadowCam.bottom = cy - desiredRadius;
+        shadowCam.updateProjectionMatrix();
+        this.lastShadowCenterX = cx;
+        this.lastShadowCenterY = cy;
+        this.lastShadowRadius = desiredRadius;
+        this.renderer.shadowMap.needsUpdate = true;
+      } else if (desiredRadius < 180 && ((++this.shadowFrameCounter & 3) === 0)) {
+        this.renderer.shadowMap.needsUpdate = true;
+      }
+    }
 
     let exposure = THREE.MathUtils.damp(this.renderer.toneMappingExposure, targetExposure, rate, delta);
 
@@ -3591,6 +3887,10 @@ export class IslandWorld {
         }
         return;
       }
+      const animElapsed = typeof object.userData.runtimeAnimElapsed === 'number'
+        ? (object.userData.runtimeAnimElapsed as number) + delta
+        : this.elapsed;
+      object.userData.runtimeAnimElapsed = animElapsed;
       if (object.userData.animate === 'ring-pod') {
         const angle = this.elapsed * Number(object.userData.speed) + Number(object.userData.phase);
         const rx = Number(object.userData.ringX);
@@ -3626,49 +3926,49 @@ export class IslandWorld {
       } else if (object.userData.animate === 'quantum-core') {
         object.rotation.y += delta * 0.55;
         object.rotation.x += delta * 0.22;
-        const pulse = 1 + Math.sin(this.elapsed * 2.1) * 0.06;
+        const pulse = 1 + Math.sin(animElapsed * 2.1) * 0.06;
         object.scale.setScalar(pulse);
       } else if (object.userData.animate === 'secret-controlled-vapour') {
         const phase = Number(object.userData.phase ?? 0);
         object.position.y = Number(object.userData.baseY ?? object.position.y)
-          + ((this.elapsed * 0.035 + phase * 0.06) % 0.28);
-        object.position.x += Math.sin(this.elapsed * 0.18 + phase) * delta * 0.008;
+          + ((animElapsed * 0.035 + phase * 0.06) % 0.28);
+        object.position.x += Math.sin(animElapsed * 0.18 + phase) * delta * 0.008;
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshBasicMaterial) {
-          object.material.opacity = 0.065 + (0.5 + 0.5 * Math.sin(this.elapsed * 0.42 + phase)) * 0.075;
+          object.material.opacity = 0.065 + (0.5 + 0.5 * Math.sin(animElapsed * 0.42 + phase)) * 0.075;
         }
       } else if (object.userData.animate === 'secret-sensor-sweep') {
         object.rotation.y += delta * Number(object.userData.speed ?? 0.1);
       } else if (object.userData.animate === 'secret-swarm-orbit') {
         object.rotation.y += delta * Number(object.userData.speed ?? 0.06);
-        object.rotation.z = Math.sin(this.elapsed * 0.13) * 0.025;
+        object.rotation.z = Math.sin(animElapsed * 0.13) * 0.025;
       } else if (object.userData.animate === 'secret-horizontal-orbit') {
-        const angle = this.elapsed * Number(object.userData.speed ?? 0.16) + Number(object.userData.phase ?? 0);
+        const angle = animElapsed * Number(object.userData.speed ?? 0.16) + Number(object.userData.phase ?? 0);
         const radius = Number(object.userData.orbitRadius ?? 1);
         object.position.set(Math.cos(angle) * radius, Number(object.userData.baseY ?? object.position.y), Math.sin(angle) * radius);
       } else if (object.userData.animate === 'secret-vertical-orbit') {
-        const angle = this.elapsed * Number(object.userData.speed ?? 0.16) + Number(object.userData.phase ?? 0);
+        const angle = animElapsed * Number(object.userData.speed ?? 0.16) + Number(object.userData.phase ?? 0);
         const radius = Number(object.userData.orbitRadius ?? 1);
         object.position.set(Math.cos(angle) * radius, Number(object.userData.centerY ?? 0) + Math.sin(angle) * radius, object.position.z);
       } else if (object.userData.animate === 'secret-noosphere-shimmer') {
         object.rotation.y += delta * 0.015;
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
-          object.material.emissiveIntensity = 0.28 + (0.5 + 0.5 * Math.sin(this.elapsed * 0.12)) * 0.26;
+          object.material.emissiveIntensity = 0.28 + (0.5 + 0.5 * Math.sin(animElapsed * 0.12)) * 0.26;
         }
       } else if (object.userData.animate === 'medical-slow-orbit') {
         object.rotation.z += delta * Number(object.userData.speed ?? 0.02);
       } else if (object.userData.animate === 'medical-vertical-scan') {
         const phase = Number(object.userData.phase ?? 0);
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.1) + phase) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.1) + phase) % 1;
         object.position.y = Number(object.userData.baseY ?? object.position.y)
           + progress * Number(object.userData.travel ?? 1);
       } else if (object.userData.animate === 'medical-horizontal-scan') {
         const phase = Number(object.userData.phase ?? 0);
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.1) + phase) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.1) + phase) % 1;
         object.position.x = Number(object.userData.baseX ?? object.position.x)
           + progress * Number(object.userData.travel ?? 1);
       } else if (object.userData.animate === 'medical-rising-pulse') {
         const phase = Number(object.userData.phase ?? 0);
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.1) + phase) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.1) + phase) % 1;
         object.position.y = Number(object.userData.baseY ?? object.position.y)
           + progress * Number(object.userData.travel ?? 1);
         const pulseScale = 0.72 + Math.sin(progress * Math.PI) * 0.55;
@@ -3676,7 +3976,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'medical-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = 0.5 + 0.5 * Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.2) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.2) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           );
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3687,11 +3987,11 @@ export class IslandWorld {
         }
       } else if (object.userData.animate === 'pharmacology-facade-ripple') {
         object.rotation.y = Number(object.userData.baseRotationY ?? 0)
-          + Math.sin(this.elapsed * 0.055 + Number(object.userData.phase ?? 0)) * 0.045;
+          + Math.sin(animElapsed * 0.055 + Number(object.userData.phase ?? 0)) * 0.045;
       } else if (object.userData.animate === 'pharmacology-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = 0.5 + 0.5 * Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.06) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.06) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           );
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3704,7 +4004,7 @@ export class IslandWorld {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
           const progress = (
-            this.elapsed * Number(object.userData.speed ?? 0.015)
+            animElapsed * Number(object.userData.speed ?? 0.015)
             + Number(object.userData.phase ?? 0)
           ) % 1;
           const scaled = progress * path.length;
@@ -3718,7 +4018,7 @@ export class IslandWorld {
           );
         }
       } else if (object.userData.animate === 'pharmacology-orbit') {
-        const angle = this.elapsed * Number(object.userData.speed ?? 0.04) + Number(object.userData.phase ?? 0);
+        const angle = animElapsed * Number(object.userData.speed ?? 0.04) + Number(object.userData.phase ?? 0);
         const radius = Number(object.userData.orbitRadius ?? 1);
         object.position.set(
           Number(object.userData.centerX ?? 0) + Math.cos(angle) * radius,
@@ -3730,7 +4030,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'microbiology-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = 0.5 + 0.5 * Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.08) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.08) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           );
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3743,13 +4043,13 @@ export class IslandWorld {
         object.rotation.y += delta * Number(object.userData.speed ?? 0.035);
       } else if (object.userData.animate === 'microbiology-column-current') {
         const phase = Number(object.userData.phase ?? 0);
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.025) + phase) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.025) + phase) % 1;
         object.position.y = Number(object.userData.baseY ?? object.position.y)
           + progress * Number(object.userData.travel ?? 1);
       } else if (object.userData.animate === 'microbiology-network-signal') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.18) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.18) * Math.PI * 2
             - Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(0.25, 4.2, Math.pow(wave, 4));
@@ -3757,20 +4057,20 @@ export class IslandWorld {
       } else if (object.userData.animate === 'molecular-info-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.045) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.045) * Math.PI * 2
             - Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(0.28, 4.1, Math.pow(wave, 3));
         }
       } else if (object.userData.animate === 'molecular-kinetic-shutter') {
         object.rotation.y = Number(object.userData.baseRotationY ?? 0)
-          + (0.5 + 0.5 * Math.sin(this.elapsed * 0.045 + Number(object.userData.phase ?? 0))) * 0.24;
+          + (0.5 + 0.5 * Math.sin(animElapsed * 0.045 + Number(object.userData.phase ?? 0))) * 0.24;
       } else if (object.userData.animate === 'molecular-disc-drift') {
-        object.rotation.z = Number(object.userData.baseRotationZ ?? 0) + Math.sin(this.elapsed * 0.018) * 0.018;
+        object.rotation.z = Number(object.userData.baseRotationZ ?? 0) + Math.sin(animElapsed * 0.018) * 0.018;
       } else if (object.userData.animate === 'bioanalytics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.02) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.02) * Math.PI * 2
             - Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3789,7 +4089,7 @@ export class IslandWorld {
         else object.rotation.y += step;
       } else if (object.userData.animate === 'bioanalytics-horizontal-scan') {
         const progress = (
-          this.elapsed * Number(object.userData.speed ?? 0.02)
+          animElapsed * Number(object.userData.speed ?? 0.02)
           + Number(object.userData.phase ?? 0)
         ) % 1;
         object.position.x = Number(object.userData.baseX ?? object.position.x)
@@ -3798,7 +4098,7 @@ export class IslandWorld {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
           const progress = (
-            this.elapsed * Number(object.userData.speed ?? 0.006)
+            animElapsed * Number(object.userData.speed ?? 0.006)
             + Number(object.userData.phase ?? 0)
           ) % 1;
           const scaled = progress * (path.length - 1);
@@ -3812,14 +4112,14 @@ export class IslandWorld {
         }
       } else if (object.userData.animate === 'bioanalytics-pv-adjust') {
         object.rotation.z = Number(object.userData.baseRotationZ ?? 0)
-          + Math.sin(this.elapsed * 0.015 + Number(object.userData.phase ?? 0)) * 0.08;
+          + Math.sin(animElapsed * 0.015 + Number(object.userData.phase ?? 0)) * 0.08;
       } else if (object.userData.animate === 'bioanalytics-focus-ring') {
         const base = 0.92 - Math.max(0, object.position.y - 1) * 0.106;
-        const scale = 0.94 + Math.sin(this.elapsed * 0.04 + object.position.y) * 0.06;
+        const scale = 0.94 + Math.sin(animElapsed * 0.04 + object.position.y) * 0.06;
         object.scale.setScalar(Math.max(0.72, scale + base * 0.01));
       } else if (object.userData.animate === 'bioanalytics-ripple') {
         const progress = (
-          this.elapsed * 0.025 + Number(object.userData.phase ?? 0)
+          animElapsed * 0.025 + Number(object.userData.phase ?? 0)
         ) % 1;
         const scale = Number(object.userData.baseScale ?? 1) + progress * 0.6;
         object.scale.setScalar(scale);
@@ -3830,7 +4130,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'forensic-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.015) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.015) * Math.PI * 2
             - Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3851,7 +4151,7 @@ export class IslandWorld {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
           const progress = (
-            this.elapsed * Number(object.userData.speed ?? 0.005)
+            animElapsed * Number(object.userData.speed ?? 0.005)
             + Number(object.userData.phase ?? 0)
           ) % 1;
           const scaled = progress * (path.length - 1);
@@ -3866,7 +4166,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'genomics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.014) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.014) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3883,13 +4183,13 @@ export class IslandWorld {
         else object.rotation.y += step;
       } else if (object.userData.animate === 'genomics-vertical-read') {
         const progress = (
-          this.elapsed * Number(object.userData.speed ?? 0.02)
+          animElapsed * Number(object.userData.speed ?? 0.02)
           + Number(object.userData.phase ?? 0)
         ) % 1;
         object.position.y = Number(object.userData.baseY ?? object.position.y)
           + progress * Number(object.userData.travel ?? 1);
       } else if (object.userData.animate === 'genomics-gantry-carriage') {
-        const angle = this.elapsed * Number(object.userData.speed ?? 0.018) + Number(object.userData.phase ?? 0);
+        const angle = animElapsed * Number(object.userData.speed ?? 0.018) + Number(object.userData.phase ?? 0);
         object.position.set(
           Number(object.userData.centerX ?? 0) + Math.cos(angle) * Number(object.userData.radiusX ?? 1),
           Number(object.userData.baseY ?? object.position.y),
@@ -3899,7 +4199,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'proteomics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.012) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.012) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3916,7 +4216,7 @@ export class IslandWorld {
         else object.rotation.y += step;
       } else if (object.userData.animate === 'proteomics-signal-travel') {
         const progress = (
-          this.elapsed * Number(object.userData.speed ?? 0.015)
+          animElapsed * Number(object.userData.speed ?? 0.015)
           + Number(object.userData.phase ?? 0)
         ) % 1;
         const travel = progress * Number(object.userData.travel ?? 1);
@@ -3927,7 +4227,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'omics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.006) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.006) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3945,7 +4245,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'omics-sample-transit') {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
-          const progress = (this.elapsed * Number(object.userData.speed ?? 0.0028) + Number(object.userData.phase ?? 0)) % 1;
+          const progress = (animElapsed * Number(object.userData.speed ?? 0.0028) + Number(object.userData.phase ?? 0)) % 1;
           const scaled = progress * (path.length - 1); const index = Math.min(path.length - 2, Math.floor(scaled)); const localT = scaled - index;
           object.position.set(
             THREE.MathUtils.lerp(path[index][0], path[index + 1][0], localT),
@@ -3960,7 +4260,7 @@ export class IslandWorld {
         else if (axis === 'z') object.rotation.z += step;
         else object.rotation.y += step;
       } else if (object.userData.animate === 'computational-biology-signal-travel') {
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.01) + Number(object.userData.phase ?? 0)) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.01) + Number(object.userData.phase ?? 0)) % 1;
         const travel = progress * Number(object.userData.travel ?? 1);
         const axis = object.userData.axis === 'x' || object.userData.axis === 'z' ? object.userData.axis : 'y';
         object.position.x = Number(object.userData.baseX ?? object.position.x) + (axis === 'x' ? travel : 0);
@@ -3969,7 +4269,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'computational-biology-path-transit') {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
-          const progress = (this.elapsed * Number(object.userData.speed ?? 0.003) + Number(object.userData.phase ?? 0)) % 1;
+          const progress = (animElapsed * Number(object.userData.speed ?? 0.003) + Number(object.userData.phase ?? 0)) % 1;
           const scaled = progress * (path.length - 1); const index = Math.min(path.length - 2, Math.floor(scaled)); const localT = scaled - index;
           object.position.set(
             THREE.MathUtils.lerp(path[index][0], path[index + 1][0], localT),
@@ -3980,7 +4280,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'robotics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.006) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.006) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -3998,7 +4298,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'robotics-path-transit') {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
-          const progress = (this.elapsed * Number(object.userData.speed ?? 0.0025) + Number(object.userData.phase ?? 0)) % 1;
+          const progress = (animElapsed * Number(object.userData.speed ?? 0.0025) + Number(object.userData.phase ?? 0)) % 1;
           const scaled = progress * (path.length - 1); const index = Math.min(path.length - 2, Math.floor(scaled)); const localT = scaled - index;
           object.position.set(
             THREE.MathUtils.lerp(path[index][0], path[index + 1][0], localT),
@@ -4009,7 +4309,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'biochemistry-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.012) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.012) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4027,7 +4327,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'biochemistry-path-transit') {
         const path = object.userData.path as Array<[number, number, number]>;
         if (Array.isArray(path) && path.length > 1) {
-          const progress = (this.elapsed * Number(object.userData.speed ?? 0.0045) + Number(object.userData.phase ?? 0)) % 1;
+          const progress = (animElapsed * Number(object.userData.speed ?? 0.0045) + Number(object.userData.phase ?? 0)) % 1;
           const scaled = progress * (path.length - 1); const index = Math.min(path.length - 2, Math.floor(scaled)); const localT = scaled - index;
           object.position.set(
             THREE.MathUtils.lerp(path[index][0], path[index + 1][0], localT),
@@ -4036,19 +4336,19 @@ export class IslandWorld {
           );
         }
       } else if (object.userData.animate === 'biochemistry-vertical-transit') {
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.025) + Number(object.userData.phase ?? 0)) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.025) + Number(object.userData.phase ?? 0)) % 1;
         object.position.y = Number(object.userData.baseY ?? object.position.y) + progress * Number(object.userData.travel ?? 1);
       } else if (object.userData.animate === 'biochemistry-kinetic-blade') {
         object.rotation.y = Number(object.userData.baseRotationY ?? 0)
-          + Math.sin(this.elapsed * 0.035 + Number(object.userData.phase ?? 0)) * 0.42;
+          + Math.sin(animElapsed * 0.035 + Number(object.userData.phase ?? 0)) * 0.42;
       } else if (object.userData.animate === 'biochemistry-phase-drift') {
         const phase = Number(object.userData.phase ?? 0);
-        object.position.x = Number(object.userData.baseX ?? object.position.x) + Math.sin(this.elapsed * 0.012 + phase) * 0.28;
-        object.position.z = Number(object.userData.baseZ ?? object.position.z) + Math.cos(this.elapsed * 0.01 + phase) * 0.22;
+        object.position.x = Number(object.userData.baseX ?? object.position.x) + Math.sin(animElapsed * 0.012 + phase) * 0.28;
+        object.position.z = Number(object.userData.baseZ ?? object.position.z) + Math.cos(animElapsed * 0.01 + phase) * 0.22;
       } else if (object.userData.animate === 'organic-chemistry-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.012) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.012) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4065,17 +4365,17 @@ export class IslandWorld {
         else object.rotation.y += step;
       } else if (object.userData.animate === 'organic-chemistry-sway') {
         object.rotation.y = Number(object.userData.baseRotationY ?? 0)
-          + Math.sin(this.elapsed * 0.034 + Number(object.userData.phase ?? 0))
+          + Math.sin(animElapsed * 0.034 + Number(object.userData.phase ?? 0))
           * Number(object.userData.amplitude ?? 0.18);
       } else if (object.userData.animate === 'organic-chemistry-orbit') {
-        const angle = this.elapsed * Number(object.userData.speed ?? 0.02) + Number(object.userData.phase ?? 0) * Math.PI * 2;
+        const angle = animElapsed * Number(object.userData.speed ?? 0.02) + Number(object.userData.phase ?? 0) * Math.PI * 2;
         object.position.set(
           Number(object.userData.centerX ?? 0) + Math.cos(angle) * Number(object.userData.radiusX ?? 1),
           Number(object.userData.baseY ?? object.position.y),
           Number(object.userData.centerZ ?? 0) + Math.sin(angle) * Number(object.userData.radiusZ ?? 1),
         );
       } else if (object.userData.animate === 'organic-chemistry-charge-transfer') {
-        const progress = (this.elapsed * Number(object.userData.speed ?? 0.02) + Number(object.userData.phase ?? 0)) % 1;
+        const progress = (animElapsed * Number(object.userData.speed ?? 0.02) + Number(object.userData.phase ?? 0)) % 1;
         object.position.x = THREE.MathUtils.lerp(
           Number(object.userData.startX ?? object.position.x),
           Number(object.userData.endX ?? object.position.x),
@@ -4084,7 +4384,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'inorganic-chemistry-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.009) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.009) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4101,14 +4401,14 @@ export class IslandWorld {
         else object.rotation.y += step;
       } else if (object.userData.animate === 'inorganic-chemistry-breathe') {
         const baseScale = object.userData.baseScale as THREE.Vector3 | undefined;
-        const amount = 1 + Math.sin(this.elapsed * 0.018 + Number(object.userData.phase ?? 0))
+        const amount = 1 + Math.sin(animElapsed * 0.018 + Number(object.userData.phase ?? 0))
           * Number(object.userData.amplitude ?? 0.18);
         if (baseScale) object.scale.set(baseScale.x, baseScale.y * amount, baseScale.z);
       } else if (object.userData.animate === 'inorganic-chemistry-travel') {
         const start = object.userData.pathStart as [number, number, number] | undefined;
         const end = object.userData.pathEnd as [number, number, number] | undefined;
         if (start && end) {
-          const progress = (this.elapsed * Number(object.userData.speed ?? 0.01) + Number(object.userData.phase ?? 0)) % 1;
+          const progress = (animElapsed * Number(object.userData.speed ?? 0.01) + Number(object.userData.phase ?? 0)) % 1;
           object.position.set(
             THREE.MathUtils.lerp(start[0], end[0], progress),
             THREE.MathUtils.lerp(start[1], end[1], progress),
@@ -4118,7 +4418,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'particle-physics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.007) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.007) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4136,7 +4436,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'astronomy-astrobiology-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.004) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.004) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4154,7 +4454,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'materials-science-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.004) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.004) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4172,7 +4472,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'electronics-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4190,7 +4490,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'art-marketing-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.0015) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.0015) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4208,7 +4508,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'entertainment-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4226,7 +4526,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'financial-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4244,7 +4544,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'corporate-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4262,7 +4562,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'environmental-science-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4280,7 +4580,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'toxicology-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.002) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4298,7 +4598,7 @@ export class IslandWorld {
       } else if (object.userData.animate === 'residential-ever-hour-emissive-pulse') {
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           const wave = Math.max(0, Math.sin(
-            this.elapsed * Number(object.userData.speed ?? 0.004) * Math.PI * 2
+            animElapsed * Number(object.userData.speed ?? 0.004) * Math.PI * 2
             + Number(object.userData.phase ?? 0),
           ));
           object.material.emissiveIntensity = THREE.MathUtils.lerp(
@@ -4316,36 +4616,50 @@ export class IslandWorld {
       } else if (object.userData.animate === 'industrial-fan') {
         object.rotation.y += delta * Number(object.userData.speed ?? 0.18);
       } else if (object.userData.animate === 'industrial-curtain') {
-        object.rotation.z = Math.sin(this.elapsed * 0.72 + Number(object.userData.phase ?? 0)) * 0.035;
+        object.rotation.z = Math.sin(animElapsed * 0.72 + Number(object.userData.phase ?? 0)) * 0.035;
       } else if (object.userData.animate === 'industrial-chain') {
-        object.rotation.z = Math.sin(this.elapsed * 0.31 + Number(object.userData.phase ?? 0)) * 0.025;
+        object.rotation.z = Math.sin(animElapsed * 0.31 + Number(object.userData.phase ?? 0)) * 0.025;
       } else if (object.userData.animate === 'industrial-pump') {
-        object.position.y = Number(object.userData.baseY) + Math.sin(this.elapsed * 4.2) * 0.006;
+        object.position.y = Number(object.userData.baseY) + Math.sin(animElapsed * 4.2) * 0.006;
       } else if (object.userData.animate === 'industrial-water') {
-        object.position.y += Math.sin(this.elapsed * 0.9 + Number(object.userData.phase ?? 0)) * delta * 0.0012;
+        object.position.y += Math.sin(animElapsed * 0.9 + Number(object.userData.phase ?? 0)) * delta * 0.0012;
       } else if (object.userData.animate === 'welcome-pool-water') {
         if (object instanceof THREE.Mesh && object.geometry instanceof THREE.BufferGeometry) {
-          const position = object.geometry.getAttribute('position');
-          const amplitude = Number(object.userData.waveAmplitude ?? 0.045);
-          const radius = Number(object.userData.waveRadius ?? 2.76);
-          for (let index = 0; index < position.count; index += 1) {
-            const x = position.getX(index);
-            const y = position.getY(index);
-            const edgeFade = 1 - THREE.MathUtils.smoothstep(
-              Math.hypot(x, y),
-              radius * 0.72,
-              radius,
-            );
-            const wave = (
-              Math.sin(x * 18 + this.elapsed * 1.7)
-              + Math.sin(y * 22 - this.elapsed * 1.25)
-              + Math.sin((x + y) * 14 + this.elapsed * 0.9)
-            ) / 3;
-            position.setZ(index, wave * amplitude * edgeFade);
-          }
-          position.needsUpdate = true;
-          object.geometry.computeVertexNormals();
           object.userData.waveTime = this.elapsed;
+          const distSq = object.getWorldPosition(this.animationWorldPosition).distanceToSquared(this.camera.position);
+          if (distSq <= 9025 || object.userData.waveInitialized !== true) {
+            object.userData.waveInitialized = true;
+            const position = object.geometry.getAttribute('position');
+            const normal = object.geometry.getAttribute('normal');
+            const amplitude = Number(object.userData.waveAmplitude ?? 0.045);
+            const radius = Number(object.userData.waveRadius ?? 2.76);
+            const innerRadius = radius * 0.72;
+            const t1 = animElapsed * 1.7;
+            const t2 = animElapsed * 1.25;
+            const t3 = animElapsed * 0.9;
+            for (let index = 0; index < position.count; index += 1) {
+              const x = position.getX(index);
+              const y = position.getY(index);
+              const edgeFade = 1 - THREE.MathUtils.smoothstep(
+                Math.hypot(x, y),
+                innerRadius,
+                radius,
+              );
+              const scale = (amplitude * edgeFade) / 3;
+              const p1 = x * 18 + t1;
+              const p2 = y * 22 - t2;
+              const p3 = (x + y) * 14 + t3;
+              position.setZ(index, (Math.sin(p1) + Math.sin(p2) + Math.sin(p3)) * scale);
+              if (normal) {
+                const dzdx = (18 * Math.cos(p1) + 14 * Math.cos(p3)) * scale;
+                const dzdy = (22 * Math.cos(p2) + 14 * Math.cos(p3)) * scale;
+                const invLen = 1 / Math.hypot(dzdx, dzdy, 1);
+                normal.setXYZ(index, -dzdx * invLen, -dzdy * invLen, invLen);
+              }
+            }
+            position.needsUpdate = true;
+            if (normal) normal.needsUpdate = true;
+          }
         }
       } else if (object.userData.animate === 'welcome-interior-ring') {
         const ringSpeed = Number(object.userData.rotationSpeed ?? 0.06);
@@ -4355,39 +4669,39 @@ export class IslandWorld {
           object.rotation.z += delta * ringSpeed;
         }
       } else if (object.userData.animate === 'industrial-moving-light') {
-        object.position.x = Math.sin(this.elapsed * 0.26) * 0.72;
-        if (object instanceof THREE.Light) object.intensity = 1.45 + Math.sin(this.elapsed * 0.43) * 0.55;
+        object.position.x = Math.sin(animElapsed * 0.26) * 0.72;
+        if (object instanceof THREE.Light) object.intensity = 1.45 + Math.sin(animElapsed * 0.43) * 0.55;
       } else if (object.userData.animate === 'industrial-flicker') {
-        const flicker = Math.sin(this.elapsed * 13.7) * Math.sin(this.elapsed * 4.31) > -0.24 ? 1 : 0.08;
+        const flicker = Math.sin(animElapsed * 13.7) * Math.sin(animElapsed * 4.31) > -0.24 ? 1 : 0.08;
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           object.material.emissiveIntensity = 0.35 + flicker * 3.2;
         }
       } else if (object.userData.animate === 'industrial-beacon') {
-        const pulse = Math.sin(this.elapsed * 4.6 + Number(object.userData.phase ?? 0)) > 0.6 ? 1 : 0.16;
+        const pulse = Math.sin(animElapsed * 4.6 + Number(object.userData.phase ?? 0)) > 0.6 ? 1 : 0.16;
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
           object.material.emissiveIntensity = 0.25 + pulse * 4.4;
         }
         object.scale.setScalar(0.96 + pulse * 0.09);
       } else if (object.userData.animate === 'industrial-steam') {
         const phase = Number(object.userData.phase ?? 0);
-        object.position.y = Number(object.userData.baseY) + ((this.elapsed * 0.055 + phase * 0.08) % 0.34);
-        object.position.x += Math.sin(this.elapsed * 0.32 + phase) * delta * 0.006;
+        object.position.y = Number(object.userData.baseY) + ((animElapsed * 0.055 + phase * 0.08) % 0.34);
+        object.position.x += Math.sin(animElapsed * 0.32 + phase) * delta * 0.006;
         if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshBasicMaterial) {
-          object.material.opacity = 0.045 + (0.5 + 0.5 * Math.sin(this.elapsed * 0.6 + phase)) * 0.08;
+          object.material.opacity = 0.045 + (0.5 + 0.5 * Math.sin(animElapsed * 0.6 + phase)) * 0.08;
         }
       } else if (object.userData.animate === 'industrial-conveyor') {
-        object.position.x = Number(object.userData.baseX) + ((this.elapsed * 0.018) % 0.08);
+        object.position.x = Number(object.userData.baseX) + ((animElapsed * 0.018) % 0.08);
       } else if (object.userData.animate === 'industrial-truck-vibration') {
-        object.position.y = Number(object.userData.baseY) + Math.sin(this.elapsed * 17) * 0.002;
+        object.position.y = Number(object.userData.baseY) + Math.sin(animElapsed * 17) * 0.002;
       } else if (object.userData.animate === 'industrial-camera') {
-        object.rotation.y = Number(object.userData.baseRotationY) + Math.sin(this.elapsed * 0.22) * 0.18;
+        object.rotation.y = Number(object.userData.baseRotationY) + Math.sin(animElapsed * 0.22) * 0.18;
       } else if (object.userData.animate === 'industrial-ground-mist') {
-        object.position.x = Number(object.userData.baseX) + Math.sin(this.elapsed * 0.11 + Number(object.userData.phase ?? 0)) * 0.28;
+        object.position.x = Number(object.userData.baseX) + Math.sin(animElapsed * 0.11 + Number(object.userData.phase ?? 0)) * 0.28;
       } else if (object.userData.animate === 'academic-tree-wind') {
-        updateAcademicTreeWind(object, this.elapsed);
+        updateAcademicTreeWind(object, animElapsed);
       } else if (object.userData.animate === 'academic-fountain') {
         const distance = object.getWorldPosition(this.animationWorldPosition).distanceTo(this.camera.position);
-        updateAcademicFountain(object, this.elapsed, delta, distance);
+        updateAcademicFountain(object, animElapsed, delta, distance);
         this.academicAudio.setFountain(getAcademicFountainState(object)?.waterFlow ?? 0, distance);
       }
     });
@@ -4455,6 +4769,7 @@ export class IslandWorld {
         ? `instanced:${Boolean(object.instanceColor)}`
         : 'mesh';
     return materials.map((material) => {
+      const resourceRevision = runtimeMaterialRevision(material, this.gpuMaterialRevisions);
       const physical = material as THREE.MeshPhysicalMaterial;
       const mapped = material as THREE.MeshStandardMaterial & {
         alphaHash?: boolean;
@@ -4479,58 +4794,20 @@ export class IslandWorld {
         material.vertexColors,
         physical.transmission > 0,
         textureProfile,
+        Object.entries(object.geometry.attributes).map(([name, attribute]) => `${name}:${attribute.itemSize}`).sort().join(','),
+        object instanceof THREE.InstancedMesh ? Boolean(object.instanceColor) : false,
+        Boolean(object.receiveShadow),
+        material instanceof THREE.ShaderMaterial ? material.version : 0,
+        resourceRevision,
+        mapped.fog,
+        material.toneMapped,
+        mapped.alphaTest > 0,
+        Boolean(mapped.flatShading),
+        JSON.stringify((material as THREE.ShaderMaterial).defines ?? {}),
+        [physical.clearcoat, physical.sheen, physical.iridescence, physical.anisotropy, physical.dispersion].map((value) => Number(value ?? 0) > 0).join(','),
         material.customProgramCacheKey(),
       ].join(':');
     }).join('|');
-  }
-
-  private createGpuWarmupMesh(source: THREE.Mesh) {
-    const geometry = new THREE.BoxGeometry(0.02, 0.02, 0.02);
-    const material = source.material;
-    if (source instanceof THREE.BatchedMesh) {
-      const indexCount = geometry.index?.count ?? 0;
-      const warm = new THREE.BatchedMesh(
-        1,
-        geometry.getAttribute('position').count,
-        indexCount,
-        Array.isArray(material) ? material[0] : material,
-      );
-      const geometryId = warm.addGeometry(geometry);
-      const instanceId = warm.addInstance(geometryId);
-      warm.setMatrixAt(instanceId, new THREE.Matrix4());
-      if ((source as THREE.BatchedMesh & { _colorsTexture?: THREE.Texture | null })._colorsTexture) {
-        warm.setColorAt(instanceId, new THREE.Color('#ffffff'));
-      }
-      warm.position.set(0, 0, 0);
-      warm.frustumCulled = false;
-      return {
-        mesh: warm as THREE.Mesh,
-        dispose: () => {
-          // BatchedMesh owns its combined geometry and lookup textures. The
-          // input box remains separate and must be released as well.
-          warm.dispose();
-          geometry.dispose();
-        },
-      };
-    }
-    if (source instanceof THREE.InstancedMesh) {
-      const warm = new THREE.InstancedMesh(geometry, material, 1);
-      warm.setMatrixAt(0, new THREE.Matrix4());
-      if (source.instanceColor) warm.setColorAt(0, new THREE.Color('#ffffff'));
-      warm.instanceMatrix.needsUpdate = true;
-      if (warm.instanceColor) warm.instanceColor.needsUpdate = true;
-      warm.frustumCulled = false;
-      return {
-        mesh: warm as THREE.Mesh,
-        dispose: () => geometry.dispose(),
-      };
-    }
-    const warm = new THREE.Mesh(geometry, material);
-    warm.frustumCulled = false;
-    return {
-      mesh: warm,
-      dispose: () => geometry.dispose(),
-    };
   }
 
   private warmPackageGpu(
@@ -4576,88 +4853,103 @@ export class IslandWorld {
     });
   }
 
-  private async warmPackageRuntimeBuffers(detailRoot: THREE.Group) {
+  private async warmPackageRuntimeBuffers(detailRoot: THREE.Object3D, preparedSources?: readonly THREE.Mesh[]) {
     if (this.disposed || !this.isWebglReady()) return;
     const sources: THREE.Mesh[] = [];
-    detailRoot.traverseVisible((object) => {
-      if (!(object instanceof THREE.Mesh)
-        || object.userData.gpuBatchSource === true
-        || object.userData.gpuBatchMetadataAnchor === true
-        || object.userData.gpuAuthoredMetadataAnchor === true
-        || !object.geometry.getAttribute('position')) return;
-      sources.push(object);
+    if (preparedSources) sources.push(...preparedSources);
+    else detailRoot.traverseVisible((object) => {
+      if (object instanceof THREE.Mesh && object.userData.gpuBatchSource !== true
+        && object.userData.gpuBatchMetadataAnchor !== true && object.userData.gpuAuthoredMetadataAnchor !== true
+        && object.geometry.getAttribute('position')) sources.push(object);
     });
-    if (!sources.length) return;
-
     const warmScene = new THREE.Scene();
-    const warmCamera = new THREE.OrthographicCamera(-100_000, 100_000, 100_000, -100_000, 0.01, 1_000_000);
-    warmCamera.position.set(0, 0, 100_000);
-    warmCamera.lookAt(0, 0, 0);
-    const uploadMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      side: THREE.DoubleSide,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    uploadMaterial.colorWrite = false;
-    warmScene.overrideMaterial = uploadMaterial;
-    const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, stencilBuffer: false });
-
-    try {
-      let cursor = 0;
-      while (cursor < sources.length) {
-        const sliceStartedAt = performance.now();
-        do {
-          const source = sources[cursor++];
-          const originalParent = source.parent;
-          if (!originalParent) continue;
-          const originalIndex = originalParent.children.indexOf(source);
-          const originalVisible = source.visible;
-          const originalFrustumCulled = source.frustumCulled;
-          const batched = source instanceof THREE.BatchedMesh ? source : null;
-          const originalPerObjectFrustumCulled = batched?.perObjectFrustumCulled;
-          const originalSortObjects = batched?.sortObjects;
-          try {
-            warmScene.add(source);
-            source.visible = true;
-            source.frustumCulled = false;
-            if (batched) {
-              batched.perObjectFrustumCulled = false;
-              batched.sortObjects = false;
-            }
-            const previousTarget = this.renderer.getRenderTarget();
-            try {
-              this.renderer.setRenderTarget(target);
-              this.renderer.render(warmScene, warmCamera);
-            } finally {
-              this.renderer.setRenderTarget(previousTarget);
-            }
-          } finally {
-            originalParent.add(source);
-            const currentIndex = originalParent.children.indexOf(source);
-            if (currentIndex >= 0) originalParent.children.splice(currentIndex, 1);
-            originalParent.children.splice(
-              THREE.MathUtils.clamp(originalIndex, 0, originalParent.children.length),
-              0,
-              source,
-            );
-            source.visible = originalVisible;
-            source.frustumCulled = originalFrustumCulled;
-            if (batched) {
-              batched.perObjectFrustumCulled = originalPerObjectFrustumCulled ?? true;
-              batched.sortObjects = originalSortObjects ?? true;
-            }
-          }
-        } while (cursor < sources.length && performance.now() - sliceStartedAt < 4);
-        if (cursor < sources.length) await this.waitForGpuWarmupFrame();
-        if (this.disposed || !this.isWebglReady()) return;
+    warmScene.matrixWorldAutoUpdate = false;
+    warmScene.environment = this.scene.environment;
+    warmScene.environmentIntensity = this.scene.environmentIntensity;
+    warmScene.fog = this.scene.fog;
+    const warmProxyGroup = new THREE.Group();
+    warmProxyGroup.matrixAutoUpdate = false;
+    warmScene.add(warmProxyGroup);
+    const envelope = detailRoot.parent;
+    const envelopeVisible = envelope?.visible;
+    if (envelope) envelope.visible = true;
+    this.scene.traverseVisible((object) => {
+      if (!(object instanceof THREE.Light)) return;
+      const light = object.clone(false);
+      object.updateWorldMatrix(true, false);
+      light.matrixAutoUpdate = false;
+      light.matrix.copy(object.matrixWorld);
+      light.matrixWorld.copy(object.matrixWorld);
+      // Use the already-owned shadow resources without generating another map.
+      if (object instanceof THREE.DirectionalLight && light instanceof THREE.DirectionalLight) {
+        light.target = object.target;
+        light.shadow.map = object.shadow.map;
+        light.shadow.matrix.copy(object.shadow.matrix);
       }
-    } finally {
-      warmScene.clear();
-      target.dispose();
-      uploadMaterial.dispose();
+      warmScene.add(light);
+    });
+    if (envelope) envelope.visible = envelopeVisible!;
+    const warmCamera = new THREE.OrthographicCamera(-100_000,100_000,100_000,-100_000,0.01,1_000_000);
+    warmCamera.position.set(0,0,100_000);
+    warmCamera.lookAt(0,0,0);
+    warmCamera.updateMatrixWorld();
+    const viewport = new THREE.Vector4();
+    const scissor = new THREE.Vector4();
+    for (let cursor = 0; cursor < sources.length;) {
+      if (this.disposed || !this.isWebglReady()) return;
+      const startedAt = performance.now();
+      do {
+        const object = sources[cursor++];
+        if (!object.parent) continue;
+        const visible = object.visible, culled = object.frustumCulled;
+        const savedChildren = object.children;
+        const batched = object instanceof THREE.BatchedMesh ? object : null;
+        const perObjectCulled = batched?.perObjectFrustumCulled, sorted = batched?.sortObjects;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        const writes = materials.map((material) => material.colorWrite);
+        this.renderer.getViewport(viewport);
+        this.renderer.getScissor(scissor);
+        const scissorTest = this.renderer.getScissorTest(), autoClear = this.renderer.autoClear;
+        const shadowUpdate = this.renderer.shadowMap.autoUpdate, shadowNeedsUpdate = this.renderer.shadowMap.needsUpdate;
+        const target = this.renderer.getRenderTarget();
+        try {
+          warmProxyGroup.children[0] = object;
+          if (savedChildren.length > 0) object.children = [];
+          object.visible = true;
+          object.frustumCulled = false;
+          if (batched) { batched.perObjectFrustumCulled = false; batched.sortObjects = false; }
+          materials.forEach((material) => { material.colorWrite = false; });
+          // The default framebuffer retains exactly the normal tone-mapping and
+          // output shader path. Disable color writes and limit coverage to one
+          // pixel; a separate render target silently creates different programs.
+          this.renderer.setRenderTarget(null);
+          this.renderer.setViewport(0,0,1,1);
+          this.renderer.setScissor(0,0,1,1);
+          this.renderer.setScissorTest(true);
+          this.renderer.autoClear = false;
+          this.renderer.shadowMap.autoUpdate = false;
+          this.renderer.shadowMap.needsUpdate = false;
+          this.renderer.render(warmScene,warmCamera);
+        } finally {
+          warmProxyGroup.children.length = 0;
+          if (savedChildren.length > 0) object.children = savedChildren;
+          materials.forEach((material,i) => { material.colorWrite = writes[i]; });
+          this.renderer.setRenderTarget(target);
+          this.renderer.setViewport(viewport);
+          this.renderer.setScissor(scissor);
+          this.renderer.setScissorTest(scissorTest);
+          this.renderer.autoClear = autoClear;
+          this.renderer.shadowMap.autoUpdate = shadowUpdate;
+          this.renderer.shadowMap.needsUpdate = shadowNeedsUpdate;
+          object.visible = visible;
+          object.frustumCulled = culled;
+          if (batched) { batched.perObjectFrustumCulled = perObjectCulled!; batched.sortObjects = sorted!; }
+        }
+      } while(cursor < sources.length && performance.now()-startedAt < 4);
+      if (cursor < sources.length) await this.waitForGpuWarmupFrame();
     }
+    warmProxyGroup.children.length = 0;
+    warmScene.clear();
   }
 
   private async compileGpuPrograms(compileRoot: THREE.Object3D): Promise<boolean> {
@@ -4713,96 +5005,70 @@ export class IslandWorld {
     });
   }
 
-  private async performPackageGpuWarmup(detailRoot: THREE.Group): Promise<void> {
+  private async performPackageGpuWarmup(detailRoot: THREE.Object3D): Promise<void> {
     if (this.disposed || !this.isWebglReady()) return;
-    const MAX_EAGER_SHADER_PROFILES = 32;
-    const representatives: THREE.Mesh[] = [];
-    const packageProfiles = new Set<string>();
-    detailRoot.traverseVisible((object) => {
-      if (!(object instanceof THREE.Mesh) || object.userData.gpuBatchSource === true) return;
-      const profile = this.getGpuWarmupProfile(object);
-      if (packageProfiles.has(profile)) return;
-      packageProfiles.add(profile);
-      if (!this.warmedGpuShaderProfiles.has(profile)) representatives.push(object);
-    });
-
-    const compileRepresentatives = representatives.slice(
-      0,
-      Math.max(0, MAX_EAGER_SHADER_PROFILES - this.warmedGpuShaderProfiles.size),
-    );
-    if (compileRepresentatives.length) {
-      const reservedProfiles = compileRepresentatives.map((object) => this.getGpuWarmupProfile(object));
-      reservedProfiles.forEach((profile) => this.warmedGpuShaderProfiles.add(profile));
+    const generation = this.webglRecoveryGeneration;
+    // A hidden incoming envelope still contributes its lights to the scene it
+    // will enter. Restore visibility before any await, so no partial package can render.
+    const envelope = detailRoot.parent;
+    const lightingProfile = () => {
+      const lights: string[] = [];
+      this.scene.traverseVisible((object) => {
+        if (object instanceof THREE.Light) lights.push(object.type + ':' + Number(object.castShadow));
+      });
+      return [lights.sort().join(','), this.scene.environment?.uuid ?? '', this.scene.fog?.constructor.name ?? '',
+        this.renderer.shadowMap.enabled, this.renderer.toneMapping, this.renderer.outputColorSpace, this.webglRecoveryGeneration].join('|');
+    };
+    const withIncomingLights = <T>(operation: () => T): T => {
+      const visible = envelope?.visible;
+      if (envelope) envelope.visible = true;
+      try { return operation(); }
+      finally { if (envelope) envelope.visible = visible!; }
+    };
+    const sceneProfile = withIncomingLights(lightingProfile);
+    const sourceSet = new Set<THREE.Mesh>();
+    const collect = (object: THREE.Object3D) => {
+      if (object instanceof THREE.Mesh
+        && object.userData.gpuBatchSource !== true
+        && object.userData.gpuBatchMetadataAnchor !== true
+        && object.userData.gpuAuthoredMetadataAnchor !== true) sourceSet.add(object);
+    };
+    // Incoming lights change shader variants for the already-visible world too.
+    // Warm those variants before the envelope swap instead of recompiling an
+    // entire island in the first normal frame after a light-bearing package enters.
+    this.scene.traverseVisible(collect);
+    detailRoot.traverseVisible(collect);
+    const sources = [...sourceSet];
+    const uploads: THREE.Mesh[] = [];
+    // Compile the real draw paths. A profile cap or a substitute box misses
+    // attributes, lighting and instancing variants, causing first-use stalls.
+    for (let cursor = 0; cursor < sources.length;) {
+      if (this.disposed || generation !== this.webglRecoveryGeneration || !this.isWebglReady()) return;
+      const candidates = sources.slice(cursor, cursor + 8);
+      cursor += candidates.length;
+      const pending = candidates.filter((object) => this.warmedRuntimeMeshes.get(object)
+        !== sceneProfile + '|' + this.getGpuWarmupProfile(object));
+      if (!pending.length) continue;
       const compileRoot = new THREE.Group();
-      compileRoot.traverse = (callback) => {
-        callback(compileRoot);
-        compileRepresentatives.forEach((object) => callback(object));
-      };
-      try {
-        const completed = await this.compileGpuPrograms(compileRoot);
-        if (!completed) {
-          reservedProfiles.forEach((profile) => this.warmedGpuShaderProfiles.delete(profile));
-          if (this.disposed || !this.isWebglReady()) return;
-          // A shared or replaced material may be disposed while this package
-          // is still needed. Retry its current materials before marking ready.
-          await this.waitForGpuWarmupFrame();
-          return this.performPackageGpuWarmup(detailRoot);
-        }
-      } catch (error) {
-        reservedProfiles.forEach((profile) => this.warmedGpuShaderProfiles.delete(profile));
-        throw error;
+      compileRoot.traverse = (visit) => { visit(compileRoot); pending.forEach(visit); };
+      const compilation = withIncomingLights(() => this.compileGpuPrograms(compileRoot));
+      if (!await compilation) {
+        if (this.disposed || generation !== this.webglRecoveryGeneration || !this.isWebglReady()) return;
+        await this.waitForGpuWarmupFrame();
+        return this.performPackageGpuWarmup(detailRoot);
       }
+      pending.forEach((object) => {
+        const profile = this.getGpuWarmupProfile(object);
+        this.warmedRuntimeMeshes.set(object, sceneProfile + '|' + profile);
+        uploads.push(object);
+      });
+      await this.waitForGpuWarmupFrame();
     }
-    if (this.disposed || !this.isWebglReady()) return;
-
-    // Complete one bounded offscreen GPU frame for the package before the
-    // atomic proxy/detail swap. Lightweight representatives exercise each new
-    // batching path while avoiding a 41-package full-geometry raster pass on
-    // the UI thread; actual package buffers upload lazily under normal frustum
-    // culling once their detail representation is active.
-    // A previously rendered profile is already GPU-warm. Re-rendering a fresh
-    // box for every package made Full Island activation scale with all 41
-    // packages without uploading any additional package geometry.
-    if (!compileRepresentatives.length) {
-      await this.warmPackageRuntimeBuffers(detailRoot);
-      return;
-    }
-    const warmScene = new THREE.Scene();
-    const warmCamera = new THREE.PerspectiveCamera(50, 1, 0.01, 100_000);
-    warmCamera.position.set(0, 0, 2);
-    warmCamera.lookAt(0, 0, 0);
-    warmScene.environment = this.scene.environment;
-    const warmSources = compileRepresentatives.slice(0, 4);
-    const warmMeshes = warmSources.map((source, index) => {
-      const result = this.createGpuWarmupMesh(source);
-      result.mesh.position.x = (index - (warmSources.length - 1) * 0.5) * 0.04;
-      warmScene.add(result.mesh);
-      return result;
-    });
-    if (!warmMeshes.length) {
-      await this.warmPackageRuntimeBuffers(detailRoot);
-      return;
-    }
-    const target = new THREE.WebGLRenderTarget(1, 1, {
-      depthBuffer: true,
-      stencilBuffer: false,
-    });
-    const previousTarget = this.renderer.getRenderTarget();
-    try {
-      this.renderer.setRenderTarget(target);
-      this.renderer.clear(true, true, false);
-      this.renderer.render(warmScene, warmCamera);
-    } finally {
-      this.renderer.setRenderTarget(previousTarget);
-      warmScene.clear();
-      warmMeshes.forEach((entry) => entry.dispose());
-      target.dispose();
-    }
-    await this.warmPackageRuntimeBuffers(detailRoot);
+    await this.warmPackageRuntimeBuffers(detailRoot, uploads);
   }
 
   private isWebglReady() {
-    return this.webglRecoveryPhase === 'ready';
+    return this.webglRecoveryPhase !== 'lost';
   }
 
   private resize() {
@@ -5070,6 +5336,11 @@ export class IslandWorld {
       previousLabel?.classList.remove('selected');
     }
     this.selectedId = id;
+    if (group.userData.constructionPending === true) {
+      void this.ensurePackageReady(id).then(() => {
+        if (this.selectedId === id && !this.disposed) this.select(id, source);
+      }).catch(() => undefined);
+    }
     this.selectionBoundsDirty = true;
     const packageId = this.worldStreaming.findPackageId(group);
     if (packageId) this.worldStreaming.prioritizeFullIslandPackage(packageId);
@@ -5107,6 +5378,8 @@ export class IslandWorld {
   }
 
   setMode(mode: ViewMode) {
+    if (this.pendingConstruction.size > 0 && (mode === 'walk' || mode === 'edit')) { this.requestedMode = mode; return; }
+    this.requestedMode = null;
     if (this.isSyntheticShoreActive()) this.exitSyntheticShore();
     const previousMode = this.mode;
     if (previousMode === 'edit' && mode !== 'edit') this.restoreEditDistrictIsolation();
@@ -5236,6 +5509,7 @@ export class IslandWorld {
         }
       }
       this.walkController.enter(preferredSpawn, entryDirection, focusedSpawn);
+      this.navigationDirty = false;
       this.renderer.domElement.style.cursor = 'crosshair';
     } else if (mode === 'plan') {
       this.camera.fov = 34;
@@ -5576,6 +5850,7 @@ export class IslandWorld {
   }
 
   enterInterior(id = this.selectedId, preserveCamera = false) {
+    if (this.pendingConstruction.size > 0) return false;
     if (!id || !this.canEnterInterior(id)) return false;
     if (this.mode !== 'edit') this.setMode('edit');
     if (this.activeInteriorBuildingId === id) return true;
@@ -6016,31 +6291,55 @@ export class IslandWorld {
     // shared GPU animation profiles in runtime batches.
     const MAX_ACTIVE_ANIMATIONS = this.worldStreaming.isFullIslandDetail() ? 120 : 250;
     const residentPackageIds = this.worldStreaming.getResidentPackageIdsByPriority();
+    const inViewPackageIds = this.visiblePackageIdSet.size > 0
+      ? residentPackageIds.filter((packageId) => this.visiblePackageIdSet.has(packageId))
+      : residentPackageIds;
     const eligible: THREE.Object3D[] = [];
     for (const object of this.globalAnimatedObjects) {
       if (isEffectivelyVisible(object) || object.userData.runtimeBatchedAnimation === true) eligible.push(object);
       if (eligible.length >= MAX_ACTIVE_ANIMATIONS) break;
     }
-    for (const packageId of residentPackageIds) {
-      const packageObjects = this.animatedObjectsByPackage.get(packageId) ?? [];
-      for (const object of packageObjects) {
-        if (isEffectivelyVisible(object) || object.userData.runtimeBatchedAnimation === true) eligible.push(object);
-        if (eligible.length >= MAX_ACTIVE_ANIMATIONS) break;
-      }
+    // Pass 1: include all landmark animations for every in-view resident package
+    // so no visible district has its key motion starved by a neighbor.
+    for (const packageId of inViewPackageIds) {
       if (eligible.length >= MAX_ACTIVE_ANIMATIONS) break;
+      const packageObjects = this.animatedObjectsByPackage.get(packageId);
+      if (!packageObjects) continue;
+      for (const object of packageObjects) {
+        if (String(object.userData.runtimeAnimationTier ?? 'landmark') !== 'landmark') continue;
+        if (isEffectivelyVisible(object) || object.userData.runtimeBatchedAnimation === true) {
+          eligible.push(object);
+          if (eligible.length >= MAX_ACTIVE_ANIMATIONS) break;
+        }
+      }
+    }
+    // Pass 2: distribute remaining budget across secondary animations in round-robin
+    // order across in-view packages so all visible districts animate smoothly.
+    if (eligible.length < MAX_ACTIVE_ANIMATIONS && inViewPackageIds.length > 0) {
+      const secondaryCursors = new Array<number>(inViewPackageIds.length).fill(0);
+      let anyRemaining = true;
+      while (eligible.length < MAX_ACTIVE_ANIMATIONS && anyRemaining) {
+        anyRemaining = false;
+        for (let pkgIndex = 0; pkgIndex < inViewPackageIds.length; pkgIndex += 1) {
+          if (eligible.length >= MAX_ACTIVE_ANIMATIONS) break;
+          const packageObjects = this.animatedObjectsByPackage.get(inViewPackageIds[pkgIndex]);
+          if (!packageObjects) continue;
+          let cursor = secondaryCursors[pkgIndex];
+          while (cursor < packageObjects.length) {
+            const candidate = packageObjects[cursor++];
+            if (String(candidate.userData.runtimeAnimationTier ?? 'landmark') === 'landmark') continue;
+            if (isEffectivelyVisible(candidate) || candidate.userData.runtimeBatchedAnimation === true) {
+              eligible.push(candidate);
+              anyRemaining = true;
+              break;
+            }
+          }
+          secondaryCursors[pkgIndex] = cursor;
+        }
+      }
     }
     this.activeAnimationCount = eligible.length;
-    const secondaryTick = Math.floor(this.elapsed * this.fullIslandSecondaryAnimationHz);
-    const updateSecondary = secondaryTick !== this.lastSecondaryAnimationTick;
-    if (updateSecondary) this.lastSecondaryAnimationTick = secondaryTick;
-    const primaryPackageId = residentPackageIds[0] ?? null;
-    return eligible.filter((object) => {
-      const packageId = object.userData.runtimeAnimationPackageId as string | null | undefined;
-      const animationTier = String(object.userData.runtimeAnimationTier ?? 'landmark');
-      return !packageId
-        || (packageId === primaryPackageId && animationTier === 'landmark')
-        || updateSecondary;
-    });
+    return eligible;
   }
 
   getWeather() {
@@ -6966,8 +7265,13 @@ export class IslandWorld {
     ].join('|');
   }
 
-  private getMediumFullStandardMaterial(material: THREE.MeshPhysicalMaterial) {
-    const signature = this.mediumFullMaterialSignature(material);
+  private getMediumFullStandardMaterial(material: THREE.MeshPhysicalMaterial, object: THREE.Mesh) {
+    const drawVariant = [object.type,
+      object instanceof THREE.InstancedMesh && Boolean(object.instanceColor),
+      object instanceof THREE.BatchedMesh && Boolean((object as THREE.BatchedMesh & { _colorsTexture?: THREE.Texture })._colorsTexture),
+      Object.entries(object.geometry.attributes).map(([name, attribute]) => `${name}:${attribute.itemSize}`).sort().join(','),
+    ].join(':');
+    const signature = `${drawVariant}|${this.mediumFullMaterialSignature(material)}`;
     const cached = this.mediumFullCanonicalMaterials.get(signature);
     if (cached) return cached;
 
@@ -7039,7 +7343,7 @@ export class IslandWorld {
           return candidate;
         }
         changed = true;
-        return this.getMediumFullStandardMaterial(candidate);
+        return this.getMediumFullStandardMaterial(candidate, object);
       });
       if (!changed) return;
       const optimized = Array.isArray(original) ? optimizedMaterials : optimizedMaterials[0];
@@ -7374,6 +7678,7 @@ export class IslandWorld {
    * and browser sandbox edits are never merged back into that world.
    */
   createUnrealBootstrapManifest(): UnrealWorldManifest {
+    if (!this.projectReady) throw new Error('Await island.ready before exporting the complete world manifest.');
     this.modelRoot.updateWorldMatrix(true, true);
     const packages = this.worldStreaming.getSnapshot().packages.map((pkg) => ({
       id: pkg.id,
@@ -7459,6 +7764,7 @@ export class IslandWorld {
   }
 
   downloadUnrealBootstrapManifest(filename = 'world.manifest.json') {
+    if (!this.projectReady) { void this.ready.then(() => this.downloadUnrealBootstrapManifest(filename)).catch(() => undefined); return; }
     const manifest = this.createUnrealBootstrapManifest();
     downloadBlob(
       new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }),
@@ -7467,6 +7773,7 @@ export class IslandWorld {
   }
 
   async createUnrealPlaceholderGlb(entityId: string) {
+    await this.ready;
     if (entityId === academicBuildingSelectableId('ashcroft-grand-library')) {
       this.ensureCerebrumLibraryMounted('editing');
     }
@@ -7541,6 +7848,7 @@ export class IslandWorld {
     const collisionSpatialIndex = this.walkController.getNavigationSpatialIndexSnapshot();
     const targetFps = this.worldStreaming.isFullIslandDetail() && this.graphicsQuality === 'medium' ? 60 : 30;
     return {
+      loading: this.getLoadingSnapshot(),
       visibleMeshes,
       geometries: geometries.size,
       rendererGeometries: this.renderer.info.memory.geometries,
@@ -8167,6 +8475,13 @@ export class IslandWorld {
   }
 
   async saveProjectToLocalStorage(manual = false) {
+    await this.ready;
+    return this.commitProjectToLocalStorage(manual);
+  }
+
+  /** Startup migrations commit only after the complete authored graph and assets hydrate. */
+  private async commitProjectToLocalStorage(manual = false) {
+    if (this.disposed) throw new DOMException('Island disposed', 'AbortError');
     if (this.autosaveTimer !== null) {
       window.clearTimeout(this.autosaveTimer);
       this.autosaveTimer = null;
@@ -8194,6 +8509,7 @@ export class IslandWorld {
   }
 
   async restoreSavedCheckpoint() {
+    await this.ready;
     // Never fall back to a newer autosave: this action explicitly means the
     // protected checkpoint. Validate it before changing the live scene.
     const checkpoint = await this.persistence.loadManualProject();
@@ -8267,7 +8583,7 @@ export class IslandWorld {
       if (!this.loadProject(payload, reuseAuthoredDefaults)) return false;
       await this.restoreImportedAssets(payload);
       if (legacy || !stored || migrateSpecializedDistricts || migrateEntryLogistics) {
-        await this.saveProjectToLocalStorage(false);
+        await this.commitProjectToLocalStorage(false);
       }
       this.persistenceSnapshot = await this.persistence.getSnapshot();
       this.notifyPersistenceChange();
@@ -8287,10 +8603,10 @@ export class IslandWorld {
       console.error('Error loading saved project on init', error);
       this.callbacks.onError?.('The saved project could not be loaded; authored defaults remain active.', error);
     } finally {
+      if (this.disposed) return;
       this.persistenceHydrating = false;
       this.persistenceSnapshot = await this.persistence.getSnapshot();
       this.notifyPersistenceChange();
-      this.callbacks.onReady?.();
     }
   }
 
@@ -8343,6 +8659,7 @@ export class IslandWorld {
   }
 
   loadProject(payload: any, reuseAuthoredDefaults = false): boolean {
+    if (!this.projectReady && !reuseAuthoredDefaults) return false;
     const isLegacyV1 = payload?.schema === 'youtopy.lab-island/1.0';
     const isV2 = payload?.schema === PROJECT_SCHEMA_V2;
     if (!payload || (!isLegacyV1 && !isV2) || !Array.isArray(payload.objects)) return false;
@@ -8862,6 +9179,7 @@ export class IslandWorld {
   }
 
   resetObject(id: string) {
+    if (!this.projectReady) { void this.ready.then(() => this.resetObject(id)).catch(() => undefined); return; }
     const group = this.objectGroups.get(id);
     const initial = this.initialTransforms.get(id);
     if (!group || !initial) return;
@@ -8959,6 +9277,7 @@ export class IslandWorld {
   }
 
   async importFiles(files: readonly File[]) {
+    await this.ready;
     if (!files.length) return [];
     const objectUrls = new Map<string, string>();
     files.forEach((file) => objectUrls.set(file.name.toLowerCase(), URL.createObjectURL(file)));
@@ -9599,6 +9918,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
     writeFile: ProductionExportWriter,
     onProgress?: (progress: ProductionExportProgress) => void,
   ): Promise<ProductionExportSummary> {
+    await this.ready;
     if (this.productionExportActive) throw new Error('A Production export is already running.');
     this.productionExportActive = true;
     // Production serialization uses authored authority roots. Restore the live
@@ -9711,6 +10031,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   }
 
   async exportGLB(filename = 'YouTopy_Lab_Island.glb') {
+    await this.ready;
     const previousProductionExportActive = this.productionExportActive;
     this.productionExportActive = true;
     this.applyFullIslandMaterialPolicy();
@@ -9747,6 +10068,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   }
 
   exportProject(filename = 'YouTopy_Lab_Island.project.json') {
+    if (!this.projectReady) { void this.ready.then(() => this.exportProject(filename)).catch(() => undefined); return; }
     const payload = {
       ...this.buildProjectPayload(),
       sourceSketch: 'YT_LabIsland_Ideas1.png',
@@ -9759,6 +10081,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   }
 
   async exportProjectBundle(filename = 'YouTopy_Lab_Island.project.zip') {
+    await this.ready;
     const payload = this.buildProjectPayload();
     const records = await this.persistence.getReferencedAssets(payload);
     const serializedProject = JSON.stringify(payload, null, 2);
@@ -9781,6 +10104,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   }
 
   async importProjectBundle(file: File) {
+    await this.ready;
     const archive = unzipSync(new Uint8Array(await file.arrayBuffer()));
     const projectEntry = archive['project.json']
       ?? Object.entries(archive).find(([path]) => path.endsWith('/project.json'))?.[1];
@@ -9829,6 +10153,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   }
 
   async restoreWelcomeDistrictDefaults() {
+    await this.ready;
     this.saveUndoState();
     const payload = this.buildProjectPayload();
     const welcomeIds = new Set([
@@ -9852,6 +10177,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
   }
 
   async clearPersistedProjectForCurrentBuild() {
+    await this.ready;
     if (this.autosaveTimer !== null) {
       window.clearTimeout(this.autosaveTimer);
       this.autosaveTimer = null;
@@ -10045,6 +10371,7 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
       + streaming.gpuBatching.estimatedTextureBytes;
     return {
       application: 'YouTopy Lab Island spatial editor',
+      loading: this.getLoadingSnapshot(),
       coordinateSystem: 'origin at central megabuilding; +X east, +Y up, +Z south; 1 world unit = 10 metres',
       mode: this.mode,
       atmosphere: {
@@ -10608,6 +10935,11 @@ included. See 00_PRODUCTION_MANIFEST.json for the authoritative file list.
 
   dispose() {
     this.disposed = true;
+    const cancellation = new DOMException('Island disposed during preparation', 'AbortError');
+    this.constructionAbort.abort(cancellation);
+    this.rejectReady(cancellation);
+    this.packageConstructionWaiters.forEach((waiters) => waiters.forEach((waiter) => waiter.reject(cancellation)));
+    this.packageConstructionWaiters.clear();
     this.exitSyntheticShore();
     if (this.autosaveTimer !== null) {
       window.clearTimeout(this.autosaveTimer);

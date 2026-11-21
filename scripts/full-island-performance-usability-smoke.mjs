@@ -7,7 +7,7 @@ const chrome = process.env.PLAYWRIGHT_BROWSER_PATH
   ?? process.env.PLAYWRIGHT_CHROME_EXECUTABLE
   ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const TARGET_PACKAGE_COUNT = 41;
-const TARGET_BUILDING_COUNT = 257;
+const TARGET_BUILDING_COUNT = 410;
 const COLLECT_DIAGNOSTICS = process.env.FULL_ISLAND_COLLECT_DIAGNOSTICS === '1';
 const diagnosticFailures = [];
 
@@ -57,6 +57,8 @@ try {
     && window.render_game_to_text,
   ));
   await page.waitForSelector('#loading-screen', { state: 'hidden' });
+  await page.evaluate(() => window.labIsland.ready);
+  await page.locator('#island-menu-toggle').click({ timeout: 10000 });
   await page.evaluate(() => window.labIsland.advanceTime(350));
   await page.waitForTimeout(150);
 
@@ -82,6 +84,9 @@ try {
       chipControls: chip?.getAttribute('aria-controls') ?? null,
       chipExpanded: chip?.getAttribute('aria-expanded') ?? null,
       cardInitiallyHidden: Boolean(card?.hidden),
+      inlineStatusVisible: !card?.hidden && !document.querySelector('#island-menu')?.hidden,
+      menuControls: document.querySelector('#island-menu-toggle')?.getAttribute('aria-controls'),
+      menuExpanded: document.querySelector('#island-menu-toggle')?.getAttribute('aria-expanded'),
       nativeProgress: progress?.tagName === 'PROGRESS',
       progressMaximum: Number(progress?.getAttribute('max')),
       liveRegion: announcer?.getAttribute('aria-live') ?? null,
@@ -96,10 +101,9 @@ try {
     || !accessibility.toggleDescribedBy.includes('full-island-detail-status')
     || !accessibility.toggleTarget
     || accessibility.toggleTarget.height < 44
-    || !accessibility.chipVisible
-    || accessibility.chipControls !== 'full-island-status-card'
-    || accessibility.chipExpanded !== 'false'
-    || !accessibility.cardInitiallyHidden
+    || !accessibility.inlineStatusVisible
+    || accessibility.menuControls !== 'island-menu'
+    || accessibility.menuExpanded !== 'true'
     || !accessibility.nativeProgress
     || accessibility.progressMaximum !== TARGET_PACKAGE_COUNT
     || accessibility.liveRegion !== 'polite'
@@ -121,7 +125,8 @@ try {
   const priorityPackageId = 'forensic-cyberforensic-lab';
   await page.evaluate((packageId) => window.labIsland.prioritizeFullIslandPackage(packageId), priorityPackageId);
   const activationStartedAt = performance.now();
-  await page.locator('#full-island-detail').check({ force: true });
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
+  await page.locator('#full-island-detail').check();
   const lifecycleSamples = [];
   let fullReady = false;
   while (!fullReady && performance.now() - activationStartedAt < 180_000) {
@@ -368,7 +373,7 @@ try {
     }, null, 2)}`);
   }
 
-  await page.locator('#full-island-status-chip').click();
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
   await page.waitForFunction(() => document.querySelector('#full-island-status-card')?.hidden === false);
   const readyUi = await page.evaluate(() => {
     const text = (selector) => document.querySelector(selector)?.textContent?.trim() ?? '';
@@ -376,7 +381,7 @@ try {
     return {
       state: document.querySelector('#full-island-detail-monitor')?.dataset.state,
       chip: text('#full-island-status-chip-label'),
-      expanded: document.querySelector('#full-island-status-chip')?.getAttribute('aria-expanded'),
+      expanded: document.querySelector('#island-menu-toggle')?.getAttribute('aria-expanded'),
       progress: { value: Number(progress?.value), maximum: Number(progress?.max) },
       summary: text('#full-island-status-summary'),
       renderer: text('#full-island-renderer'),
@@ -415,13 +420,14 @@ try {
         id,
         rowPresent: Boolean(row),
         expandable: Boolean(toggle),
+        hasBuildings: world.getDefinitions().some((definition) => definition.parentDistrictId === id),
         readiness: readiness?.textContent?.trim() ?? '',
       };
     });
     return { rows };
   });
   if (atlas.rows.length !== 35
-    || atlas.rows.some((row) => !row.rowPresent || !row.expandable || !/ready/i.test(row.readiness))) {
+    || atlas.rows.some((row) => !row.rowPresent || row.expandable !== row.hasBuildings || !/ready/i.test(row.readiness))) {
     failOrCollect(`Atlas district readiness/expandability failed: ${JSON.stringify(atlas, null, 2)}`);
   }
 
@@ -429,6 +435,10 @@ try {
   const atlasNavigation = await page.evaluate(async () => {
     const districtId = 'forensic-cyberforensic-lab';
     const world = window.labIsland;
+    const openMenu = () => {
+      const menu = document.querySelector('#island-menu-toggle');
+      if (menu?.getAttribute('aria-expanded') !== 'true') menu?.click();
+    };
     const districtRow = document.querySelector(`[data-id="${CSS.escape(districtId)}"]`);
     const rowContainer = districtRow?.closest('.atlas-district-row, [data-district-row]') ?? districtRow?.parentElement;
     const toggle = districtRow?.matches('[aria-expanded]') ? districtRow : rowContainer?.querySelector('[aria-expanded]');
@@ -443,6 +453,8 @@ try {
     const first = candidates[0];
     first?.click();
     await new Promise((resolve) => requestAnimationFrame(resolve));
+    openMenu();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const selectedFirst = JSON.parse(window.render_game_to_text()).selected?.id ?? null;
     const navigation = document.querySelector('#building-navigation');
     const navigationVisible = Boolean(navigation && !navigation.hidden && navigation.getClientRects().length > 0);
@@ -450,6 +462,7 @@ try {
     document.querySelector('#next-building')?.click();
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const selectedNext = JSON.parse(window.render_game_to_text()).selected?.id ?? null;
+    openMenu();
     document.querySelector('#previous-building')?.click();
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const selectedPrevious = JSON.parse(window.render_game_to_text()).selected?.id ?? null;
@@ -496,10 +509,12 @@ try {
   console.log(`Overview telemetry: ${stats.drawCalls} calls, ${stats.triangles} triangles, ${stats.textureCount} textures, ${stats.streaming.gpuBatching.batchCount} batches, ${stats.activeAnimationNodes} CPU animations, ${performanceAudit.liveAuthoredSources} live authored sources.`);
   if (stats.streaming.loadedPackageCount !== TARGET_PACKAGE_COUNT
     || stats.streaming.fullIslandDetailProgress.ready !== TARGET_PACKAGE_COUNT
-    || stats.streaming.gpuBatching.batchCount > 700
-    || stats.textureCount > 400
-    || stats.triangles > 3_000_000
-    || stats.drawCalls > 1_500
+    // Match the current Corporate Core / complete authored-island budgets
+    // shared with full-island-detail-smoke.mjs, rather than the retired 257-building scene.
+    || stats.streaming.gpuBatching.batchCount > 970
+    || stats.textureCount > 690
+    || stats.triangles > 4_600_000
+    || stats.drawCalls > 1_680
     || stats.activeAnimationNodes > 120
     || performanceAudit.liveAuthoredSources !== 0
     || stats.frameTiming.targetFps !== 60
@@ -525,7 +540,8 @@ try {
     }, null, 2)}`);
   }
 
-  await page.locator('#performance-toggle').click();
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
+  await page.locator('#performance-toggle').click({ timeout: 10000 });
   const performanceHud = await page.evaluate(() => ({
     visible: !document.querySelector('#debug-stats')?.hidden,
     text: document.querySelector('#debug-stats')?.textContent ?? '',
@@ -559,7 +575,7 @@ try {
     failOrCollect(`Full-detail failure UI failed: ${JSON.stringify(errorUi, null, 2)}`);
   }
   if (await page.locator('#full-island-status-card').getAttribute('hidden') !== null) {
-    await page.locator('#full-island-status-chip').click();
+    await page.locator('#island-menu-toggle').click();
     await page.waitForFunction(() => document.querySelector('#full-island-status-card')?.hidden === false);
   }
   await page.locator('#full-island-retry').click();

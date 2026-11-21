@@ -48,6 +48,7 @@ try {
     && window.render_game_to_text,
   ));
   await page.waitForSelector('#loading-screen', { state: 'hidden' });
+  await page.evaluate(() => window.labIsland.ready);
   await page.evaluate(() => {
     const world = window.labIsland;
     world.setMode('explore');
@@ -141,7 +142,8 @@ try {
   }
   await page.screenshot({ path: `${OUTPUT}/default-close-complete-buildings.png`, fullPage: true });
 
-  await page.locator('#full-island-detail').check({ force: true });
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
+  await page.locator('#full-island-detail').check();
   await page.waitForFunction((targetPackageCount) => {
     const streaming = window.labIsland.getStreamingSnapshot();
     return streaming.fullIslandDetailReady === true
@@ -325,10 +327,10 @@ try {
     world.controls.update();
     document.querySelector('.toast-region')?.setAttribute('style', 'display:none');
   });
-  await page.locator('#atmosphere-toggle').click();
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
   await settle(900);
   await page.screenshot({ path: `${OUTPUT}/corporate-core-full-detail-explore-stadium-lights.png`, fullPage: true });
-  await page.locator('#atmosphere-menu-close').click();
+  await page.locator('#island-menu-close').click();
   await page.evaluate(() => {
     const world = window.labIsland;
     world.setCorporateCorePlazaLightStrength(1);
@@ -388,7 +390,8 @@ try {
     throw new Error(`Slow-frame warning or never-disable behavior failed: ${JSON.stringify(warningAudit)}`);
   }
 
-  await page.locator('#full-island-detail').uncheck({ force: true });
+  if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
+  await page.locator('#full-island-detail').uncheck();
   await page.waitForFunction(() => {
     const streaming = window.labIsland.getStreamingSnapshot();
     return streaming.detailPolicy === 'streamed' && streaming.loadedPackageCount <= 8;

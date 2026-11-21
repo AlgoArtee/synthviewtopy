@@ -1,0 +1,18 @@
+[
+  {
+    "type": "console.error",
+    "text": "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. CityRoundedBoxGeometry"
+  },
+  {
+    "type": "console.error",
+    "text": "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. CityRoundedBoxGeometry"
+  },
+  {
+    "type": "console.error",
+    "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+  },
+  {
+    "type": "console.error",
+    "text": "Unable to open room: TypeError: Cannot read properties of null (reading 'morphAttributes')\n    at Mesh.updateMorphTargets (http://127.0.0.1:5178/node_modules/.vite/deps/chunk-PBYUDW6A.js?v=64f55837:11706:38)\n    at new Mesh (http://127.0.0.1:5178/node_modules/.vite/deps/chunk-PBYUDW6A.js?v=64f55837:11686:10)\n    at createCityWallTable (http://127.0.0.1:5178/src/apartments/osCityWallTable.ts?t=1792862255142:122:18)\n    at buildOsCityApartment (http://127.0.0.1:5178/src/apartments/osCityApartment.ts?t=1792862255142:190:21)\n    at buildOsCityApartment.next (<anonymous>)\n    at Module.loadOsCityApartment (http://127.0.0.1:5178/src/apartments/osCityApartment.ts?t=1792862255142:43:20)\n    at async startApartment (http://127.0.0.1:5178/src/apartments/room.ts?t=1792862255142:235:18)"
+  }
+]

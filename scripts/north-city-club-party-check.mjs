@@ -21,10 +21,14 @@ try{
  await time('evening');club=(await state()).neonClub;check(club.stairs.neonEmission>1&&club.stairs.rimEmission>1&&club.stairs.lampIntensities.every(v=>v===26),'Evening lights every stair line, terrace rim and all three brighter wall lamps');
  await show();await page.locator('#city-club-open').click();await page.locator('#city-club-dancers').focus();await page.keyboard.press('Space');
  club=(await state()).neonClub;check(club.dancersEnabled&&club.dancers.count===15&&club.dancers.drawCalls===5,'Club menu keyboard toggle adds the terrace and rooftop crowd with five instanced batches');await close();
+ const terraceGuests=club.dancers.residents.filter(r=>r.area==='terrace'),dancers=terraceGuests.filter(r=>r.activity==='dancing');
+ const layouts=[0,1,2].map(level=>JSON.stringify(dancers.filter(r=>r.level===level).map(r=>[r.position[0],r.position[2],r.heading])));
+ check(new Set(layouts).size===3&&new Set(dancers.map(r=>r.danceStyle)).size===3&&new Set(dancers.map(r=>r.tempo)).size===6,'Each landing has a distinct arrangement, with three dance styles and individual timing',dancers);
+ check(new Set(terraceGuests.filter(r=>r.activity==='relaxing').map(r=>JSON.stringify([r.position[0],r.position[2]]))).size===3,'Relaxed guests also occupy different spots on each landing');
  const pose=()=>page.evaluate(()=>{const g=window.__qaRoom.neonClub.group.getObjectByName('Neon Loop Club · terrace dancers');return {torsos:Array.from(g.getObjectByName('Club dancers · torsos').instanceMatrix.array),shoes:Array.from(g.getObjectByName('Club dancers · grounded shoes').instanceMatrix.array)};});
  const before=await pose();await page.waitForTimeout(1200);const after=await pose();check(before.torsos.some((v,i)=>v!==after.torsos[i])&&before.shoes.every((v,i)=>v===after.shoes[i]),'Native dancing moves the bodies while every shoe stays planted');
  await view([78,-27,-16],[72.3,-31.2,-35.3],'stair-lights-evening');
- await time('night');await view([75.5,-31.2,-29],[74,-32.7,-37],'dancers-close-night');
+ await time('night');await view([78,-25,-14],[72.3,-29.5,-35.3],'varied-stair-landings-night');await view([75.5,-31.2,-29],[74,-32.7,-37],'dancers-close-night');
  const geometry=await page.evaluate(async()=>{
   const THREE=await import('/node_modules/three/build/three.module.js'),{createCityClubDancers}=await import('/src/apartments/osCityClubDancers.ts'),{createCityNeonAtmosphere}=await import('/src/apartments/osCityNeonAtmosphere.ts');
   const club=window.__qaRoom.neonClub,root=club.group,stairs=root.getObjectByName('Neon Loop Club · connected stairs and dance terraces'),rig=createCityClubDancers(club.getSnapshot().stairs.terraces,createCityNeonAtmosphere('Dancer verification'));rig.group.visible=true;
@@ -33,16 +37,16 @@ try{
   for(let frame=0;frame<600;frame++){
    rig.update(.05,false,frame<300?96:120);bounds.forEach(b=>b.makeEmpty());
    for(let i=0;i<residents.length;i++){
-    for(const mesh of rig.group.children){const per=mesh.count/residents.length,verts=mesh.geometry.attributes.position;for(let n=0;n<per;n++){mesh.getMatrixAt(i*per+n,matrix);for(let v=0;v<verts.count;v++)bounds[i].expandByPoint(point.fromBufferAttribute(verts,v).applyMatrix4(matrix));}}
+    for(const mesh of rig.group.children.filter(m=>m.isInstancedMesh)){const per=mesh.count/residents.length,verts=mesh.geometry.attributes.position;for(let n=0;n<per;n++){mesh.getMatrixAt(i*per+n,matrix);for(let v=0;v<verts.count;v++)bounds[i].expandByPoint(point.fromBufferAttribute(verts,v).applyMatrix4(matrix));}}
     const b=bounds[i];minRailClearance=Math.min(minRailClearance,b.min.x-3.05,9.1-b.max.x,b.min.z-7.56,11.06-b.max.z);minGateClearance=Math.min(minGateClearance,residents[i].activity==='relaxing'?10.4-b.max.z:b.min.x-6.55);
-    if(i<6&&i%2)minPairGap=Math.min(minPairGap,b.min.x-bounds[i-1].max.x);
+    for(let j=0;j<i;j++)if(residents[j].level===residents[i].level){const other=bounds[j];minPairGap=Math.min(minPairGap,Math.max(b.min.x-other.max.x,other.min.x-b.max.x,b.min.z-other.max.z,other.min.z-b.max.z));}
     for(let n=0;n<8;n++){bones.getMatrixAt(i*8+n,matrix);const actual=new THREE.Vector3().setFromMatrixColumn(matrix,1).length(),expected=n%4<2?.405:n%4===2?.31:.29;maxBoneError=Math.max(maxBoneError,Math.abs(actual-expected));}
     if(frame===0)for(let n=0;n<2;n++){feet.getMatrixAt(i*2+n,matrix);point.setFromMatrixPosition(matrix);point.y-=.045;const floor=point.clone();root.localToWorld(point);ray.set(point.clone().add(new THREE.Vector3(0,.06,0)),new THREE.Vector3(0,-1,0));const hit=ray.intersectObject(stairs,true)[0];maxFootGap=Math.max(maxFootGap,hit?Math.abs(root.worldToLocal(hit.point.clone()).y-floor.y):Infinity);}
    }
   }
   const feetFixed=feet.instanceMatrix.array.every((v,i)=>v===fixed[i]),old=bones.instanceMatrix.array.slice();rig.update(3,true);const reducedFrozen=bones.instanceMatrix.array.every((v,i)=>v===old[i]);
   const phase=rig.snapshot().beatPhase;rig.group.visible=false;rig.update(3);const hiddenFrozen=rig.snapshot().beatPhase===phase;
-  let geometryDisposals=0,materialDisposals=0;const materials=new Set();rig.group.children.forEach(m=>{m.geometry.addEventListener('dispose',()=>geometryDisposals++);materials.add(m.material);});materials.forEach(m=>m.addEventListener('dispose',()=>materialDisposals++));rig.dispose();rig.dispose();rig.update(10);
+  let geometryDisposals=0,materialDisposals=0;const materials=new Set();rig.group.children.filter(m=>m.isInstancedMesh).forEach(m=>{m.geometry.addEventListener('dispose',()=>geometryDisposals++);materials.add(m.material);});materials.forEach(m=>m.addEventListener('dispose',()=>materialDisposals++));rig.dispose();rig.dispose();rig.update(10);
   return {minRailClearance,minGateClearance,minPairGap,maxFootGap,maxBoneError,feetFixed,reducedFrozen,hiddenFrozen,geometryDisposals,materialDisposals,residents};
  });report.geometry=geometry;
  check(geometry.feetFixed&&geometry.maxFootGap<.013&&geometry.maxBoneError<.00001,'Half a minute of dancing preserves actual deck contact and fixed limb lengths',geometry);

@@ -1,3 +1,4 @@
+import { finishBuild, eachBuildStep, mapBuildSteps, traverseBuildSteps, type BuildSteps } from './cooperativeBuild';
 import * as THREE from 'three';
 
 export type AcademicTreeSeason = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -552,53 +553,85 @@ function addSeasonColors(mesh: THREE.InstancedMesh, entries: readonly InstanceDa
   mesh.userData.academicTreeFoliage = true;
 }
 
-function createTreeLevels(records: readonly AcademicTreeRecord[]) {
+function *createTreeLevelsSteps(records: readonly AcademicTreeRecord[]) {
   const near = new THREE.Group();
+  yield;
   near.name = 'ACADEMIC__ARBORETUM_LOD_NEAR_VETERAN_DETAIL';
+  yield;
   near.userData.academicTreeLodLevel = 'near';
+  yield;
   near.userData.academicTreeLodTier = 'near';
+  yield;
   const mid = new THREE.Group();
+  yield;
   mid.name = 'ACADEMIC__ARBORETUM_LOD_MID_SILHOUETTES';
+  yield;
   mid.userData.academicTreeLodLevel = 'mid';
+  yield;
   mid.userData.academicTreeLodTier = 'mid';
+  yield;
   const far = new THREE.Group();
+  yield;
   far.name = 'ACADEMIC__ARBORETUM_LOD_FAR_CANOPY';
+  yield;
   far.userData.academicTreeLodLevel = 'far';
+  yield;
   far.userData.academicTreeLodTier = 'far';
+  yield;
 
-  const barkMaterials = Object.fromEntries((['fissured', 'smooth', 'mottled', 'fibrous', 'conifer'] as BarkFamily[]).map((family) => [family, barkMaterial(family)])) as Record<BarkFamily, THREE.MeshStandardMaterial>;
-  const branchMaterials = Object.fromEntries((['fissured', 'smooth', 'mottled', 'fibrous', 'conifer'] as BarkFamily[]).map((family) => {
+  const barkMaterials = Object.fromEntries((yield* mapBuildSteps((['fissured', 'smooth', 'mottled', 'fibrous', 'conifer'] as BarkFamily[]), (family) => [family, barkMaterial(family)]))) as Record<BarkFamily, THREE.MeshStandardMaterial>;
+  yield;
+  const branchMaterials = Object.fromEntries((yield* mapBuildSteps((['fissured', 'smooth', 'mottled', 'fibrous', 'conifer'] as BarkFamily[]), (family) => {
     const material = windMaterial(`Academic wind-bent ${family} secondary branches`, `#${barkMaterials[family].color.getHexString()}`);
     material.map = barkMaterials[family].map;
     material.bumpMap = barkMaterials[family].bumpMap;
     material.bumpScale = barkMaterials[family].bumpScale;
     return [family, material];
-  })) as Record<BarkFamily, THREE.MeshStandardMaterial>;
+  }))) as Record<BarkFamily, THREE.MeshStandardMaterial>;
+  yield;
   const foliageMaterial = windMaterial('Academic species foliage with asynchronous wind');
+  yield;
   const mossMaterial = treeMaterial('Academic veteran-tree moss', '#31402f');
+  yield;
   const ivyMaterial = treeMaterial('Academic restrained climbing ivy', '#23362b');
+  yield;
   const deadwoodMaterial = treeMaterial('Academic silvered deadwood', '#6b6155');
+  yield;
   const hollowMaterial = treeMaterial('Academic tree hollows and old pruning scars', '#17130f');
+  yield;
 
   const nearTrunks = new Map<BarkFamily, InstanceDatum[]>();
+  yield;
   const nearBranches = new Map<BarkFamily, InstanceDatum[]>();
+  yield;
   const midTrunks = new Map<BarkFamily, InstanceDatum[]>();
+  yield;
   const farTrunks = new Map<BarkFamily, InstanceDatum[]>();
+  yield;
   const nearCrowns = new Map<CrownHabit, InstanceDatum[]>();
+  yield;
   const midCrowns = new Map<CrownHabit, InstanceDatum[]>();
+  yield;
   const farCrowns = new Map<CrownHabit, InstanceDatum[]>();
+  yield;
   const roots: InstanceDatum[] = [];
+  yield;
   const moss: InstanceDatum[] = [];
+  yield;
   const ivy: InstanceDatum[] = [];
+  yield;
   const deadwood: InstanceDatum[] = [];
+  yield;
   const hollows: InstanceDatum[] = [];
+  yield;
   const mapPush = <K,>(map: Map<K, InstanceDatum[]>, key: K, value: InstanceDatum) => {
     const list = map.get(key) ?? [];
     list.push(value);
     map.set(key, list);
   };
+  yield;
 
-  records.forEach((record, treeIndex) => {
+  (yield* eachBuildStep(records, (record, treeIndex) => {
     const profile = SPECIES[record.species];
     const x = record.position[0];
     const z = record.position[2];
@@ -678,17 +711,23 @@ function createTreeLevels(records: readonly AcademicTreeRecord[]) {
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0, angle, 0)),
       ));
     }
-  });
+  }));
+  yield;
 
   const addBarkBatches = (group: THREE.Group, batches: Map<BarkFamily, InstanceDatum[]>, geometry: THREE.BufferGeometry, role: string, materials: Record<BarkFamily, THREE.Material>, wind = false) => {
     batches.forEach((entries, family) => {
       group.add(setInstances(`ACADEMIC__${role.toUpperCase().replaceAll(' ', '_')}__${family.toUpperCase()}`, geometry, materials[family], entries, role, wind));
     });
   };
+  yield;
   addBarkBatches(near, nearTrunks, UNIT_TRUNK, 'near irregular trunk segments', barkMaterials);
+  yield;
   addBarkBatches(near, nearBranches, UNIT_BRANCH, 'near secondary branches', branchMaterials, true);
+  yield;
   addBarkBatches(mid, midTrunks, UNIT_TRUNK, 'mid trunk silhouettes', barkMaterials);
+  yield;
   addBarkBatches(far, farTrunks, UNIT_TRUNK, 'far trunk silhouettes', barkMaterials);
+  yield;
 
   const addCrowns = (group: THREE.Group, batches: Map<CrownHabit, InstanceDatum[]>, tier: string) => {
     batches.forEach((entries, habit) => {
@@ -699,9 +738,13 @@ function createTreeLevels(records: readonly AcademicTreeRecord[]) {
       group.add(mesh);
     });
   };
+  yield;
   addCrowns(near, nearCrowns, 'near');
+  yield;
   addCrowns(mid, midCrowns, 'mid');
+  yield;
   addCrowns(far, farCrowns, 'far');
+  yield;
 
   near.add(
     setInstances('ACADEMIC__EXPOSED_ROOT_FLARES', UNIT_ROOT, barkMaterials.fissured, roots, 'exposed roots'),
@@ -710,7 +753,12 @@ function createTreeLevels(records: readonly AcademicTreeRecord[]) {
     setInstances('ACADEMIC__RESTRAINED_IVY_STRANDS', DETAIL_GEOMETRY, ivyMaterial, ivy, 'restrained ivy'),
     setInstances('ACADEMIC__HOLLOWS_AND_PRUNING_SCARS', HOLLOW_GEOMETRY, hollowMaterial, hollows, 'hollows and pruning scars'),
   );
+  yield;
   return { near, mid, far };
+}
+
+function createTreeLevels(records: readonly AcademicTreeRecord[]) {
+  return finishBuild(createTreeLevelsSteps(records));
 }
 
 interface WetLeafContextSpec {
@@ -786,52 +834,76 @@ function createWetLeaves(hub: THREE.Vector3, benchAnchors: unknown) {
   return root;
 }
 
-export function buildAcademicTreeSystem(hub: THREE.Vector3, benchAnchors?: unknown) {
+export function *buildAcademicTreeSystemSteps(hub: THREE.Vector3, benchAnchors?: unknown) {
   const root = new THREE.Group();
+  yield;
   root.name = 'ACADEMIC__PROCEDURAL_HISTORIC_ARBORETUM';
+  yield;
   root.position.copy(hub);
+  yield;
   root.userData.academicTreeSystem = true;
+  yield;
   const records = makeRecords(new THREE.Vector3());
+  yield;
   // Records and instance transforms are authored relative to this root; expose
   // district-local coordinates in metadata for editing and deterministic tests.
-  records.forEach((record) => {
+  (yield* eachBuildStep(records, (record) => {
     record.position[0] += hub.x;
     record.position[1] += hub.y;
     record.position[2] += hub.z;
     record.localPoint = [...record.position];
-  });
+  }));
+  yield;
 
-  const instanceRecords = records.map((record) => ({
+  const instanceRecords = (yield* mapBuildSteps(records, (record) => ({
     ...record,
     position: [record.position[0] - hub.x, record.position[1] - hub.y, record.position[2] - hub.z] as [number, number, number],
-  }));
-  const { near, mid, far } = createTreeLevels(instanceRecords);
+  })));
+  yield;
+  const { near, mid, far } = (yield* createTreeLevelsSteps(instanceRecords));
+  yield;
   const lod = new THREE.LOD();
+  yield;
   lod.name = 'ACADEMIC__ARBORETUM_THREE_TIER_LOD';
+  yield;
   lod.userData.academicTreeLod = true;
+  yield;
   lod.addLevel(near, 0);
+  yield;
   lod.addLevel(mid, 70);
+  yield;
   lod.addLevel(far, 140);
+  yield;
   root.add(lod);
+  yield;
 
   const wetLeaves = createWetLeaves(hub, benchAnchors);
+  yield;
   root.add(wetLeaves);
+  yield;
   const collisionGuide = new THREE.Object3D();
+  yield;
   collisionGuide.name = 'ACADEMIC__TREE_TRUNK_PRECISE_WALK_COLLISION';
+  yield;
   collisionGuide.userData.academicTreeCollisionGuide = true;
-  collisionGuide.userData.navBarrierSegments = instanceRecords.map((record) => ({
+  yield;
+  collisionGuide.userData.navBarrierSegments = (yield* mapBuildSteps(instanceRecords, (record) => ({
     start: [record.position[0], 0.02, record.position[2]],
     end: [record.position[0], Math.max(1.15, record.height * 0.58), record.position[2]],
     radius: Math.max(0.065, record.trunkRadius * 1.12),
-  }));
+  })));
+  yield;
   root.add(collisionGuide);
+  yield;
 
-  const speciesCounts = Object.fromEntries((Object.keys(SPECIES) as AcademicTreeSpeciesId[]).map((species) => [species, records.filter((record) => record.species === species).length]));
-  const windProfiles = Object.fromEntries((Object.values(SPECIES)).map((profile) => [profile.id, {
+  const speciesCounts = Object.fromEntries((yield* mapBuildSteps((Object.keys(SPECIES) as AcademicTreeSpeciesId[]), (species) => [species, records.filter((record) => record.species === species).length])));
+  yield;
+  const windProfiles = Object.fromEntries((yield* mapBuildSteps((Object.values(SPECIES)), (profile) => [profile.id, {
     id: `${profile.id}-wind`, species: profile.id, speciesId: profile.id,
     amplitude: profile.windAmplitude, frequency: profile.windFrequency,
     movement: profile.crownHabit === 'drooping' ? 'flexible drooping response' : profile.evergreen ? 'restrained evergreen response' : 'broadleaf response',
-  }]));
+  }])));
+  yield;
   const summary = {
     count: records.length,
     treeCount: records.length,
@@ -839,14 +911,14 @@ export function buildAcademicTreeSystem(hub: THREE.Vector3, benchAnchors?: unkno
     speciesCount: Object.keys(SPECIES).length,
     speciesIds: Object.keys(SPECIES),
     speciesCounts,
-    requiredZoneSpecies: Object.fromEntries(PLANTING.map((row) => [row.zone, [...(PLANTING.filter((item) => item.zone === row.zone).map((item) => item.species))]])),
+    requiredZoneSpecies: Object.fromEntries((yield* mapBuildSteps(PLANTING, (row) => [row.zone, [...(PLANTING.filter((item) => item.zone === row.zone).map((item) => item.species))]]))),
     proceduralControls: ['age', 'canopy-density', 'leaf-retention', 'moss', 'ivy', 'deadwood', 'lean', 'wind-exposure'],
     structuralVariants: [...VARIANTS],
-    autumnPalette: ACADEMIC_AUTUMN_PALETTE.map((entry) => ({ ...entry })),
+    autumnPalette: (yield* mapBuildSteps(ACADEMIC_AUTUMN_PALETTE, (entry) => ({ ...entry }))),
     wetLeafContexts: wetLeaves.userData.wetLeafContexts,
     lodTiers: ['near', 'mid', 'far'],
     windProfiles,
-    windPhases: records.map((record) => record.windPhase),
+    windPhases: (yield* mapBuildSteps(records, (record) => record.windPhase)),
     instancing: { enabled: true, structuralRoles: ['trunks', 'roots', 'branches', 'canopy lobes', 'defects', 'moss', 'ivy', 'fallen leaves'] },
     preciseBarrierCount: records.length,
     canopyStates: {
@@ -856,19 +928,36 @@ export function buildAcademicTreeSystem(hub: THREE.Vector3, benchAnchors?: unkno
     },
     barkTextureFamilies: ['fissured', 'smooth', 'mottled', 'fibrous', 'conifer'],
   };
+  yield;
   root.userData.treeRecords = records;
+  yield;
   root.userData.academicTreePopulation = summary;
+  yield;
   root.userData.proceduralControls = summary.proceduralControls;
+  yield;
   root.userData.structuralVariants = summary.structuralVariants;
+  yield;
   root.userData.autumnPalette = summary.autumnPalette;
+  yield;
   root.userData.wetLeafContexts = summary.wetLeafContexts;
+  yield;
   root.userData.lodTiers = summary.lodTiers;
+  yield;
   root.userData.windProfiles = summary.windProfiles;
+  yield;
   root.userData.windPhases = summary.windPhases;
+  yield;
   root.userData.windTime = 0;
+  yield;
   applyAcademicTreeSeason(root, 'summer');
+  yield;
   configureAcademicTreeQuality(root, 'medium');
+  yield;
   return root;
+}
+
+export function buildAcademicTreeSystem(hub: THREE.Vector3, benchAnchors?: unknown) {
+  return finishBuild(buildAcademicTreeSystemSteps(hub, benchAnchors));
 }
 
 export function applyAcademicTreeSeason(root: THREE.Object3D, season: AcademicTreeSeason) {

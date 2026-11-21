@@ -15,7 +15,7 @@ const errors = [], checks = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 const check = name => { checks.push(name); console.log(`PASS ${name}`); };
-const ready = () => page.waitForFunction(() => window.labIsland && document.querySelector('#loading-screen')?.classList.contains('done'));
+const ready = async () => { await page.waitForFunction(() => window.labIsland && document.querySelector('#loading-screen')?.classList.contains('done')); await page.evaluate(() => window.labIsland.ready); };
 const menu = async () => {
   if (await page.locator('#island-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('#island-menu-toggle').click();
 };

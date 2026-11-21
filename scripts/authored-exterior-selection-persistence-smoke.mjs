@@ -21,6 +21,7 @@ page.on('pageerror', (error) => errors.push(error.message));
 const waitUntilReady = async () => {
   await page.waitForFunction(() => Boolean(window.labIsland));
   await page.waitForFunction(() => document.querySelector('#loading-screen')?.classList.contains('done') === true);
+  await page.evaluate(() => window.labIsland.ready);
   await page.waitForTimeout(300);
 };
 

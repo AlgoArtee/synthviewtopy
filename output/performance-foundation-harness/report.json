@@ -1,20 +1,20 @@
 {
   "target": "1080p Medium / integrated-GPU laptop; headless timing is diagnostic only",
-  "initialReadyMs": 4817,
+  "initialReadyMs": 2477,
   "samples": [
     {
       "name": "overview-explore",
       "kind": "overview",
-      "drawCalls": 118,
-      "triangles": 330428,
-      "visibleMeshes": 121,
-      "rendererGeometries": 44,
-      "effectivePixelRatio": 1,
+      "drawCalls": 172,
+      "triangles": 401114,
+      "visibleMeshes": 166,
+      "rendererGeometries": 103,
+      "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.7,
-        "p95": 73.6,
-        "above33Percent": 13.79,
-        "above50Percent": 13.79
+        "p50": 16.6,
+        "p95": 41.5,
+        "above33Percent": 8.7,
+        "above50Percent": 6.52
       },
       "loadedPackages": 0,
       "residentPackages": 0,
@@ -23,16 +23,16 @@
     {
       "name": "close-forensic-cyberforensic-lab",
       "kind": "close",
-      "drawCalls": 33,
-      "triangles": 330680,
-      "visibleMeshes": 124,
-      "rendererGeometries": 44,
-      "effectivePixelRatio": 1,
+      "drawCalls": 58,
+      "triangles": 401366,
+      "visibleMeshes": 169,
+      "rendererGeometries": 106,
+      "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.7,
-        "p95": 73.6,
-        "above33Percent": 13.79,
-        "above50Percent": 13.79
+        "p50": 16.6,
+        "p95": 21.2,
+        "above33Percent": 6.67,
+        "above50Percent": 4.44
       },
       "loadedPackages": 0,
       "residentPackages": 0,
@@ -41,164 +41,164 @@
     {
       "name": "close-bioanalytics-lab",
       "kind": "close",
-      "drawCalls": 58,
-      "triangles": 510672,
-      "visibleMeshes": 153,
-      "rendererGeometries": 159,
+      "drawCalls": 65,
+      "triangles": 401366,
+      "visibleMeshes": 169,
+      "rendererGeometries": 107,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.7,
-        "p95": 38.8,
-        "above33Percent": 8,
-        "above50Percent": 6
+        "p50": 16.6,
+        "p95": 44,
+        "above33Percent": 8.7,
+        "above50Percent": 6.52
       },
-      "loadedPackages": 1,
-      "residentPackages": 1,
-      "activeAnimationNodes": 14
+      "loadedPackages": 0,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "close-organic-chemistry-labs",
       "kind": "close",
-      "drawCalls": 1,
-      "triangles": 473116,
-      "visibleMeshes": 163,
-      "rendererGeometries": 266,
+      "drawCalls": 70,
+      "triangles": 401366,
+      "visibleMeshes": 169,
+      "rendererGeometries": 135,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.7,
-        "p95": 277.3,
-        "above33Percent": 18.75,
-        "above50Percent": 18.75
+        "p50": 16.6,
+        "p95": 44,
+        "above33Percent": 8.7,
+        "above50Percent": 6.52
       },
-      "loadedPackages": 4,
-      "residentPackages": 1,
-      "activeAnimationNodes": 153
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "close-biochemistry-labs",
       "kind": "close",
-      "drawCalls": 69,
-      "triangles": 647946,
-      "visibleMeshes": 187,
-      "rendererGeometries": 294,
+      "drawCalls": 67,
+      "triangles": 401450,
+      "visibleMeshes": 170,
+      "rendererGeometries": 136,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.7,
-        "p95": 31.5,
-        "above33Percent": 8.33,
-        "above50Percent": 8.33
+        "p50": 16.6,
+        "p95": 44,
+        "above33Percent": 7.84,
+        "above50Percent": 5.88
       },
-      "loadedPackages": 6,
-      "residentPackages": 2,
-      "activeAnimationNodes": 221
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "close-genomics-labs",
       "kind": "close",
-      "drawCalls": 80,
-      "triangles": 607302,
-      "visibleMeshes": 178,
-      "rendererGeometries": 294,
+      "drawCalls": 59,
+      "triangles": 401450,
+      "visibleMeshes": 170,
+      "rendererGeometries": 138,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
         "p50": 16.6,
-        "p95": 73.1,
-        "above33Percent": 14.29,
-        "above50Percent": 14.29
+        "p95": 44,
+        "above33Percent": 7.84,
+        "above50Percent": 5.88
       },
-      "loadedPackages": 6,
-      "residentPackages": 2,
-      "activeAnimationNodes": 87
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "district-boundary-walk",
       "kind": "close",
-      "drawCalls": 118,
-      "triangles": 733904,
-      "visibleMeshes": 173,
-      "rendererGeometries": 339,
+      "drawCalls": 95,
+      "triangles": 401870,
+      "visibleMeshes": 175,
+      "rendererGeometries": 146,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
         "p50": 16.6,
-        "p95": 73.1,
-        "above33Percent": 14.29,
-        "above50Percent": 14.29
+        "p95": 40.7,
+        "above33Percent": 7.55,
+        "above50Percent": 3.77
       },
-      "loadedPackages": 8,
-      "residentPackages": 2,
-      "activeAnimationNodes": 174
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "overview-plan",
       "kind": "overview",
-      "drawCalls": 103,
-      "triangles": 330428,
-      "visibleMeshes": 121,
-      "rendererGeometries": 339,
+      "drawCalls": 149,
+      "triangles": 401112,
+      "visibleMeshes": 165,
+      "rendererGeometries": 146,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.6,
-        "p95": 38.1,
-        "above33Percent": 8.33,
-        "above50Percent": 5.56
+        "p50": 16.7,
+        "p95": 18.3,
+        "above33Percent": 6.98,
+        "above50Percent": 4.65
       },
-      "loadedPackages": 8,
+      "loadedPackages": 1,
       "residentPackages": 0,
       "activeAnimationNodes": 3
     },
     {
       "name": "city-facing",
       "kind": "close",
-      "drawCalls": 62,
-      "triangles": 523932,
-      "visibleMeshes": 169,
-      "rendererGeometries": 343,
+      "drawCalls": 49,
+      "triangles": 401450,
+      "visibleMeshes": 170,
+      "rendererGeometries": 147,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
         "p50": 16.7,
-        "p95": 86.1,
-        "above33Percent": 10.26,
-        "above50Percent": 10.26
+        "p95": 18.3,
+        "above33Percent": 6.98,
+        "above50Percent": 4.65
       },
-      "loadedPackages": 8,
-      "residentPackages": 1,
-      "activeAnimationNodes": 110
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "night",
       "kind": "close",
-      "drawCalls": 62,
-      "triangles": 523680,
-      "visibleMeshes": 166,
-      "rendererGeometries": 343,
+      "drawCalls": 1,
+      "triangles": 401366,
+      "visibleMeshes": 169,
+      "rendererGeometries": 156,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
-        "p50": 16.7,
-        "p95": 86.1,
-        "above33Percent": 10.26,
-        "above50Percent": 10.26
+        "p50": 16.6,
+        "p95": 20,
+        "above33Percent": 5.66,
+        "above50Percent": 1.89
       },
-      "loadedPackages": 8,
-      "residentPackages": 1,
-      "activeAnimationNodes": 110
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     },
     {
       "name": "rain",
       "kind": "close",
-      "drawCalls": 63,
-      "triangles": 523680,
-      "visibleMeshes": 166,
-      "rendererGeometries": 344,
+      "drawCalls": 50,
+      "triangles": 401366,
+      "visibleMeshes": 169,
+      "rendererGeometries": 240,
       "effectivePixelRatio": 0.85,
       "frameTimeMs": {
         "p50": 16.7,
-        "p95": 21.8,
-        "above33Percent": 1.75,
-        "above50Percent": 1.75
+        "p95": 67.7,
+        "above33Percent": 14.29,
+        "above50Percent": 11.43
       },
-      "loadedPackages": 8,
-      "residentPackages": 1,
-      "activeAnimationNodes": 110
+      "loadedPackages": 1,
+      "residentPackages": 0,
+      "activeAnimationNodes": 3
     }
   ],
   "packageBudgetViolations": [],

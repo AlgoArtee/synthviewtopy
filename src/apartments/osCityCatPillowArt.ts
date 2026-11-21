@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
 /** Original continuous-line cat drawings, printed into matte cotton, not luminous decals. */
-export function createCatPillowPrint(index:number,width:number,height:number){
+export function createCatPillowPrint(index:number,width:number,height:number,background='#f5f5f1'){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=768;
-  const c=canvas.getContext('2d')!;c.fillStyle='#f5f5f1';c.fillRect(0,0,768,768);
+  const c=canvas.getContext('2d')!;c.fillStyle=background;c.fillRect(0,0,768,768);
   c.scale(768,768);c.translate(.5,.5);c.rotate((index%3-1)*.025);c.scale(index%2?-1:1,1);c.translate(-.5,-.5);
   const blue='#287fa8',pink='#b13b82',ink=c.createLinearGradient(.16,.22,.80,.78);
   ink.addColorStop(0,index%2?pink:blue);ink.addColorStop(.48,index%2?pink:blue);ink.addColorStop(1,index%2?blue:pink);

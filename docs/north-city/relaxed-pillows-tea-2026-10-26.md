@@ -1,0 +1,9 @@
+# Relaxed pillow and cat tea service
+
+The smaller hexadecimal cushion leans back 12 degrees toward the binary cushion, rotating its complete filled shape before settling its lower roll on the duvet. It retains a 4 mm minimum duvet gap and 386 contact vertices within 2 cm of the blanket. Actual projected-triangle checks find no cushion interpenetration, with 9.2 mm closest spacing.
+
+The mug uses the exact original seated blue/magenta cat drawing from the cushions opposite the TV, printed into its outer ceramic UVs. The optional artwork background parameter preserves the existing cushion prints. Smooth cup/saucer profiles, a rounded ceramic lip, a foot ring, recessed amber infusion, curved meniscus, immersed sachet and tiny rim bubbles refine the tea service.
+
+The chamomile label is closed, 0.8 mm thick warm paper with a printed top and contrasting card edges. Its curled surface follows sampled saucer triangles with at least 0.7 mm clearance. The cotton string passes over the mug rim and meets the raised tag. The tea surface sits 20 mm below the lip. Existing steam, full-extension visibility, reduced motion, click menu and saved state remain functional. Owned geometry/material/texture cleanup includes the new instanced bubble buffer.
+
+Validation: production build, actual-room pillow/tea geometry checks and all 42 existing wall-table interaction checks pass, with zero browser/WebGL errors. Inspected front, side, lower-roll, tag, mug and full-nook captures. Evidence is under `output/north-city-relaxed-pillows-tea/final/` and `wall-table-regression/`. The installed client also passes; its screenshot/state were inspected with `ready=true`, `environmentPending=false`, the 12-degree lean and matching cat artwork present, and no error artifact. Test browsers closed. This is a focused prop refinement within the existing apartment; no additional formal apartment grading round applies.

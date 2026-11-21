@@ -19,6 +19,7 @@ try {
   await page.addInitScript(() => localStorage.removeItem('youtopy_saved_project'));
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForFunction(() => Boolean(window.labIsland?.createUnrealBootstrapManifest));
+  await page.evaluate(() => window.labIsland.ready);
   const manifest = await page.evaluate(() => window.labIsland.createUnrealBootstrapManifest());
   if (manifest.schema !== 'youtopy.unreal-world/1.0'
     || manifest.productionAuthority !== 'unreal-editor'

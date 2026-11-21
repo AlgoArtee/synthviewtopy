@@ -1,3 +1,6 @@
+import {createCityBedDeskControls} from './osCityBedDeskControls';
+import {createCityGamingChairControls} from './osCityGamingChairControls';
+import {createCityKeyboardHints} from './osCityKeyboardHints';
 import * as THREE from 'three';
 import { applyPerspectiveLens, perspectiveLensSnapshot, NATURAL_VERTICAL_FOV, MIN_ZOOM_FOV, MAX_ZOOM_FOV } from '../config/camera';
 import { applyCityCameraProjection } from './osCityCamera';
@@ -5,6 +8,8 @@ import { createOsCityAmbience } from './osCityAmbience';
 import { createCityWindowControls } from './osCityWindowControls';
 import { createCityPlazaControls } from './osCityPlazaControls';
 import { createCityTVControls } from './osCityTVControls';
+import { createCityWallTableControls } from './osCityWallTableControls';
+import { createCityLoungeChairControls } from './osCityLoungeChairControls';
 import { createCityHolidayControls } from './osCityHolidayControls';
 import { createCityRadioControls } from './osCityRadioControls';
 import { createCityNeonClubControls } from './osCityNeonClubControls';
@@ -57,7 +62,7 @@ try {
     controlsToggle = document.createElement('button'); controlsToggle.type = 'button'; controlsToggle.id = 'city-controls-toggle';
     controlsToggle.textContent = '⌃'; controlsToggle.title = 'Hide apartment controls (H)';
     controlsToggle.setAttribute('aria-label', 'Hide apartment controls'); controlsToggle.setAttribute('aria-expanded', 'true');
-    controlsToggle.setAttribute('aria-controls', 'city-apartment-tag city-weather-open city-window-open city-plaza-open room-menu-toggle room-menu');
+    controlsToggle.setAttribute('aria-controls', 'city-apartment-tag city-weather-open city-window-open city-table-open city-bed-desk-open city-lounge-chair-open city-plaza-open room-menu-toggle room-menu');
     controlsToggle.setAttribute('aria-keyshortcuts', 'H');
     controlsToggle.addEventListener('click', () => setCityControlsCollapsed(!controlsCollapsed));
     backControls.append(controlsToggle);
@@ -94,7 +99,7 @@ try {
     const back = document.createElement('a'); back.href = '/north-city.html'; back.textContent = 'Back to North City'; loading.append(back);
     window.render_game_to_text = () => JSON.stringify({ ready: false, roomId: definition.id, loading: loadingStages.at(-1) });
   }
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   dispose = () => renderer.dispose();
   // Keep the interface at native resolution; bound only the expensive 3D buffer.
   const roomPixelRatio = () => Math.min(window.devicePixelRatio, 1.5,
@@ -132,6 +137,7 @@ try {
   if (cancelled) return;
   const camera = new THREE.PerspectiveCamera(NATURAL_VERTICAL_FOV, innerWidth / innerHeight, .08, isCity?700:450);
   camera.rotation.order = 'YXZ';
+  room.scene.userData.activeCamera = camera;
   const rendering = createRoomRendering(renderer, room.scene, camera);
   dispose = () => { rendering.dispose(); sky?.dispose(); room.dispose(); renderer.dispose(); };
   if (isCity) reportLoadingStage('Preparing the room reflections…');
@@ -158,6 +164,14 @@ try {
   let bathPanel:ReturnType<typeof createCityBathControls>|undefined;
   let weatherPanel:ReturnType<typeof createCityWeatherControls>|undefined;
   let tvPanel:ReturnType<typeof createCityTVControls>|undefined;
+  let bedDeskPanel:ReturnType<typeof createCityBedDeskControls>|undefined;
+  let chairPanel:ReturnType<typeof createCityGamingChairControls>|undefined;
+  let loungeChairPanel:ReturnType<typeof createCityLoungeChairControls>|undefined;
+  let keyboardHints:ReturnType<typeof createCityKeyboardHints>|undefined;
+  let chairSeated=false,chairLookYaw=0,chairLookPitch=0,chairDock:HTMLDivElement|undefined;
+  let chairStandingHint='',chairStandingCanvasLabel='';
+  const chairEntryPosition=new THREE.Vector3();
+  let tablePanel:ReturnType<typeof createCityWallTableControls>|undefined;
   let windowPanel:ReturnType<typeof createCityWindowControls>|undefined;
   let plazaPanel:ReturnType<typeof createCityPlazaControls>|undefined;
   const radius = .24;
@@ -194,7 +208,36 @@ try {
     canvas.focus({preventScroll: true});
   }
 
+  function refreshChairSeatingUI(){
+    document.body.classList.toggle('city-chair-seated',chairSeated);if(chairDock)chairDock.hidden=!chairSeated;chairPanel?.refresh();
+  }
+  function releaseChair(){
+    if(!chairSeated)return;chairSeated=false;keys.clear();touches.clear();drag=null;sceneClick=null;
+    hint.textContent=chairStandingHint;canvas.setAttribute('aria-label',chairStandingCanvasLabel);refreshChairSeatingUI();
+  }
+  function syncSeatedCamera(){
+    if(!chairSeated||!room.gamingChair)return;const view=room.gamingChair.getSeatView();camera.position.copy(view.position);
+    yaw=Math.atan2(-view.forward.x,-view.forward.z)+chairLookYaw;pitch=THREE.MathUtils.clamp(Math.atan2(view.forward.y,Math.hypot(view.forward.x,view.forward.z))+chairLookPitch,-1.25,1.25);
+    updateCameraProjection();
+  }
+  function toggleChairSeat(){
+    if(!room.gamingChair)return;
+    if(chairSeated){
+      const center=room.gamingChair.group.getWorldPosition(new THREE.Vector3()),exits:THREE.Vector3[]=[];
+      for(const distance of [.95,1.2,1.5])for(const [x,z] of [[1,0],[-1,0],[0,-1],[0,1],[.707,-.707],[-.707,-.707],[.707,.707],[-.707,.707]]){
+        const p=new THREE.Vector3(center.x+x*distance,0,center.z+z*distance);p.y=(room.floorHeight?.(p.x,p.z)??0)+1.65;exits.push(p);
+      }
+      exits.push(chairEntryPosition.clone());const exit=exits.find(p=>canStand(p));
+      if(!exit){status.textContent='Move the chair clear before standing up.';return;}
+      goTo(exit,new THREE.Vector3(center.x,1.05,center.z),'walking','Standing beside the gaming chair.');canvas.focus({preventScroll:true});return;
+    }
+    chairEntryPosition.copy(camera.position);chairStandingHint=hint.textContent??'';chairStandingCanvasLabel=canvas.getAttribute('aria-label')??'';
+    chairSeated=true;chairLookYaw=chairLookPitch=0;keys.clear();touches.clear();drag=null;sceneClick=null;setMenu(false);
+    requestedFov=Math.min(room.fieldOfView??NATURAL_VERTICAL_FOV,NATURAL_VERTICAL_FOV);activeView='gaming-chair-seated';viewpointButtons.forEach(b=>b.setAttribute('aria-current','false'));
+    syncSeatedCamera();refreshChairSeatingUI();hint.textContent='Drag to look · Adjust chair to change position · E to stand up';hint.classList.remove('quiet');canvas.setAttribute('aria-label','Seated in the Felis gaming chair. Drag to look around. Use Adjust chair to change position, or press E to stand up.');status.textContent='Seated at the workstation.';canvas.focus({preventScroll:true});
+  }
   function goTo(position: THREE.Vector3, target: THREE.Vector3, id: string, label: string) {
+    releaseChair();
     camera.position.copy(position);
     camera.lookAt(target);
     yaw = camera.rotation.y;
@@ -236,6 +279,7 @@ try {
   }
 
   const cityControlStack=document.createElement('div');cityControlStack.className='city-control-stack';
+  if(isCity){keyboardHints=createCityKeyboardHints(room.scene,camera,canvas,()=>!!drag);const disposeRoom=dispose;dispose=()=>{keyboardHints?.dispose();disposeRoom();};}
   if(room.environment||room.windowFixture)document.body.append(cityControlStack);
   if (room.environment) {
     const refreshReflections=()=>void rendering.refreshEnvironment().catch(()=>{status.textContent='The lighting could not finish updating. Reopen the room to retry.';});
@@ -253,6 +297,43 @@ try {
     cityControlStack.append(tvPanel.button);
     const disposeRoom=dispose;dispose=()=>{tvPanel?.dispose();disposeRoom();};
     const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Bed TV';detail.textContent='Click or tap the holographic TV or the remote resting on the duvet to choose a channel.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+  }
+  if(room.bedDesk){
+    bedDeskPanel=createCityBedDeskControls(room.bedDesk,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}),{listener:()=>camera.position,onMove:()=>{renderer.shadowMap.needsUpdate=true;},view:()=>{const view=room.bedDesk!.getView();goTo(view.position,view.target,'bed-desk','Aster laptop workspace');}});
+    cityControlStack.append(bedDeskPanel.button);
+    const disposeRoom=dispose;dispose=()=>{bedDeskPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Laptop & table';detail.textContent='Click the laptop, bed table or balcony café table to open or close the laptop and choose a location. Bed spots include the portable table; desk and balcony spots use their own surface.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+  }
+  if(room.gamingChair){
+    chairPanel=createCityGamingChairControls(room.gamingChair,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}),{isSeated:()=>chairSeated,toggle:toggleChairSeat});
+    const workstation=room.scene.getObjectByName('Southern living-room workstation'),screenBase=new Map<THREE.MeshBasicMaterial,{color:THREE.Color;opacity:number}>();
+    workstation?.traverse(object=>{if(object instanceof THREE.Mesh)for(const material of Array.isArray(object.material)?object.material:[object.material])if(material instanceof THREE.MeshBasicMaterial&&!screenBase.has(material))screenBase.set(material,{color:material.color.clone(),opacity:material.opacity});});
+    let screenBrightness=1;try{const saved=Number(localStorage.getItem('north-city-chair-screen-brightness')??1);if([0,.45,1].includes(saved))screenBrightness=saved;}catch{/* Room shortcuts work without storage. */}
+    const applyScreens=()=>{for(const [material,base] of screenBase){material.color.copy(base.color).multiplyScalar(screenBrightness);material.opacity=screenBrightness===0?0:base.opacity;}if(workstation?.userData.projections)workstation.userData.projections.brightness=screenBrightness;};applyScreens();
+    room.gamingChair.connectConsoleWorkspace({
+      screens:screenBase.size?()=>{screenBrightness=screenBrightness===1?.45:screenBrightness===.45?0:1;applyScreens();try{localStorage.setItem('north-city-chair-screen-brightness',String(screenBrightness));}catch{/* Optional persistence. */}}:undefined,
+      audio:room.radio?()=>radioPanel?.open():undefined,
+      weather:room.environment?()=>weatherPanel?.open():undefined,
+      controls:()=>chairPanel?.open('consoles'),
+      getStatus:()=>({screens:screenBrightness===1?'Bright':screenBrightness===0?'Off':'Dim',radio:room.radio?.audio.getSnapshot().playing?'On air':'Open radio',weather:String(room.environment?.getSnapshot().mode??'Room conditions')}),
+    });
+    cityControlStack.append(chairPanel.button);
+    chairDock=document.createElement('div');chairDock.id='city-chair-seated-controls';chairDock.className='city-chair-dock';chairDock.hidden=true;chairDock.setAttribute('role','group');chairDock.setAttribute('aria-label','Seated chair controls');
+    const seatedLabel=document.createElement('span');seatedLabel.textContent='Seated · Felis R9';const adjust=document.createElement('button');adjust.type='button';adjust.id='city-chair-adjust-seated';adjust.textContent='Adjust chair';adjust.addEventListener('click',()=>chairPanel?.open());const consoles=document.createElement('button');consoles.type='button';consoles.id='city-chair-consoles-seated';consoles.textContent='Consoles';consoles.addEventListener('click',()=>chairPanel?.open('consoles'));const stand=document.createElement('button');stand.type='button';stand.id='city-chair-stand';stand.textContent='Stand up';stand.title='Stand up (E)';stand.addEventListener('click',toggleChairSeat);chairDock.append(seatedLabel,adjust,consoles,stand);document.body.append(chairDock);
+    const disposeRoom=dispose;dispose=()=>{screenBase.clear();document.body.classList.remove('city-chair-seated');chairDock?.remove();chairPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Gaming chair';detail.textContent='Click or tap the crystal cat-ear chair for posture, support, comfort and RGB controls. Choose Sit in chair for a seated view, then use Adjust chair to change position. Stand up with the on-screen button or E.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+  }
+  if(room.wallTable){
+    tablePanel=createCityWallTableControls(room.wallTable,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
+    cityControlStack.append(tablePanel.button);
+    const disposeRoom=dispose;dispose=()=>{tablePanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Wall table';detail.textContent='Click or tap the table below the bedside shelves to fold it flat, extend one leaf, or open the full tabletop. The Wall table button opens the same controls.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
+  }
+  if(room.loungeChair){
+    loungeChairPanel=createCityLoungeChairControls(room.loungeChair,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}),()=>camera.position,()=>{renderer.shadowMap.needsUpdate=true;});
+    cityControlStack.append(loungeChairPanel.button);
+    const disposeRoom=dispose;dispose=()=>{loungeChairPanel?.dispose();disposeRoom();};
+    const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Glass lounge chair';detail.textContent='Click or tap the glass shell or cushions to move the chair to another corner. The Lounge chair button opens the same menu.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
   if(room.radio){
     radioPanel=createCityRadioControls(room.radio.audio,()=>{setMenu(false);keys.clear();touches.clear();drag=null;sceneClick=null;},()=>canvas.focus({preventScroll:true}));
@@ -285,6 +366,7 @@ try {
     const disposeRoom=dispose;dispose=()=>{windowPanel?.dispose();disposeRoom();};
     const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Windows & balcony';detail.textContent='Click or tap the apartment window or balcony door to open their controls, city-window appearance and ambience settings.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);
   }
+  if(room.bathroomDoor){const row=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');term.textContent='Toilet privacy door';detail.textContent='Click or tap the door, its recessed pull, frame or small touch plate to open and close it from either side. It pauses if the doorway is occupied.';row.append(term,detail);menu.querySelector('.room-instructions')!.append(row);}
   menuToggle.addEventListener('click', () => setMenu(menu.hidden));
   document.querySelector('#room-reset')!.addEventListener('click', reset);
   document.addEventListener('pointerdown', event => {
@@ -324,12 +406,14 @@ try {
     const button=document.createElement('button');button.type='button';button.dataset.walk='jump';button.textContent='Climb bed';button.setAttribute('aria-label','Climb onto the bed');document.querySelector('.touch-walk')!.append(button);
   }
   window.addEventListener('keydown', event => {
-    if(radioPanel?.isOpen()||bathPanel?.isOpen()||clubPanel?.isOpen()||weatherPanel?.isOpen()||tvPanel?.isOpen()||windowPanel?.isOpen()||plazaPanel?.isOpen()){keys.clear();return;}
+    if(radioPanel?.isOpen()||bathPanel?.isOpen()||clubPanel?.isOpen()||weatherPanel?.isOpen()||tvPanel?.isOpen()||tablePanel?.isOpen()||bedDeskPanel?.isOpen()||chairPanel?.isOpen()||loungeChairPanel?.isOpen()||windowPanel?.isOpen()||plazaPanel?.isOpen()){keys.clear();return;}
     if (event.key === 'Escape') { setMenu(false, !menu.hidden); keys.clear(); return; }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof HTMLElement && event.target.closest('button, a, input, select, textarea')) return;
     if (isCity && event.code === 'KeyH' && !event.repeat) { event.preventDefault(); setCityControlsCollapsed(!controlsCollapsed); return; }
     if (event.code === 'KeyF' && !event.repeat) { event.preventDefault(); void toggleFullscreen(); return; }
+    if(chairSeated&&event.code==='KeyE'&&!event.repeat){event.preventDefault();toggleChairSeat();return;}
+    if(chairSeated&&movementKeys.has(event.code)){event.preventDefault();keys.clear();return;}
     if (!menu.hidden) return;
     if (movementKeys.has(event.code)) { event.preventDefault(); keys.add(event.code); if(!event.repeat)citySound?.prime(); hint.classList.add('quiet'); }
   });
@@ -361,14 +445,13 @@ try {
       return;
     }
     if (!drag || drag.id !== event.pointerId) return;
-    yaw -= (event.clientX - drag.x) * .003;
-    pitch = THREE.MathUtils.clamp(pitch - (event.clientY - drag.y) * .003, -1.25, 1.25);
-    if(isCity)updateCameraProjection();else camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    if(chairSeated){chairLookYaw=THREE.MathUtils.clamp(chairLookYaw-(event.clientX-drag.x)*.003,-Math.PI*.65,Math.PI*.65);chairLookPitch=THREE.MathUtils.clamp(chairLookPitch-(event.clientY-drag.y)*.003,-1.05,1.05);syncSeatedCamera();}
+    else{yaw -= (event.clientX - drag.x) * .003;pitch = THREE.MathUtils.clamp(pitch - (event.clientY - drag.y) * .003, -1.25, 1.25);if(isCity)updateCameraProjection();else camera.rotation.set(pitch, yaw, 0, 'YXZ');}
     drag.x = event.clientX;
     drag.y = event.clientY;
   });
   const stopDrag = (event: PointerEvent) => {
-    if(event.type==='pointerup'&&sceneClick?.id===event.pointerId&&(room.radio||room.bath||room.neonClub||room.weatherStation||room.televisionFixture||room.windowFixture?.pickRoot||room.doorFixture?.pickRoot||room.plazaHolograms)){
+    if(event.type==='pointerup'&&sceneClick?.id===event.pointerId&&(room.radio||room.bath||room.neonClub||room.weatherStation||room.televisionFixture||room.wallTable||room.bedDesk||room.gamingChair||room.loungeChair||room.windowFixture?.pickRoot||room.doorFixture?.pickRoot||room.plazaHolograms||room.bathroomDoor)){
       const rect=canvas.getBoundingClientRect(),pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
       const ray=new THREE.Raycaster();ray.far=room.neonClub||room.plazaHolograms?180:room.windowFixture?.pickRoot||room.doorFixture?.pickRoot?25:room.televisionFixture?14:8;camera.updateMatrixWorld();ray.setFromCamera(pointer,camera);
       // Transparent holograms render on layer 1 to exclude them from AO.
@@ -377,14 +460,26 @@ try {
       room.scene.updateMatrixWorld(true);
       const inRoot=(object:THREE.Object3D|null,root:THREE.Object3D|undefined)=>{if(!root)return false;for(;object;object=object.parent)if(object===root)return true;return false;};
       const isWindowPart=(object:THREE.Object3D)=>inRoot(object,room.windowFixture?.pickRoot)||inRoot(object,room.doorFixture?.pickRoot);
+      const isChairPart=(object:THREE.Object3D)=>inRoot(object,room.gamingChair?.pickRoot)||inRoot(object,room.loungeChair?.pickRoot);
       const isPlazaHologram=(object:THREE.Object3D)=>inRoot(object,room.plazaHolograms?.pickRoot);
-      // Respect opaque scenery, including walls between the camera and the club.
-      const hit=ray.intersectObject(room.scene,true).find(hit=>{
+      // Respect opaque scenery, including walls between the camera and the club,
+      // while avoiding raycasting non-interactive city exterior/plaza geometry.
+      const pickTargets = isCity
+        ? [
+            ...room.scene.children.filter(
+              child => child.name !== 'North City · behind the island'
+                && child.name !== 'Balcony · rain-soaked Circuit Market and layered east skyline',
+            ),
+            ...(room.neonClub?.group ? [room.neonClub.group] : []),
+            ...(room.plazaHolograms?.pickRoot ? [room.plazaHolograms.pickRoot] : []),
+          ]
+        : [room.scene];
+      const hit=ray.intersectObjects(pickTargets,true).find(hit=>{
         let object:THREE.Object3D|null=hit.object;while(object){if(!object.visible)return false;object=object.parent;}
         if(isPlazaHologram(hit.object))return room.plazaHolograms!.isPickable(hit);
         const material=(hit.object as THREE.Mesh).material;
         // Window/door glass is intentionally almost clear, but still clickable.
-        return !material|| (Array.isArray(material)?material:[material]).some(m=>m.visible&&(isWindowPart(hit.object)||!m.transparent||m.opacity>.5));
+        return !material|| (Array.isArray(material)?material:[material]).some(m=>m.visible&&(isWindowPart(hit.object)||isChairPart(hit.object)||!m.transparent||m.opacity>.5));
       });
       const belongsTo=(root:THREE.Object3D|undefined)=>{
         if(!root)return false;
@@ -392,10 +487,16 @@ try {
         return false;
       };
       if(belongsTo(room.neonClub?.group))clubPanel?.open();
+      else if(hit&&hit.distance<=8&&belongsTo(room.bathroomDoor?.pickRoot)){room.bathroomDoor!.toggle();status.textContent=room.bathroomDoor!.getSnapshot().mode==='open'?'Toilet door opening.':'Toilet door closing.';}
       else if(hit&&isPlazaHologram(hit.object))plazaPanel?.open();
       else if(hit&&isWindowPart(hit.object))windowPanel?.open();
       else if(hit&&hit.distance<=8&&belongsTo(room.weatherStation?.pickRoot))weatherPanel?.open();
+      else if(hit&&keyboardHints?.showHit(hit,event.clientX,event.clientY)){/* Symbolic key legend shown on tap. */}
       else if(hit&&hit.distance<=14&&room.televisionFixture?.pickRoots.some(belongsTo))tvPanel?.open();
+      else if(hit&&hit.distance<=14&&room.bedDesk?.pickRoots.some(belongsTo))bedDeskPanel?.open(event);
+      else if(hit&&hit.distance<=14&&belongsTo(room.loungeChair?.pickRoot))loungeChairPanel?.open();
+      else if(hit&&hit.distance<=14&&belongsTo(room.gamingChair?.pickRoot)){const control=room.gamingChair!.getConsoleHit(hit);if(control)room.gamingChair!.activateConsoleAction(control.action,control.side);else chairPanel?.open();}
+      else if(hit&&hit.distance<=14&&belongsTo(room.wallTable?.pickRoot))tablePanel?.open();
       else if(hit&&hit.distance<=8&&belongsTo(room.bath?.group))bathPanel?.open();
       else if(hit&&hit.distance<=8&&belongsTo(room.radio?.pickRoot))radioPanel?.open();
     }
@@ -451,7 +552,7 @@ try {
     elapsed += isCity ? ambientDt : dt;
     lastFrameSeconds = ambientDt; lastNavigationStepSeconds = dt;
     direction.set(0, 0, 0);
-    if (keys.size && menu.hidden) {
+    if (keys.size && menu.hidden && !chairSeated) {
       const forward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'));
       const right = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
       direction.set(right * Math.cos(yaw) - forward * Math.sin(yaw), 0, -right * Math.sin(yaw) - forward * Math.cos(yaw));
@@ -465,19 +566,26 @@ try {
         viewpointButtons.forEach(button => button.setAttribute('aria-current', 'false'));
       }
     }
-    if (room.navigation) {
+    if (!chairSeated && room.navigation) {
       direction.normalize();
       room.navigation.step(camera.position, direction, dt, menu.hidden && keys.has('Space'), menu.hidden && keys.has('KeyC'));
       if (keys.size && menu.hidden) {
         activeView = 'walking';
         viewpointButtons.forEach(button => button.setAttribute('aria-current', 'false'));
       }
-    } else if (room.floorHeight) camera.position.y = THREE.MathUtils.damp(camera.position.y, room.floorHeight(camera.position.x, camera.position.z) + 1.65, 18, dt);
+    } else if (!chairSeated && room.floorHeight) camera.position.y = THREE.MathUtils.damp(camera.position.y, room.floorHeight(camera.position.x, camera.position.z) + 1.65, 18, dt);
     if(isCity)updateCameraProjection();
     // City systems observe the live preference themselves. Do not pin their
     // common clock to zero when reduced motion was enabled at page load.
     room.update(isCity || !motionPreference.matches ? elapsed : 0);
+    // Refresh the soft furniture shadows at a low rate while the tiny hover runs.
+    if(room.loungeChair?.update(elapsed,motionPreference.matches))renderer.shadowMap.needsUpdate=true;
     room.doorFixture?.update(dt,camera.position);refreshBalconyDoor();
+    if(room.bathroomDoor?.update(dt,camera.position,motionPreference.matches))renderer.shadowMap.needsUpdate=true;
+    if(room.wallTable?.update(dt,camera.position,motionPreference.matches))renderer.shadowMap.needsUpdate=true;
+    if(room.bedDesk?.update(dt,camera.position,motionPreference.matches))renderer.shadowMap.needsUpdate=true;
+    if(room.gamingChair?.update(dt,chairSeated?undefined:camera.position,motionPreference.matches))renderer.shadowMap.needsUpdate=true;
+    syncSeatedCamera();
     if(citySound&&room.windowFixture)citySound.update(room.windowFixture.getSnapshot(),camera.position,yaw,room.doorFixture?.getSnapshot());
     sky?.update(camera, motionPreference.matches ? 0 : elapsed);
   }
@@ -492,7 +600,9 @@ try {
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
 
-  window.render_game_to_text = () => JSON.stringify({
+  window.render_game_to_text = () => {
+    room.scene.userData.flushPendingUpdates?.();
+    return JSON.stringify({
     page: display.name, scene: isCity ? 'north-city-apartment' : definition.id === 'liminette-student-room' ? 'liminette-apartment' : definition.kind === 'community' ? 'community-room' : 'styled-apartment', ready: loading.hidden,
     roomId: definition.id, category: categoryName, style: isCity ? definition.style : definition.kind === 'community' ? definition.style : `${definition.style} × Dark Academia`, layout: definition.layout,
     roomSignature: room.scene.userData.apartment?.audit?.interior.geometry,
@@ -500,11 +610,12 @@ try {
     geometryAudit: room.scene.userData.apartment?.audit,
     design: room.scene.userData.apartment?.design,
     workstation: room.scene.userData.apartment?.workstation,
+    keyboardLegend:keyboardHints?.getSnapshot(),
     floorArea: room.scene.userData.apartment?.floorArea,
     referenceDesk: room.scene.userData.apartment?.referenceDesk,
     referenceLibrary: room.scene.userData.apartment?.referenceLibrary,
     communityRoom: room.scene.userData.apartment?.communityRoom, northCity: room.scene.userData.apartment?.northCity,
-    navigation: room.navigation?.snapshot(), splashes: room.scene.userData.apartment?.splashes,
+    navigation: chairSeated?{...room.navigation?.snapshot(),mode:'seated',supportHeight:room.gamingChair?.getSnapshot().actual.height,canClimbBed:false}:room.navigation?.snapshot(), splashes: room.scene.userData.apartment?.splashes,
     floorHeight: room.floorHeight?.(camera.position.x, camera.position.z) ?? 0,
     celestial: sky?.getSnapshot(camera) ?? null,
     weather: room.environment?.getSnapshot(),
@@ -520,10 +631,15 @@ try {
     plazaControls:plazaPanel?{panelOpen:plazaPanel.isOpen()}:undefined,
     neonClub:room.neonClub?{...room.neonClub.getSnapshot(),panelOpen:clubPanel?.isOpen()}:undefined,
     television:room.television?{...room.television.getSnapshot(),panelOpen:tvPanel?.isOpen(),remote:room.televisionFixture?.remote.userData.remote}:undefined,
+    bedDesk:room.bedDesk?{...room.bedDesk.getSnapshot(),panelOpen:bedDeskPanel?.isOpen()}:undefined,
+    gamingChair:room.gamingChair?{...room.gamingChair.getSnapshot(),consoles:room.gamingChair.getConsoleState(),panelOpen:chairPanel?.isOpen(),seated:chairSeated,seatView:chairSeated?{position:room.gamingChair.getSeatView().position.toArray(),lookOffset:[chairLookYaw,chairLookPitch]}:undefined}:undefined,
+    wallTable:room.wallTable?{...room.wallTable.getSnapshot(),panelOpen:tablePanel?.isOpen()}:undefined,
+    loungeChair:room.loungeChair?{...room.loungeChair.getSnapshot(),panelOpen:loungeChairPanel?.isOpen()}:undefined,
     holidays:room.holidays?.getSnapshot(),
     radio:room.radio?{...room.radio.audio.getSnapshot(),panelOpen:radioPanel?.isOpen(),position:room.radio.group.position.toArray()}:undefined,
     bath:room.bath?{...room.bath.getSnapshot(),panelOpen:bathPanel?.isOpen()}:undefined,
     toilet:isCity?room.scene.getObjectByName('Bathroom · wall-hung smart toilet')?.userData.toilet:undefined,
+    toiletDoor:room.bathroomDoor?.getSnapshot(),
     cityAudio:citySound?.getSnapshot(),
     cityExterior: isCity ? room.scene.getObjectByName('North City · behind the island')?.userData.exterior : undefined,
     cityLife: isCity ? room.scene.getObjectByName('North City · behind the island')?.userData.life : undefined,
@@ -543,15 +659,22 @@ try {
     outlook: room.scene.userData.apartment?.outlook,
     materials: room.scene.userData.apartment?.design?.materials ?? (definition.kind === 'community' ? 'Embedded Blender-baked oak, boucle, wool and plaster; brass and opal glass' : 'Locally stored scanned PBR wood, leather, velvet, linen and plaster'),
     viewpoints: room.viewpoints.map(view => ({id: view.id, label: view.label})),
-    controls: room.navigation?.controls ?? 'Drag to look; WASD/arrows to walk; scroll/pinch to zoom; F fullscreen; Room guide for viewpoints',
+    controls: chairSeated?'Drag to look; Adjust chair changes seated position; E or Stand up to leave':room.navigation?.controls ?? 'Drag to look; WASD/arrows to walk; scroll/pinch to zoom; F fullscreen; Room guide for viewpoints',
     render: {calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures,
       pixelRatio: renderer.getPixelRatio(), drawingBuffer: [canvas.width, canvas.height]},
     ...(isCity ? { performance: { ...room.scene.userData.performance, ...rendering.getSnapshot(), loadingStages } } : {}),
   });
+  };
   window.advanceTime = milliseconds => {
     const total = THREE.MathUtils.clamp(milliseconds / 1000, 0, 30);
     const steps = Math.max(1, Math.ceil(total * 60));
-    for (let i = 0; i < steps; i++) update(total / steps);
+    room.scene.userData.forceFullUpdate = true;
+    try {
+      for (let i = 0; i < steps; i++) update(total / steps);
+      room.scene.userData.flushPendingUpdates?.();
+    } finally {
+      room.scene.userData.forceFullUpdate = false;
+    }
     rendering.render();
   };
 

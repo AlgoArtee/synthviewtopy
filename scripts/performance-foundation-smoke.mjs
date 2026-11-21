@@ -24,8 +24,9 @@ page.on('pageerror', (error) => errors.push(error.message));
 const startedAt = performance.now();
 await page.addInitScript(() => localStorage.removeItem('youtopy_saved_project'));
 await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-await page.waitForFunction(() => Boolean(window.labIsland?.getSceneStatistics));
+await page.waitForFunction(() => window.labIsland?.getLoadingSnapshot().interactive);
 const initialReadyMs = performance.now() - startedAt;
+await page.evaluate(() => window.labIsland.ready);
 await page.waitForTimeout(800);
 
 const samples = [];

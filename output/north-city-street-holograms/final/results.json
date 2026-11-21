@@ -1,0 +1,410 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "name": "Both high-resolution street artworks are loaded",
+      "evidence": [
+        {
+          "id": "celestial-koi",
+          "name": "Celestial koi",
+          "status": "ready",
+          "position": [
+            -0.25,
+            3.35,
+            -35
+          ],
+          "width": 3.5,
+          "height": 5.7,
+          "yaw": 0.22,
+          "asset": "/apartments/assets/north-city/street-holograms/celestial-koi-v1.png"
+        },
+        {
+          "id": "celestial-moth",
+          "name": "Celestial moth",
+          "status": "ready",
+          "position": [
+            -5.35,
+            1.35,
+            -49
+          ],
+          "width": 3.8,
+          "height": 5.9,
+          "yaw": -0.18,
+          "asset": "/apartments/assets/north-city/street-holograms/celestial-moth-v1.png"
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Original RGBA cutouts retain transparent backgrounds and fine translucent edges",
+      "evidence": [
+        {
+          "name": "Street hologram · Celestial koi",
+          "world": [
+            -2.7669436691958382,
+            -20.6396315061449,
+            -41.46
+          ],
+          "rotation": [
+            0.0008212616549524049,
+            0.2235504553996019,
+            0.002413426486152877
+          ],
+          "width": 1024,
+          "height": 1536,
+          "alpha": {
+            "clear": 878474,
+            "partial": 694390,
+            "solid": 0
+          },
+          "vertices": 1225,
+          "additive": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "aoExcluded": true,
+          "finite": true
+        },
+        {
+          "name": "Street hologram · Celestial moth",
+          "world": [
+            -7.842983699124412,
+            -22.61968720856874,
+            -55.46
+          ],
+          "rotation": [
+            0.003609668072096764,
+            -0.16156703196663452,
+            0.008345802701899116
+          ],
+          "width": 1024,
+          "height": 1536,
+          "alpha": {
+            "clear": 930705,
+            "partial": 642159,
+            "solid": 0
+          },
+          "vertices": 1225,
+          "additive": true,
+          "depthTest": true,
+          "depthWrite": false,
+          "aoExcluded": true,
+          "finite": true
+        }
+      ]
+    },
+    {
+      "pass": true,
+      "name": "Segmented light surfaces have finite geometry and correct depth/blend settings"
+    },
+    {
+      "pass": true,
+      "name": "Fins, wings, light sweeps and motes advance on the room clock",
+      "evidence": {
+        "before": {
+          "count": 2,
+          "style": "Celestial koi and moth · detailed translucent light sculptures",
+          "time": 0.85,
+          "reducedMotion": false,
+          "brightness": 0.83,
+          "fog": 0.006,
+          "yaw": [
+            0.22402,
+            -0.16189
+          ],
+          "sway": [
+            [
+              -0.24088,
+              3.36172,
+              -35
+            ],
+            [
+              -5.31875,
+              1.37927,
+              -49
+            ]
+          ],
+          "deformationProbe": [
+            [
+              0.11697,
+              -0.00518
+            ],
+            [
+              0.11619,
+              0.05377
+            ]
+          ],
+          "figures": [
+            {
+              "id": "celestial-koi",
+              "name": "Celestial koi",
+              "status": "ready",
+              "position": [
+                -0.25,
+                3.35,
+                -35
+              ],
+              "width": 3.5,
+              "height": 5.7,
+              "yaw": 0.22,
+              "asset": "/apartments/assets/north-city/street-holograms/celestial-koi-v1.png"
+            },
+            {
+              "id": "celestial-moth",
+              "name": "Celestial moth",
+              "status": "ready",
+              "position": [
+                -5.35,
+                1.35,
+                -49
+              ],
+              "width": 3.8,
+              "height": 5.9,
+              "yaw": -0.18,
+              "asset": "/apartments/assets/north-city/street-holograms/celestial-moth-v1.png"
+            }
+          ]
+        },
+        "after": {
+          "count": 2,
+          "style": "Celestial koi and moth · detailed translucent light sculptures",
+          "time": 4.85,
+          "reducedMotion": false,
+          "brightness": 0.83,
+          "fog": 0.006,
+          "yaw": [
+            0.23991,
+            -0.17875
+          ],
+          "sway": [
+            [
+              -0.20867,
+              3.3949,
+              -35
+            ],
+            [
+              -5.35861,
+              1.32718,
+              -49
+            ]
+          ],
+          "deformationProbe": [
+            [
+              -0.13989,
+              -0.05256
+            ],
+            [
+              -0.22995,
+              -0.02347
+            ]
+          ],
+          "figures": [
+            {
+              "id": "celestial-koi",
+              "name": "Celestial koi",
+              "status": "ready",
+              "position": [
+                -0.25,
+                3.35,
+                -35
+              ],
+              "width": 3.5,
+              "height": 5.7,
+              "yaw": 0.22,
+              "asset": "/apartments/assets/north-city/street-holograms/celestial-koi-v1.png"
+            },
+            {
+              "id": "celestial-moth",
+              "name": "Celestial moth",
+              "status": "ready",
+              "position": [
+                -5.35,
+                1.35,
+                -49
+              ],
+              "width": 3.8,
+              "height": 5.9,
+              "yaw": -0.18,
+              "asset": "/apartments/assets/north-city/street-holograms/celestial-moth-v1.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "Projection positions and orientations stay anchored when the camera moves"
+    },
+    {
+      "pass": true,
+      "name": "Live reduced motion pauses deformation, floating and particles"
+    },
+    {
+      "pass": true,
+      "name": "Motion resumes without a time jump"
+    },
+    {
+      "pass": true,
+      "name": "Projection brightness adapts to daylight"
+    },
+    {
+      "pass": true,
+      "name": "Projection light fades naturally into the selected fog"
+    },
+    {
+      "pass": true,
+      "name": "The normal room guide opens the street-life view"
+    },
+    {
+      "pass": true,
+      "name": "Geometry, materials and textures dispose exactly once",
+      "evidence": {
+        "counts": {
+          "materials": 5,
+          "geometries": 7,
+          "textures": 2
+        },
+        "expected": {
+          "materials": 5,
+          "geometries": 7,
+          "textures": 2
+        }
+      }
+    },
+    {
+      "pass": true,
+      "name": "No browser or WebGL errors",
+      "evidence": []
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "night-from-window",
+    "night-canyon",
+    "koi-close",
+    "koi-motion",
+    "moth-close",
+    "rain-canyon",
+    "day-canyon",
+    "fog-canyon",
+    "room-guide-street",
+    "phone-canyon"
+  ],
+  "geometry": [
+    {
+      "name": "Street hologram · Celestial koi",
+      "world": [
+        -2.7669436691958382,
+        -20.6396315061449,
+        -41.46
+      ],
+      "rotation": [
+        0.0008212616549524049,
+        0.2235504553996019,
+        0.002413426486152877
+      ],
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "clear": 878474,
+        "partial": 694390,
+        "solid": 0
+      },
+      "vertices": 1225,
+      "additive": true,
+      "depthTest": true,
+      "depthWrite": false,
+      "aoExcluded": true,
+      "finite": true
+    },
+    {
+      "name": "Street hologram · Celestial moth",
+      "world": [
+        -7.842983699124412,
+        -22.61968720856874,
+        -55.46
+      ],
+      "rotation": [
+        0.003609668072096764,
+        -0.16156703196663452,
+        0.008345802701899116
+      ],
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "clear": 930705,
+        "partial": 642159,
+        "solid": 0
+      },
+      "vertices": 1225,
+      "additive": true,
+      "depthTest": true,
+      "depthWrite": false,
+      "aoExcluded": true,
+      "finite": true
+    }
+  ],
+  "finalHolograms": {
+    "count": 2,
+    "style": "Celestial koi and moth · detailed translucent light sculptures",
+    "time": 5.45,
+    "reducedMotion": false,
+    "brightness": 0.83,
+    "fog": 0.006,
+    "yaw": [
+      0.2415,
+      -0.1816
+    ],
+    "sway": [
+      [
+        -0.20654,
+        3.39468,
+        -35
+      ],
+      [
+        -5.36485,
+        1.3204,
+        -49
+      ]
+    ],
+    "deformationProbe": [
+      [
+        -0.12725,
+        -0.03797
+      ],
+      [
+        -0.22029,
+        -0.03589
+      ]
+    ],
+    "figures": [
+      {
+        "id": "celestial-koi",
+        "name": "Celestial koi",
+        "status": "ready",
+        "position": [
+          -0.25,
+          3.35,
+          -35
+        ],
+        "width": 3.5,
+        "height": 5.7,
+        "yaw": 0.22,
+        "asset": "/apartments/assets/north-city/street-holograms/celestial-koi-v1.png"
+      },
+      {
+        "id": "celestial-moth",
+        "name": "Celestial moth",
+        "status": "ready",
+        "position": [
+          -5.35,
+          1.35,
+          -49
+        ],
+        "width": 3.8,
+        "height": 5.9,
+        "yaw": -0.18,
+        "asset": "/apartments/assets/north-city/street-holograms/celestial-moth-v1.png"
+      }
+    ]
+  }
+}
